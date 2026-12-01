@@ -1,3 +1,8 @@
+## 5.0.7-hybrid-preview
+
+- Los módulos verificados pueden abrir documentos UTF-8 desde `documents/` sin extraer el ZIP.
+- La consulta offline refleja las categorías seleccionadas e incluye favoritos guardados, plan activo y títulos de formación empaquetados.
+
 ## 5.0.6-hybrid-preview
 
 - Actualización conjunta de Gradle, AGP, Kotlin, Java y Android SDK. El canal de prueba mantiene su identificador separado.

@@ -1,0 +1,9 @@
+Ministerium Hybrid · 5.0.7 de prueba
+
+• Calendario de Ecuador 2027 descargable y disponible después sin conexión.
+• Preparación de 2, 7, 30 o 365 días con cobertura litúrgica visible.
+• Biblioteca de módulos con catálogo firmado cuando está configurado.
+• Notas y subrayados de página en los lectores PDF.
+
+• Lectura de documentos de texto desde módulos locales verificados.
+• Inventario offline de favoritos, plan activo y títulos de formación.

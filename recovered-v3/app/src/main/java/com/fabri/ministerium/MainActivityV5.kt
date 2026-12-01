@@ -160,22 +160,60 @@ class MainActivityV5 : ThemedActivity() {
 
     private fun showModules() {
         Thread {
-            val result = runCatching { ModuleCatalogDb.open(applicationContext).installedLabels() }
+            val installed = runCatching { ModuleCatalogDb.open(applicationContext).modules().installed() }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                val labels = result.getOrNull()
-                val message = when {
-                    labels == null -> "No se pudo consultar el catálogo."
-                    labels.isEmpty() -> "No hay paquetes registrados."
-                    else -> labels.joinToString("\n")
-                }
+                val modules = installed.getOrNull()
                 val dialog = AlertDialog.Builder(this).setTitle("Paquetes locales")
-                    .setMessage(message)
                     .setNegativeButton("Cerrar", null)
+                if (modules.isNullOrEmpty()) {
+                    dialog.setMessage(if (modules == null) "No se pudo consultar el catálogo."
+                        else "No hay paquetes registrados.")
+                } else {
+                    dialog.setItems(modules.map { "${it.id} · ${it.version}" }.toTypedArray()) { _, index ->
+                        showModuleDocuments(modules[index])
+                    }
+                }
                 if (RemoteModuleCatalog.configured() && HybridAccessPolicy.allowsNetwork(this)) {
                     dialog.setPositiveButton("Ver catálogo") { _, _ -> showRemoteModules() }
                 }
                 dialog.show()
+            }
+        }.start()
+    }
+
+    private fun showModuleDocuments(module: ModuleCatalogDb.Module) {
+        Thread {
+            val documents = runCatching { ModuleLibrary.documents(applicationContext, module) }.getOrNull()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val dialog = AlertDialog.Builder(this).setTitle(module.id).setNegativeButton("Cerrar", null)
+                if (documents.isNullOrEmpty()) {
+                    dialog.setMessage(if (documents == null) "No se pudo verificar o abrir el paquete."
+                        else "Este paquete no contiene documentos de texto compatibles.")
+                } else {
+                    dialog.setItems(documents.map { it.removePrefix("documents/") }.toTypedArray()) { _, index ->
+                        readModuleDocument(module, documents[index])
+                    }
+                }
+                dialog.show()
+            }
+        }.start()
+    }
+
+    private fun readModuleDocument(module: ModuleCatalogDb.Module, path: String) {
+        Thread {
+            val value = runCatching { ModuleLibrary.read(applicationContext, module, path) }.getOrNull()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val scroll = ScrollView(this)
+                scroll.addView(TextView(this).apply {
+                    NativeUi.readerBody(this@MainActivityV5, this)
+                    setPadding(dp(20), dp(12), dp(20), dp(12))
+                    text = value ?: "No se pudo leer el documento."
+                })
+                AlertDialog.Builder(this).setTitle(path.substringAfterLast('/')).setView(scroll)
+                    .setPositiveButton("Cerrar", null).show()
             }
         }.start()
     }
@@ -243,8 +281,16 @@ class MainActivityV5 : ThemedActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 dialog.dismiss()
                 val coverage = result.getOrNull()
-                val message = if (coverage == null) "No se pudo comprobar la cobertura." else
-                    "Período: ${coverage.days} días\nOficios diarios: ${coverage.hoursDays}/${coverage.days}\nLeccionario: ${coverage.readingsDays}/${coverage.days}\nCalendario: ${coverage.calendarDays}/${coverage.days}\n\nNo incluye la biblioteca general de oficios ni los recursos personales."
+                val preferences = OfflinePreparation(applicationContext)
+                val message = if (coverage == null) "No se pudo comprobar la cobertura." else buildString {
+                    appendLine("Período: ${coverage.days} días")
+                    if (preferences.includes("hours")) appendLine("Oficios diarios: ${coverage.hoursDays}/${coverage.days}")
+                    if (preferences.includes("lectionary")) appendLine("Leccionario: ${coverage.readingsDays}/${coverage.days}")
+                    if (preferences.includes("calendar")) appendLine("Calendario y santoral: ${coverage.calendarDays}/${coverage.days}")
+                    if (preferences.includes("favorites")) appendLine("Favoritos guardados: ${coverage.savedFavorites}")
+                    if (preferences.includes("plans")) appendLine("Plan activo: ${coverage.activePlan.ifBlank { "ninguno" }}")
+                    if (preferences.includes("formation")) appendLine("Títulos de formación empaquetados: ${coverage.bundledFormationTitles}")
+                }.trimEnd()
                 AlertDialog.Builder(this).setTitle("Recursos locales").setMessage(message)
                     .setNegativeButton("Cerrar", null)
                     .setPositiveButton("Preparar ahora") { _, _ -> prepareOffline() }

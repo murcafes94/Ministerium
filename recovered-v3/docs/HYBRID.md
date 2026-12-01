@@ -1,4 +1,4 @@
-# Ministerium Hybrid 5.0.6 de prueba
+# Ministerium Hybrid 5.0.7 de prueba
 
 ## Compilación e instalación
 
@@ -27,7 +27,7 @@ La compilación de prueba usa `com.fabri.ministerium.test`. La aplicación estab
 
 ## Contenidos locales e híbridos
 
-En **Aplicación → Disponibilidad offline**, pulsa **Preparar ahora**. El horizonte predeterminado es de 30 días. Las opciones son 2, 7, 30 y 365 días. El proceso descarga los años de calendario necesarios y los días del leccionario que publica la fuente actual. La pantalla informa por fecha la cobertura de los oficios diarios, del leccionario y del calendario. Los recursos que ya están empaquetados o guardados se consultan sin cuenta. Favoritos, planes y formación conservan su almacenamiento actual. La preparación todavía no amplía sus bibliotecas ni importa nuevos corpus de Horas.
+En **Aplicación → Disponibilidad offline**, pulsa **Preparar ahora**. El horizonte predeterminado es de 30 días. Las opciones son 2, 7, 30 y 365 días. El proceso descarga los años de calendario necesarios y los días del leccionario que publica la fuente actual. La pantalla informa por fecha la cobertura de los oficios diarios, del leccionario y del calendario. Los recursos que ya están empaquetados o guardados se consultan sin cuenta. El inventario muestra la cantidad de favoritos guardados, el plan activo y los títulos de formación empaquetados si se seleccionan esas categorías. La preparación todavía no amplía sus bibliotecas ni importa nuevos corpus de Horas.
 
 En **Automático**, el leccionario abre la copia local cuando existe y permite obtener el día si la fuente lo publica. En **En línea**, intenta actualizar primero los días publicados y usa la copia previa si falla. En **Sin conexión**, el leccionario, el calendario, los paquetes latinos, los propios de Misa, la consulta RAE y las descargas de módulos bloquean sus peticiones de contenido.
 
@@ -41,7 +41,7 @@ El leccionario usa el proveedor existente de Guadalajara y obtiene únicamente l
 
 La compilación puede incorporar dos propiedades Gradle, `ministeriumCatalogUrl` y `ministeriumCatalogPublicKey`. La primera es una URL HTTPS sin consulta ni fragmento. La segunda es una clave **pública** RSA X.509 (SPKI), codificada en Base64. El servidor sirve el catálogo JSON de esquema 1, la firma binaria separada en la misma URL con sufijo `.sig`, y cada ZIP en `archives/<id>/<version>.zip` relativo al catálogo. Un descriptor declara `id`, `version`, `sha256`, `bytes`, `language`, `jurisdiction` y `license`. La publicación firma los bytes exactos del JSON con SHA256withRSA. La clave de firma se mantiene en el entorno de publicación.
 
-La app verifica la firma antes de interpretar el JSON, rechaza redirecciones del catálogo y los ZIP y valida tamaño y SHA-256 antes de registrar el fichero. Una descarga incompleta queda privada con extensión `.part` y se reintenta por rango si el servidor admite HTTP 206. Un HTTP 200 inicia la transferencia de nuevo. Se registra el módulo en Room después de publicar el archivo verificado. Las versiones anteriores quedan en disco. La APK de esta entrega usa la biblioteca local; el botón para consultar el catálogo se habilita en compilaciones con el servidor y la clave pública configurados. La activación de un ZIP en los lectores necesita un formato de contenido por módulo y un flujo de importación.
+La app verifica la firma antes de interpretar el JSON, rechaza redirecciones del catálogo y los ZIP y valida tamaño y SHA-256 antes de registrar el fichero. Una descarga incompleta queda privada con extensión `.part` y se reintenta por rango si el servidor admite HTTP 206. Un HTTP 200 inicia la transferencia de nuevo. Se registra el módulo en Room después de publicar el archivo verificado. Las versiones anteriores quedan en disco. La APK de esta entrega usa la biblioteca local; el botón para consultar el catálogo se habilita en compilaciones con el servidor y la clave pública configurados. Los paquetes registrados permiten leer documentos UTF-8 de hasta 512 KiB situados en `documents/` y con extensión `.txt`. El lector vuelve a verificar el archivo y abre el texto dentro del ZIP. La integración de formatos especializados con los lectores litúrgicos sigue pendiente.
 
 Room migra el catálogo `module_catalog.db` de v1 a v2 dentro de una transacción y copia todos los campos. Las bases personales, las preferencias y los ficheros de anotaciones conservan sus rutas y formatos. El esquema exportado está en `app/schemas/`.
 
