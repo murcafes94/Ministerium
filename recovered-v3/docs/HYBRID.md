@@ -1,0 +1,49 @@
+# Ministerium Hybrid 5.0.6 de prueba
+
+## Compilación e instalación
+
+El proyecto Android está en `recovered-v3/`. Requiere JDK 17, Android SDK Platform 35 y Build Tools 35.0.0. La aplicación admite Android 6.0 (API 23) en adelante y usa target SDK 34.
+
+Para reproducir los recursos de Horas de la compilación de prueba, instala Beautiful Soup en un entorno de Python y ejecuta estos comandos antes de Gradle.
+
+```sh
+python3 -m pip install 'beautifulsoup4>=4.12,<5'
+python3 tools/build_clean_hours_31.py --volume all
+python3 tools/build_clean_latin_hours_31.py
+python3 tools/build_daily_hours.py
+python3 tools/test_daily_hours.py
+./gradlew clean assembleDebug testDebugUnitTest lintDebug
+```
+
+Puedes abrir el APK en Android o instalarlo con ADB desde el directorio del proyecto.
+
+```sh
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n com.fabri.ministerium.test/com.fabri.ministerium.MainActivityV5
+```
+
+La compilación de prueba usa `com.fabri.ministerium.test`. La aplicación estable usa `com.fabri.ministerium` y mantiene sus datos en su propio espacio. Para actualizar una instalación de prueba previa, usa una compilación firmada con el mismo certificado. Para mover datos entre canales, usa la copia de seguridad y la importación de la app.
+
+## Contenidos locales e híbridos
+
+En **Aplicación → Disponibilidad offline**, pulsa **Preparar ahora**. El horizonte predeterminado es de 30 días. Las opciones son 2, 7, 30 y 365 días. El proceso descarga los años de calendario necesarios y los días del leccionario que publica la fuente actual. La pantalla informa por fecha la cobertura de los oficios diarios, del leccionario y del calendario. Los recursos que ya están empaquetados o guardados se consultan sin cuenta. Favoritos, planes y formación conservan su almacenamiento actual. La preparación todavía no amplía sus bibliotecas ni importa nuevos corpus de Horas.
+
+En **Automático**, el leccionario abre la copia local cuando existe y permite obtener el día si la fuente lo publica. En **En línea**, intenta actualizar primero los días publicados y usa la copia previa si falla. En **Sin conexión**, el leccionario, el calendario, los paquetes latinos, los propios de Misa, la consulta RAE y las descargas de módulos bloquean sus peticiones de contenido.
+
+Para Ecuador 2027, navega hasta 2027 en el calendario y toca la fila de descarga, o prepara un período que incluya ese año. La importación verifica la cobertura de todos los días, limita el tamaño y sustituye la copia anterior de forma atómica. La lista conserva los rangos del proveedor y las memorias libres como alternativas. La fuente nacional se almacena después de la primera descarga. [GCatholic, Ecuador 2027](https://gcatholic.org/calendar/2027/EC-es)
+
+El propio de Guayaquil requiere un ordo o calendario aprobado que documente fechas, rangos y traslados. Las páginas públicas consultadas identifican la jurisdicción, pero no proporcionan un calendario propio 2027 completo. [Arquidiócesis de Guayaquil](https://arquidiocesisdeguayaquil.org.ec/) · [Conferencia Episcopal Ecuatoriana](https://www.conferenciaepiscopal.ec/arquidiocesis-de-guayaquil.html) · [Normativa sobre propios diocesanos](https://press.vatican.va/content/salastampa/es/bollettino/pubblico/2021/10/22/decre.pdf#page=8)
+
+El leccionario usa el proveedor existente de Guadalajara y obtiene únicamente lo que publica para el mes en curso. La cobertura local de 2027 del calendario es independiente de los textos del leccionario y de las Horas. El repositorio contiene condiciones de distribución privada para activos de terceros. [Revisión de derechos](CONTENT-RIGHTS.md) · [Origen de los oficios diarios](HOURS_DAILY_V5.md)
+
+## Catálogo y firma de módulos
+
+La compilación puede incorporar dos propiedades Gradle, `ministeriumCatalogUrl` y `ministeriumCatalogPublicKey`. La primera es una URL HTTPS sin consulta ni fragmento. La segunda es una clave **pública** RSA X.509 (SPKI), codificada en Base64. El servidor sirve el catálogo JSON de esquema 1, la firma binaria separada en la misma URL con sufijo `.sig`, y cada ZIP en `archives/<id>/<version>.zip` relativo al catálogo. Un descriptor declara `id`, `version`, `sha256`, `bytes`, `language`, `jurisdiction` y `license`. La publicación firma los bytes exactos del JSON con SHA256withRSA. La clave de firma se mantiene en el entorno de publicación.
+
+La app verifica la firma antes de interpretar el JSON, rechaza redirecciones del catálogo y los ZIP y valida tamaño y SHA-256 antes de registrar el fichero. Una descarga incompleta queda privada con extensión `.part` y se reintenta por rango si el servidor admite HTTP 206. Un HTTP 200 inicia la transferencia de nuevo. Se registra el módulo en Room después de publicar el archivo verificado. Las versiones anteriores quedan en disco. La APK de esta entrega usa la biblioteca local; el botón para consultar el catálogo se habilita en compilaciones con el servidor y la clave pública configurados. La activación de un ZIP en los lectores necesita un formato de contenido por módulo y un flujo de importación.
+
+Room migra el catálogo `module_catalog.db` de v1 a v2 dentro de una transacción y copia todos los campos. Las bases personales, las preferencias y los ficheros de anotaciones conservan sus rutas y formatos. El esquema exportado está en `app/schemas/`.
+
+## Anotaciones PDF
+
+Desde **Anotar**, se puede crear o editar una nota de página, dibujar un subrayado con el dedo y consultar o eliminar las anotaciones de esa página. Los subrayados guardan coordenadas relativas a la página y siguen su escala al hacer zoom. Las anotaciones se guardan en el almacén de estudio del dispositivo. El PDF conserva su archivo original.

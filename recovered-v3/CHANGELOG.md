@@ -1,3 +1,12 @@
+## 5.0.6-hybrid-preview
+
+- Actualización conjunta de Gradle, AGP, Kotlin, Java y Android SDK. El canal de prueba mantiene su identificador separado.
+- Descarga y validación anual del calendario de Ecuador; preparación offline con progreso y verificación de cobertura.
+- Política de red aplicada a las consultas de diccionario y propios de Misa. El leccionario aplica las preferencias de conectividad al abrir una fecha.
+- Migración sin recreación destructiva del catálogo de módulos a Room. Catálogo remoto firmado, almacenamiento verificado y reanudación por rango.
+- Notas por página y subrayados gráficos en los dos lectores PDF.
+- Exclusión del Misal completo en el empaquetado Android.
+
 # Changelog
 
 Este archivo resume las versiones de Ministerium. Los detalles históricos se conservan en `NOVEDADES-<versión>.md`.
