@@ -151,9 +151,26 @@ class MainActivityV5 : ThemedActivity() {
             card(R.drawable.ic_edit_41, "Mi estudio", "Notas y reflexiones personales") { startActivity(Intent(this, MyStudyActivity::class.java)) }
         ))
         root.addView(sectionLabel("APLICACIÓN"))
+        root.addView(card(R.drawable.ic_calendar, "Disponibilidad offline", "Consultar cobertura litúrgica local") { showOfflineCoverage() })
         root.addView(card(R.drawable.ic_settings_41, "Conectividad y preparación offline", "Preferencias de acceso y período de descarga") { showConnectivityPreferences() })
         root.addView(card(R.drawable.ic_settings_41, "Ajustes", "Apariencia, lectura, respaldos y recordatorios") { startActivity(Intent(this, SettingsActivity::class.java)) })
         return scroll
+    }
+
+    private fun showOfflineCoverage() {
+        val dialog = android.app.ProgressDialog.show(this, "Disponibilidad offline", "Comprobando recursos locales…", true, false)
+        Thread {
+            val result = runCatching { OfflineCoverage.inspect(applicationContext, Calendar.getInstance()) }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                dialog.dismiss()
+                val coverage = result.getOrNull()
+                val message = if (coverage == null) "No se pudo comprobar la cobertura." else
+                    "Período: ${coverage.days} días\nOficios diarios: ${coverage.hoursDays}/${coverage.days}\nLeccionario: ${coverage.readingsDays}/${coverage.days}\nCalendario: ${coverage.calendarDays}/${coverage.days}\n\nNo incluye la biblioteca general de oficios ni los recursos personales."
+                AlertDialog.Builder(this).setTitle("Recursos locales").setMessage(message)
+                    .setPositiveButton("Aceptar", null).show()
+            }
+        }.start()
     }
 
     private fun showConnectivityPreferences() {
