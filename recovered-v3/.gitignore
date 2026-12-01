@@ -40,3 +40,8 @@ Thumbs.db
 *.swp
 *.swo
 .*.epub.*
+
+# Generated Kotlin state and liturgical assets
+.kotlin/
+tools/cache/daily-hours-source/
+app/src/main/assets/hours-clean/

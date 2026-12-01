@@ -172,18 +172,18 @@ if (!/android\.permission\.INTERNET/.test(manifest)) {
 }
 
 const projectBuild = fs.readFileSync(path.join(root, "build.gradle"), "utf8");
-if (!projectBuild.includes("com.android.tools.build:gradle:4.2.1")) {
-  throw new Error("El proyecto no usa Android Gradle Plugin 4.2.1");
+if (!projectBuild.includes("com.android.tools.build:gradle:8.10.1")) {
+  throw new Error("El proyecto no usa Android Gradle Plugin 8.10.1");
 }
 
 const wrapper = fs.readFileSync(path.join(root, "gradle/wrapper/gradle-wrapper.properties"), "utf8");
-if (!wrapper.includes("gradle-6.7.1-bin.zip")) {
-  throw new Error("La distribución Gradle 6.7.1 no está configurada");
+if (!wrapper.includes("gradle-8.13-bin.zip")) {
+  throw new Error("La distribución Gradle 8.13 no está configurada");
 }
 
 const appBuild = fs.readFileSync(path.join(root, "app/build.gradle"), "utf8");
-if (!appBuild.includes("compileSdkVersion 30") || !appBuild.includes("JavaVersion.VERSION_1_8")) {
-  throw new Error("El módulo no está adaptado a Android Studio 4.2.1");
+if (!appBuild.includes("compileSdk 35") || !appBuild.includes("JavaVersion.VERSION_17")) {
+  throw new Error("El módulo requiere Android SDK 35 y Java 17");
 }
 if (!/^\s*versionCode\s+(?:5[3-9]|[6-9]\d|\d{3,})\s*$/m.test(appBuild) || !/^\s*versionName '5\./m.test(appBuild)) {
   throw new Error("La versión actualizada de la aplicación no está configurada");
@@ -250,5 +250,5 @@ const layouts = fs.readdirSync(layoutDirectory).filter((name) => name.endsWith("
 if (layouts.length < 28) throw new Error("Faltan pantallas XML de la aplicación");
 
 process.stdout.write(
-  `Proyecto Ministerium 5 válido para Android Studio 4.2.1: ${javaFiles.length} clases, ${layouts.length} diseños, diecinueve EPUB, cuatro diccionarios, Derecho canónico bilingüe, estudio, planes, TTS, Leccionario y lectura litúrgica\n`,
+  `Proyecto Ministerium 5 válido con AGP 8.10.1: ${javaFiles.length} clases, ${layouts.length} diseños, diecinueve EPUB, cuatro diccionarios, Derecho canónico bilingüe, estudio, planes, TTS, Leccionario y lectura litúrgica\n`,
 );

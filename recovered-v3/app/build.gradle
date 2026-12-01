@@ -17,7 +17,15 @@ if (!ministeriumTestKeystore.exists()) {
 }
 
 android {
-    compileSdkVersion 30
+    namespace 'com.fabri.ministerium'
+    compileSdk 35
+    androidResources {
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:Misal-Diario-Romano.epub:missal-reference-catalog.json:<dir>missal"
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
 
     signingConfigs {
         testStable {
@@ -29,14 +37,23 @@ android {
     }
 
     defaultConfig {
+        buildConfigField 'String', 'MODULE_CATALOG_URL', groovy.json.JsonOutput.toJson(
+                providers.gradleProperty('ministeriumCatalogUrl').getOrElse(''))
+        buildConfigField 'String', 'MODULE_CATALOG_PUBLIC_KEY', groovy.json.JsonOutput.toJson(
+                providers.gradleProperty('ministeriumCatalogPublicKey').getOrElse(''))
         applicationId 'com.fabri.ministerium'
         minSdkVersion 23
-        targetSdkVersion 30
+        javaCompileOptions {
+            annotationProcessorOptions {
+                argument "room.schemaLocation", file("schemas").absolutePath
+            }
+        }
+        targetSdkVersion 34
         // 4.1 contract lineage markers retained for the legacy release validator:
         // versionCode 41
         // versionName '4.1.0'
-        versionCode 55
-        versionName '5.0.5-preview'
+        versionCode 56
+        versionName '5.0.6-hybrid-preview'
     }
 
     buildTypes {
@@ -55,12 +72,12 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     kotlinOptions {
-        jvmTarget = '1.8'
+        jvmTarget = '17'
     }
 
     testOptions {
@@ -68,13 +85,15 @@ android {
     }
 
     // Lint errors block CI; warnings remain available in the artifact report.
-    lintOptions {
+    lint {
         abortOnError true
         checkReleaseBuilds false
     }
 }
 
 dependencies {
+    implementation 'androidx.room:room-runtime:2.7.2'
+    annotationProcessor 'androidx.room:room-compiler:2.7.2'
     testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.robolectric:robolectric:4.7.3'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
 }
