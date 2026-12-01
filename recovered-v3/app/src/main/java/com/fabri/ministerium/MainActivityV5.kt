@@ -73,7 +73,7 @@ class MainActivityV5 : ThemedActivity() {
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(14), dp(20), dp(32))
+            setPadding(dp(16), dp(14), dp(16), dp(32))
         }
         NativeUi.addCenteredRoot(scroll, root, 1040)
         val header = LinearLayout(this).apply {
@@ -90,7 +90,7 @@ class MainActivityV5 : ThemedActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), 0, dp(4), 0)
             addView(text("Ministerium", 25f, ink, Typeface.BOLD).apply { typeface = Typeface.create("serif", Typeface.BOLD) })
-            addView(text("Oración, liturgia y estudio", 12f, muted, Typeface.NORMAL))
+            addView(text("Oración · Estudio · Servicio", 12f, muted, Typeface.NORMAL))
         }
         header.addView(titles, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(icon(R.drawable.ic_theme, wine).apply {
@@ -116,7 +116,7 @@ class MainActivityV5 : ThemedActivity() {
             setPadding(0, dp(8), 0, dp(6))
             typeface = Typeface.create("serif", Typeface.BOLD)
         })
-        today.addView(text("Un espacio para rezar, leer y profundizar en la fe.", 14f, Color.parseColor("#EFE4DA"), Typeface.NORMAL))
+        today.addView(text("Liturgia y Palabra de Dios", 14f, Color.parseColor("#EFE4DA"), Typeface.NORMAL))
         val dailyActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(16), 0, 0) }
         dailyActions.addView(quickAction("Horas de hoy") { openToday() }, quickParams(0, 5))
         dailyActions.addView(quickAction("Leccionario") { startActivity(Intent(this, MassReadingsActivity::class.java)) }, quickParams(5, 0))
@@ -128,6 +128,7 @@ class MainActivityV5 : ThemedActivity() {
         quick.addView(quickAction("Favoritos", R.drawable.ic_star_41) { startActivity(Intent(this, FavoritesActivity::class.java)) }, quickParams(4, 4))
         quick.addView(quickAction("Avisos", R.drawable.ic_bell_41) { openReminders() }, quickParams(4, 0))
         root.addView(quick, matchWrap())
+        root.addView(card(R.drawable.ic_book_41, "Biblioteca y estudio", "Documentos, notas y recursos de formación") { startActivity(Intent(this, MyStudyActivity::class.java)) })
         continueSection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         root.addView(continueSection, matchWrap())
 
@@ -222,7 +223,7 @@ class MainActivityV5 : ThemedActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(15), dp(16), dp(15))
             setBackgroundResource(R.drawable.bg_card)
-            minimumHeight = dp(94)
+            minimumHeight = dp(84)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
