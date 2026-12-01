@@ -136,6 +136,7 @@ public final class LiturgicalCalendarRepository {
             File temporary = new File(target.getParentFile(), target.getName() + "." + java.util.UUID.randomUUID() + ".tmp");
             HttpURLConnection connection = null;
             try {
+                HybridAccessPolicy.requireNetwork(app);
                 URL url = new URL(String.format(Locale.US, DOWNLOAD, year));
                 connection = (HttpURLConnection) url.openConnection();
                 connection.setConnectTimeout(15000);
