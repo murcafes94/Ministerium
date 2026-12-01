@@ -2,6 +2,7 @@ package com.fabri.ministerium;
 
 import android.app.DatePickerDialog;
 import android.content.Intent;
+import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -12,13 +13,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
-/**
- * Offline reader entry point for Mass readings.
- *
- * This screen never downloads content on entry. Lectionary synchronization is
- * centralized in Settings -> Updates -> Lectionary so opening today's readings
- * remains immediate and predictable.
- */
+/** Opens local readings and synchronizes explicitly requested dates when available. */
 public class MassReadingsActivity extends ThemedActivity {
     public static final String EXTRA_YEAR = "mass_year";
     public static final String EXTRA_MONTH = "mass_month";
@@ -112,9 +107,16 @@ public class MassReadingsActivity extends ThemedActivity {
 
         boolean saved = MassReadingsRepository.has(this, selectedDate);
         int cached = MassReadingsRepository.cachedDays(this, selectedDate);
-        readButton.setText(saved ? "Leer las lecturas sin conexión" : "Lecturas no sincronizadas");
-        readButton.setEnabled(saved);
-        readButton.setAlpha(saved ? 1f : 0.55f);
+        boolean canFetch = MassReadingsRepository.isCurrentMonth(selectedDate)
+                && HybridAccessPolicy.allowsNetwork(this);
+        boolean online = canFetch && HybridAccessPolicy.prefersNetwork(this);
+        boolean enabled = (saved || canFetch) && !readingSyncInProgress;
+        readButton.setText(readingSyncInProgress ? "Descargando…"
+                : online ? "Consultar y actualizar lectura"
+                : saved ? "Leer las lecturas sin conexión"
+                : canFetch ? "Descargar y leer" : "Lecturas no sincronizadas");
+        readButton.setEnabled(enabled);
+        readButton.setAlpha(enabled ? 1f : 0.55f);
 
         if (saved) {
             status.setText("Lecturas guardadas en este dispositivo · no necesitan Internet.");
@@ -130,8 +132,37 @@ public class MassReadingsActivity extends ThemedActivity {
         syncButton.setAlpha(1f);
     }
 
+    private boolean readingSyncInProgress;
+
     private void openReading() {
-        if (MassReadingsRepository.has(this, selectedDate)) openLocalReading();
+        Calendar requested = (Calendar) selectedDate.clone();
+        if (!MassReadingsRepository.isCurrentMonth(requested)
+                || !HybridAccessPolicy.allowsNetwork(this)
+                || (MassReadingsRepository.has(this, requested) && !HybridAccessPolicy.prefersNetwork(this))) {
+            if (MassReadingsRepository.has(this, requested)) openLocalReading();
+            return;
+        }
+        if (readingSyncInProgress) return;
+        readingSyncInProgress = true;
+        showDate();
+        Thread worker = new Thread(() -> {
+            Context app = getApplicationContext();
+            try {
+                MassReadingsRepository.syncDay(app, requested);
+            } catch (Exception ignored) {
+                // A failed refresh leaves the last valid copy available.
+            }
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                readingSyncInProgress = false;
+                showDate();
+                if (requested.getTimeInMillis() != selectedDate.getTimeInMillis()) return;
+                if (MassReadingsRepository.has(this, requested)) openLocalReading();
+                else android.widget.Toast.makeText(this, "No se pudo obtener la lectura de esta fecha.",
+                        android.widget.Toast.LENGTH_LONG).show();
+            });
+        }, "ministerium-reading-sync");
+        worker.start();
     }
 
     private void openUpdates() {

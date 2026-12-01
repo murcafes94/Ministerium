@@ -20,4 +20,42 @@ public final class OfflinePreparation {
         end.add(Calendar.DATE, days());
         return end;
     }
+
+    public interface Progress {
+        void update(int completed, int total);
+    }
+
+    /** Prepares the selected date interval using sources that publish those dates. */
+    public static void prepare(Context context, Calendar start, Progress progress) {
+        OfflinePreparation preferences = new OfflinePreparation(context);
+        int total = preferences.days();
+        boolean calendar = preferences.includes("calendar");
+        boolean readings = preferences.includes("lectionary");
+        java.util.Set<Integer> attemptedYears = new java.util.HashSet<>();
+        Calendar date = (Calendar) start.clone();
+        for (int i = 0; i < total && !Thread.currentThread().isInterrupted();
+                i++, date.add(Calendar.DATE, 1)) {
+            if (HybridAccessPolicy.allowsNetwork(context)) {
+                int year = date.get(Calendar.YEAR);
+                if (calendar && !LiturgicalCalendarRepository.hasCalendar(context, year)
+                        && attemptedYears.add(year)) {
+                    try {
+                        LiturgicalCalendarRepository.syncYear(context, year);
+                    } catch (java.io.IOException ignored) {
+                        // Report actual local coverage after the attempt.
+                    }
+                }
+                if (!Thread.currentThread().isInterrupted() && readings
+                        && !MassReadingsRepository.has(context, date)
+                        && MassReadingsRepository.isCurrentMonth(date)) {
+                    try {
+                        MassReadingsRepository.syncDay(context, date);
+                    } catch (Exception ignored) {
+                        // The next run retries missing days.
+                    }
+                }
+            }
+            progress.update(i + 1, total);
+        }
+    }
 }

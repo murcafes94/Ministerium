@@ -69,6 +69,7 @@ public final class DailyMassProperRepository {
         if (cached != null && cached.isComplete()) return cached;
         if (!MassReadingsRepository.isCurrentMonth(date)) return cached;
         try {
+            HybridAccessPolicy.requireNetwork(context);
             ProperDay day = parse(download(MassReadingsRepository.sourceUrl(date)), date);
             write(context, date, day);
             return day;

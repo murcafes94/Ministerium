@@ -8,8 +8,16 @@ public final class HybridAccessPolicy {
     private HybridAccessPolicy() {}
 
     public static boolean allowsNetwork(Context context) {
+        return mode(context) != 2;
+    }
+
+    public static boolean prefersNetwork(Context context) {
+        return mode(context) == 1;
+    }
+
+    private static int mode(Context context) {
         return context.getSharedPreferences("hybrid_preferences", Context.MODE_PRIVATE)
-                .getInt("mode", 0) != 2;
+                .getInt("mode", 0);
     }
 
     public static void requireNetwork(Context context) throws IOException {

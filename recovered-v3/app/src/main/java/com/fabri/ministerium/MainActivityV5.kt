@@ -151,8 +151,8 @@ class MainActivityV5 : ThemedActivity() {
             card(R.drawable.ic_edit_41, "Mi estudio", "Notas y reflexiones personales") { startActivity(Intent(this, MyStudyActivity::class.java)) }
         ))
         root.addView(sectionLabel("APLICACIÓN"))
-        root.addView(card(R.drawable.ic_book_41, "Módulos descargados", "Consultar paquetes registrados") { showModules() })
-        root.addView(card(R.drawable.ic_calendar, "Disponibilidad offline", "Consultar cobertura litúrgica local") { showOfflineCoverage() })
+        root.addView(card(R.drawable.ic_book_41, "Biblioteca de módulos", "Consultar paquetes locales y catálogo") { showModules() })
+        root.addView(card(R.drawable.ic_calendar, "Disponibilidad offline", "Preparar recursos y consultar cobertura") { showOfflineCoverage() })
         root.addView(card(R.drawable.ic_settings_41, "Conectividad y preparación offline", "Preferencias de acceso y período de descarga") { showConnectivityPreferences() })
         root.addView(card(R.drawable.ic_settings_41, "Ajustes", "Apariencia, lectura, respaldos y recordatorios") { startActivity(Intent(this, SettingsActivity::class.java)) })
         return scroll
@@ -160,7 +160,7 @@ class MainActivityV5 : ThemedActivity() {
 
     private fun showModules() {
         Thread {
-            val result = runCatching { ModuleCatalogDb(applicationContext).use { it.installedLabels() } }
+            val result = runCatching { ModuleCatalogDb.open(applicationContext).installedLabels() }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 val labels = result.getOrNull()
@@ -169,11 +169,70 @@ class MainActivityV5 : ThemedActivity() {
                     labels.isEmpty() -> "No hay paquetes registrados."
                     else -> labels.joinToString("\n")
                 }
-                AlertDialog.Builder(this).setTitle("Paquetes locales").setMessage(message +
-                    "\n\nLos paquetes registrados todavía no están activados en los lectores.")
-                    .setPositiveButton("Aceptar", null).show()
+                val dialog = AlertDialog.Builder(this).setTitle("Paquetes locales")
+                    .setMessage(message)
+                    .setNegativeButton("Cerrar", null)
+                if (RemoteModuleCatalog.configured() && HybridAccessPolicy.allowsNetwork(this)) {
+                    dialog.setPositiveButton("Ver catálogo") { _, _ -> showRemoteModules() }
+                }
+                dialog.show()
             }
         }.start()
+    }
+
+    private fun showRemoteModules() {
+        val progress = android.app.ProgressDialog.show(this, "Catálogo", "Verificando firma…", true, false)
+        Thread {
+            val result = runCatching { RemoteModuleCatalog.load(applicationContext) }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                progress.dismiss()
+                val catalog = result.getOrNull()
+                val entries = catalog?.entries()?.toList().orEmpty()
+                val dialog = AlertDialog.Builder(this).setTitle("Catálogo de módulos")
+                    .setNegativeButton("Cerrar", null)
+                if (catalog == null || entries.isEmpty()) {
+                    dialog.setMessage(if (catalog == null) "No se pudo verificar el catálogo." else "El catálogo está vacío.")
+                } else {
+                    dialog.setItems(entries.map { "${it.id} · ${it.version} · ${it.license}" }.toTypedArray()) { _, index ->
+                        downloadModule(catalog, entries[index])
+                    }
+                }
+                dialog.show()
+            }
+        }.start()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun downloadModule(catalog: VerifiedModuleCatalog, descriptor: ContentModuleDescriptor) {
+        val dialog = android.app.ProgressDialog(this).apply {
+            setTitle(descriptor.id)
+            setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL)
+            max = 100
+        }
+        val worker = Thread {
+            val result = runCatching {
+                var last = -1
+                ModuleManager.download(applicationContext, catalog, descriptor.id, RemoteModuleCatalog.archive(descriptor)) { done, total ->
+                    val percent = (100.0 * done / total).toInt()
+                    if (percent != last) {
+                        last = percent
+                        runOnUiThread { if (dialog.isShowing) dialog.progress = percent }
+                    }
+                }
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed || !dialog.isShowing) return@runOnUiThread
+                dialog.dismiss()
+                val message = if (result.isSuccess) "Paquete verificado y guardado." else
+                    "No se completó la descarga. Selecciona el mismo módulo para reintentar."
+                AlertDialog.Builder(this).setMessage(message).setPositiveButton("Aceptar", null).show()
+            }
+        }
+        dialog.setOnCancelListener { worker.interrupt() }
+        dialog.setButton(android.content.DialogInterface.BUTTON_NEGATIVE, "Cancelar") { _, _ -> worker.interrupt() }
+        dialog.show()
+        worker.start()
     }
 
     private fun showOfflineCoverage() {
@@ -187,9 +246,39 @@ class MainActivityV5 : ThemedActivity() {
                 val message = if (coverage == null) "No se pudo comprobar la cobertura." else
                     "Período: ${coverage.days} días\nOficios diarios: ${coverage.hoursDays}/${coverage.days}\nLeccionario: ${coverage.readingsDays}/${coverage.days}\nCalendario: ${coverage.calendarDays}/${coverage.days}\n\nNo incluye la biblioteca general de oficios ni los recursos personales."
                 AlertDialog.Builder(this).setTitle("Recursos locales").setMessage(message)
-                    .setPositiveButton("Aceptar", null).show()
+                    .setNegativeButton("Cerrar", null)
+                    .setPositiveButton("Preparar ahora") { _, _ -> prepareOffline() }
+                    .show()
             }
         }.start()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun prepareOffline() {
+        val start = Calendar.getInstance()
+        val dialog = android.app.ProgressDialog(this).apply {
+            setTitle("Preparación offline")
+            setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL)
+            max = OfflinePreparation(applicationContext).days()
+            setCancelable(true)
+        }
+        val worker = Thread({
+            OfflinePreparation.prepare(applicationContext, start) { completed, _ ->
+                runOnUiThread { if (dialog.isShowing) dialog.progress = completed }
+            }
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed && dialog.isShowing) {
+                    dialog.dismiss()
+                    showOfflineCoverage()
+                }
+            }
+        }, "ministerium-offline-preparation")
+        dialog.setOnCancelListener { worker.interrupt() }
+        dialog.setButton(android.content.DialogInterface.BUTTON_NEGATIVE, "Cancelar") { _, _ ->
+            worker.interrupt()
+        }
+        dialog.show()
+        worker.start()
     }
 
     private fun showConnectivityPreferences() {
@@ -229,14 +318,11 @@ class MainActivityV5 : ThemedActivity() {
             .setTitle("Preparación offline · $days días")
             .setMultiChoiceItems(labels, checked) { _, which, enabled -> checked[which] = enabled }
             .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Guardar preferencias") { _, _ ->
+            .setPositiveButton("Guardar y preparar") { _, _ ->
                 val editor = prefs.edit().putInt("offline_days", days)
                 keys.forEachIndexed { index, key -> editor.putBoolean("offline_" + key, checked[index]) }
                 editor.apply()
-                AlertDialog.Builder(this)
-                    .setTitle("Preferencias guardadas")
-                    .setMessage("La configuración se ha guardado. La preparación automática de todos los recursos todavía no está disponible.")
-                    .setPositiveButton("Aceptar", null).show()
+                prepareOffline()
             }.show()
     }
 

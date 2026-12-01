@@ -134,59 +134,71 @@ public final class LiturgicalCalendarRepository {
         Context app = context.getApplicationContext();
         new Thread(() -> {
             boolean updated = false;
-            File target = calendarFile(app, year);
-            File temporary = new File(target.getParentFile(), target.getName() + "." + java.util.UUID.randomUUID() + ".tmp");
-            HttpURLConnection connection = null;
             try {
-                HybridAccessPolicy.requireNetwork(app);
-                URL url = new URL(String.format(Locale.US, DOWNLOAD, year));
-                connection = (HttpURLConnection) url.openConnection();
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(20000);
-                connection.setRequestProperty("User-Agent", "Ministerium Android");
-                if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
-                    throw new IOException("HTTP " + connection.getResponseCode());
-                }
-                File parent = target.getParentFile();
-                if (parent != null && !parent.exists() && !parent.mkdirs()) {
-                    throw new IOException("Calendar directory unavailable");
-                }
-                try (InputStream input = connection.getInputStream();
-                     FileOutputStream output = new FileOutputStream(temporary)) {
-                    byte[] buffer = new byte[8192];
-                    int count;
-                    while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-                }
-                String head;
-                try (InputStream input = new FileInputStream(temporary)) {
-                    byte[] buffer = new byte[(int) Math.min(4096, temporary.length())];
-                    int count = input.read(buffer);
-                    head = count <= 0 ? "" : new String(buffer, 0, count, StandardCharsets.UTF_8);
-                }
-                if (!head.contains("BEGIN:VCALENDAR")) throw new IOException("Invalid calendar");
-                Map<String, List<LiturgicalEvent>> candidate;
-                try (InputStream input = new FileInputStream(temporary)) {
-                    candidate = parseCalendar(input);
-                }
-                Calendar expected = Calendar.getInstance();
-                expected.clear();
-                expected.set(year, Calendar.JANUARY, 1, 12, 0, 0);
-                while (expected.get(Calendar.YEAR) == year) {
-                    if (!candidate.containsKey(key(expected))) throw new IOException("Incomplete calendar: " + key(expected));
-                    expected.add(Calendar.DATE, 1);
-                }
-                if (!temporary.renameTo(target)) throw new IOException("Could not save calendar");
-                synchronized (LiturgicalCalendarRepository.class) { CACHE.remove(year); }
-                data(app, year);
+                syncYear(app, year);
                 updated = true;
-            } catch (Exception ignored) {
-                if (temporary.exists()) temporary.delete();
-            } finally {
-                if (connection != null) connection.disconnect();
+            } catch (IOException ignored) {
+                // The current calendar stays available if the source fails.
             }
-            boolean result = updated;
-            if (callback != null) callback.complete(result);
+            if (callback != null) callback.complete(updated);
         }, "ministerium-calendar-update").start();
+    }
+
+    static void syncYear(Context context, int year) throws IOException {
+        HybridAccessPolicy.requireNetwork(context);
+        File target = calendarFile(context, year);
+        File parent = target.getParentFile();
+        if (!parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) {
+            throw new IOException("No se pudo crear el almacén del calendario.");
+        }
+        File temporary = File.createTempFile("calendar-", ".tmp", parent);
+        HttpURLConnection connection = null;
+        try {
+            URL url = new URL(String.format(Locale.US, DOWNLOAD, year));
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(20000);
+            connection.setRequestProperty("User-Agent", "Ministerium Android");
+            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                throw new IOException("HTTP " + connection.getResponseCode());
+            }
+            try (InputStream input = connection.getInputStream();
+                 FileOutputStream output = new FileOutputStream(temporary)) {
+                byte[] buffer = new byte[8192];
+                int total = 0;
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    if (Thread.currentThread().isInterrupted()) {
+                        throw new java.io.InterruptedIOException();
+                    }
+                    total += count;
+                    if (total > 2_000_000) throw new IOException("Calendario demasiado grande");
+                    output.write(buffer, 0, count);
+                }
+                output.getFD().sync();
+            }
+            Map<String, List<LiturgicalEvent>> candidate;
+            try (InputStream input = new FileInputStream(temporary)) {
+                candidate = parseCalendar(input);
+            }
+            Calendar expected = Calendar.getInstance();
+            expected.clear();
+            expected.set(year, Calendar.JANUARY, 1, 12, 0, 0);
+            while (expected.get(Calendar.YEAR) == year) {
+                if (!candidate.containsKey(key(expected))) {
+                    throw new IOException("Calendario incompleto: " + key(expected));
+                }
+                expected.add(Calendar.DATE, 1);
+            }
+            synchronized (LiturgicalCalendarRepository.class) {
+                if (!temporary.renameTo(target)) throw new IOException("No se pudo guardar el calendario");
+                CACHE.put(year, Collections.unmodifiableMap(candidate));
+            }
+        } finally {
+            if (connection != null) connection.disconnect();
+            temporary.delete();
+        }
     }
 
     private static Map<String, List<LiturgicalEvent>> data(Context context, int year)

@@ -17,6 +17,7 @@ import java.util.Map;
 public class LiturgicalCalendarActivity extends ThemedActivity {
     private final List<Calendar> dates = new ArrayList<>();
     private Calendar month;
+    private boolean downloading;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +43,11 @@ public class LiturgicalCalendarActivity extends ThemedActivity {
         ((TextView) findViewById(R.id.txtCalendarMonth)).setText(
                 new SimpleDateFormat("MMMM 'de' yyyy", new Locale("es", "EC"))
                         .format(month.getTime()).toUpperCase(Locale.ROOT));
+        int year = month.get(Calendar.YEAR);
+        if (!LiturgicalCalendarRepository.hasCalendar(this, year)) {
+            showMissingCalendar(year);
+            return;
+        }
         dates.clear();
         List<Map<String, String>> rows = new ArrayList<>();
         int maximum = month.getActualMaximum(Calendar.DAY_OF_MONTH);
@@ -76,6 +82,29 @@ public class LiturgicalCalendarActivity extends ThemedActivity {
             Toast.makeText(this, "No se pudo leer el calendario litúrgico.",
                     Toast.LENGTH_LONG).show();
         }
+    }
+
+    private void showMissingCalendar(int year) {
+        dates.clear();
+        ListView list = findViewById(R.id.listCalendarDays);
+        boolean online = HybridAccessPolicy.allowsNetwork(this);
+        list.setAdapter(Rows.adapter(this, java.util.Collections.singletonList(
+                Rows.row("Calendario de Ecuador " + year,
+                        downloading ? "Descargando…" : online
+                                ? "Toca para descargar desde GCatholic"
+                                : "Activa la conexión para descargar este año"))));
+        list.setOnItemClickListener((parent, view, position, id) -> {
+            if (downloading || !online) return;
+            downloading = true;
+            showMonth();
+            LiturgicalCalendarRepository.updateYear(this, year, updated -> runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                downloading = false;
+                showMonth();
+                if (!updated) Toast.makeText(this, "No se pudo descargar el calendario.",
+                        Toast.LENGTH_LONG).show();
+            }));
+        });
     }
 
     private void chooseDestination(Calendar date) {

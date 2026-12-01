@@ -42,6 +42,7 @@ public final class RaeOnlineRepository {
         String json = cached(context, normalized);
         boolean fromCache = json != null;
         if (json == null) {
+            HybridAccessPolicy.requireNetwork(context);
             json = download(normalized);
             save(context, normalized, json);
         }
