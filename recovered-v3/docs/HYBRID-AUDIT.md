@@ -61,3 +61,7 @@ La revisión partió de `8b9bdc6` en `feature/ministerium-hybrid`. Los 31 commit
 - e21e7b2 Add persisted hybrid and 30-day offline preparation preferences
 - 206fc2e Guard malformed daily office options and refine hours margins
 - 15c075b Refine home layout and surface study access
+
+## Seguimiento 5.0.7
+
+La Biblioteca de módulos permite abrir documentos de texto desde ZIP registrados. Antes de listarlos o leerlos, comprueba el tamaño y SHA-256 guardados. Una prueba cubre la lectura, las rutas no admitidas y el rechazo de un ZIP modificado. El inventario offline incorpora los recursos personales y de formación ya presentes. Estos cambios amplían la cobertura local de la app. Sigue pendiente la integración de módulos litúrgicos especializados y la preparación de contenido que todavía carece de una fuente publicable.

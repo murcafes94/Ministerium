@@ -34,3 +34,9 @@ La transferencia de módulos se verificó con una conexión HTTP simulada y una 
 ```text
 1d3d9397bd8317a6615f3b74dd8dcd6e5e4d2395a4d8e8a2f2c302519d28af19  Ministerium-Hybrid-5.0.6-test.apk
 ```
+
+## Verificación 5.0.7
+
+Gradle ejecutó assembleDebug, testDebugUnitTest y lintDebug con éxito. Pasaron 20 pruebas y los siete validadores estáticos. La prueba nueva verifica que el lector abre un documento de texto, rechaza una ruta fuera del formato permitido y detecta un archivo modificado. Se verificaron la firma de la APK, la integridad de los activos declarados y la ausencia del Misal completo. La prueba en emulador descrita arriba corresponde a 5.0.6.
+
+SHA-256 de Ministerium-Hybrid-5.0.7-test.apk: 20e9061320da31e76e99e14cdda5bc5beea0bf0bf930e1d516bc927b61bd9c01
