@@ -116,7 +116,16 @@ public final class LectionaryRuleEngine {
     static int liturgicalYear(Calendar date) {
         int civilYear = date.get(Calendar.YEAR);
         Calendar advent = firstSundayOfAdvent(civilYear);
-        return date.before(advent) ? civilYear : civilYear + 1;
+        Calendar normalized = (Calendar) date.clone();
+        normalized.set(Calendar.HOUR_OF_DAY, 12);
+        normalized.set(Calendar.MINUTE, 0);
+        normalized.set(Calendar.SECOND, 0);
+        normalized.set(Calendar.MILLISECOND, 0);
+        advent.setTimeZone(normalized.getTimeZone());
+        advent.clear();
+        advent.set(civilYear, Calendar.NOVEMBER, 27, 12, 0, 0);
+        while (advent.get(Calendar.DAY_OF_WEEK) != Calendar.SUNDAY) advent.add(Calendar.DATE, 1);
+        return normalized.before(advent) ? civilYear : civilYear + 1;
     }
 
     static String sundayCycle(int liturgicalYear) {
