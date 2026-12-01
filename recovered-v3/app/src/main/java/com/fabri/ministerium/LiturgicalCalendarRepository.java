@@ -105,11 +105,13 @@ public final class LiturgicalCalendarRepository {
     }
 
     private static LiturgicalDateHit hitFor(Calendar date, List<LiturgicalEvent> events) {
-        String celebration = events.isEmpty() ? "Liturgia del día" : events.get(0).summary;
+        LiturgicalEvent primary = LiturgicalResolver.primaryEvent(events);
+        String celebration = primary == null ? "Feria del día" : primary.summary;
         StringBuilder alternatives = new StringBuilder();
-        for (int i = 1; i < events.size(); i++) {
+        for (LiturgicalEvent event : events) {
+            if (event == primary) continue;
             if (alternatives.length() > 0) alternatives.append(" · ");
-            alternatives.append(events.get(i).summary);
+            alternatives.append(event.summary);
         }
         String snippet = dateLabel(date) + (alternatives.length() == 0
                 ? " · Calendario litúrgico de Ecuador"
