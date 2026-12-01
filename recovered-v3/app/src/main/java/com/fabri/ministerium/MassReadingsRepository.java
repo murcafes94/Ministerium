@@ -111,6 +111,7 @@ public final class MassReadingsRepository {
     public static synchronized SyncResult syncCurrentMonth(Context context, Calendar month,
                                                             ProgressListener listener)
             throws Exception {
+        HybridAccessPolicy.requireNetwork(context);
         if (!isCurrentMonth(month)) {
             throw new IllegalArgumentException(
                     "La fuente publica las páginas individuales del mes actual.");
@@ -128,7 +129,7 @@ public final class MassReadingsRepository {
         for (int day = 1; day <= total; day++) {
             cursor.set(Calendar.DAY_OF_MONTH, day);
             try {
-                syncDay(context, cursor);
+                if (!has(context, cursor) || needsFormattingUpdate(context, cursor)) syncDay(context, cursor);
                 saved++;
                 consecutiveFailures = 0;
             } catch (Exception ignored) {
@@ -474,10 +475,10 @@ public final class MassReadingsRepository {
         try (FileOutputStream output = new FileOutputStream(temporary)) {
             output.write(content.getBytes(StandardCharsets.UTF_8));
         }
-        if (target.exists() && !target.delete()) throw new IllegalStateException(
-                "No se pudo reemplazar la lectura anterior.");
-        if (!temporary.renameTo(target)) throw new IllegalStateException(
-                "No se pudo activar la lectura descargada.");
+        if (!temporary.renameTo(target)) {
+            temporary.delete();
+            throw new IllegalStateException("No se pudo activar la lectura descargada.");
+        }
     }
 
     private static File monthRoot(Context context, Calendar date) {
