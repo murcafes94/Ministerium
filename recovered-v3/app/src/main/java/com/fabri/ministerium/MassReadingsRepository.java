@@ -147,6 +147,7 @@ public final class MassReadingsRepository {
     public static synchronized void syncDay(Context context, Calendar date) throws Exception {
         if (!isCurrentMonth(date)) throw new IllegalArgumentException(
                 "La fuente diaria sólo corresponde al mes actual.");
+        HybridAccessPolicy.requireNetwork(context);
         String rawHtml = download(sourceUrl(date));
         ReadingPage page = extract(rawHtml, date);
         writeAtomic(fileFor(context, date), page.html);
