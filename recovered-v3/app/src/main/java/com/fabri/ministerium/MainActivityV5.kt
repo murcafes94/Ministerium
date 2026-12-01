@@ -135,7 +135,7 @@ class MainActivityV5 : ThemedActivity() {
 
         addModules(root, "LITURGIA Y ESCRITURA", listOf(
             card(R.drawable.ic_book_41, "Biblia", "Escritura y planes de lectura") { startActivity(Intent(this, BibleActivity::class.java)) },
-            card(R.drawable.ic_sun_41, "Liturgia de las Horas", "Oración del día") { openToday() },
+            card(R.drawable.ic_sun_41, "Liturgia de las Horas", "Continuar desde la última fecha") { startActivity(Intent(this, HoursV5Activity::class.java)) },
             card(R.drawable.ic_document_41, "Leccionario", "Lecturas de la Misa por fecha") { startActivity(Intent(this, MassReadingsActivity::class.java)) },
             card(R.drawable.ic_calendar, "Calendario litúrgico", "Celebraciones de Ecuador") { startActivity(Intent(this, LiturgicalCalendarActivity::class.java)) },
             card(R.drawable.ic_book_41, "Liturgia Horarum", "Liturgia de las Horas en latín") { startActivity(Intent(this, LatinHoursActivity::class.java)) }
