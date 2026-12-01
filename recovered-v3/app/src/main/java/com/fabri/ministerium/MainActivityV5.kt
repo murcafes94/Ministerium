@@ -1,6 +1,7 @@
 package com.fabri.ministerium
 
 import android.content.Intent
+import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -150,8 +151,44 @@ class MainActivityV5 : ThemedActivity() {
             card(R.drawable.ic_edit_41, "Mi estudio", "Notas y reflexiones personales") { startActivity(Intent(this, MyStudyActivity::class.java)) }
         ))
         root.addView(sectionLabel("APLICACIÓN"))
+        root.addView(card(R.drawable.ic_settings_41, "Conectividad y preparación offline", "Preferencias de acceso y recursos para 30 días") { showConnectivityPreferences() })
         root.addView(card(R.drawable.ic_settings_41, "Ajustes", "Apariencia, lectura, respaldos y recordatorios") { startActivity(Intent(this, SettingsActivity::class.java)) })
         return scroll
+    }
+
+    private fun showConnectivityPreferences() {
+        val prefs = getSharedPreferences("hybrid_preferences", MODE_PRIVATE)
+        val modes = arrayOf("Automático", "En línea", "Sin conexión")
+        var mode = prefs.getInt("mode", 0).coerceIn(0, 2)
+        AlertDialog.Builder(this)
+            .setTitle("Preferencia de conectividad")
+            .setSingleChoiceItems(modes, mode) { _, which -> mode = which }
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Continuar") { _, _ ->
+                prefs.edit().putInt("mode", mode).apply()
+                showOfflinePreferences()
+            }.show()
+    }
+
+    private fun showOfflinePreferences() {
+        val prefs = getSharedPreferences("hybrid_preferences", MODE_PRIVATE)
+        val labels = arrayOf("Liturgia de las Horas", "Leccionario", "Calendario y santoral",
+            "Documentos favoritos", "Planes de lectura", "Materiales de formación")
+        val keys = arrayOf("hours", "lectionary", "calendar", "favorites", "plans", "formation")
+        val checked = BooleanArray(keys.size) { prefs.getBoolean("offline_" + keys[it], true) }
+        AlertDialog.Builder(this)
+            .setTitle("Preparación offline · 30 días")
+            .setMultiChoiceItems(labels, checked) { _, which, enabled -> checked[which] = enabled }
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Guardar preferencias") { _, _ ->
+                val editor = prefs.edit().putInt("offline_days", 30)
+                keys.forEachIndexed { index, key -> editor.putBoolean("offline_" + key, checked[index]) }
+                editor.apply()
+                AlertDialog.Builder(this)
+                    .setTitle("Preferencias guardadas")
+                    .setMessage("La configuración se ha guardado. El motor de descargas todavía no está disponible.")
+                    .setPositiveButton("Aceptar", null).show()
+            }.show()
     }
 
     private fun refreshTodayLabel() {
