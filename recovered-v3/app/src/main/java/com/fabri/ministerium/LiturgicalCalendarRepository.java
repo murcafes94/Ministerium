@@ -51,7 +51,8 @@ public final class LiturgicalCalendarRepository {
 
     public static String primaryCelebration(Context context, Calendar date) throws IOException {
         List<LiturgicalEvent> events = eventsFor(context, date);
-        return events.isEmpty() ? "Feria del día" : events.get(0).summary;
+        LiturgicalEvent primary = LiturgicalResolver.primaryEvent(events);
+        return primary == null ? "Feria del día" : primary.summary;
     }
 
     public static String psalterWeek(Context context, Calendar date) throws IOException {
@@ -132,7 +133,7 @@ public final class LiturgicalCalendarRepository {
         new Thread(() -> {
             boolean updated = false;
             File target = calendarFile(app, year);
-            File temporary = new File(target.getParentFile(), target.getName() + ".tmp");
+            File temporary = new File(target.getParentFile(), target.getName() + "." + java.util.UUID.randomUUID() + ".tmp");
             HttpURLConnection connection = null;
             try {
                 URL url = new URL(String.format(Locale.US, DOWNLOAD, year));
@@ -160,9 +161,8 @@ public final class LiturgicalCalendarRepository {
                     head = count <= 0 ? "" : new String(buffer, 0, count, StandardCharsets.UTF_8);
                 }
                 if (!head.contains("BEGIN:VCALENDAR")) throw new IOException("Invalid calendar");
-                if (target.exists() && !target.delete()) throw new IOException("Old calendar busy");
                 if (!temporary.renameTo(target)) throw new IOException("Could not save calendar");
-                synchronized (CACHE) { CACHE.remove(year); }
+                synchronized (LiturgicalCalendarRepository.class) { CACHE.remove(year); }
                 data(app, year);
                 updated = true;
             } catch (Exception ignored) {
