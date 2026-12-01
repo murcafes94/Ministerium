@@ -161,6 +161,17 @@ public final class LiturgicalCalendarRepository {
                     head = count <= 0 ? "" : new String(buffer, 0, count, StandardCharsets.UTF_8);
                 }
                 if (!head.contains("BEGIN:VCALENDAR")) throw new IOException("Invalid calendar");
+                Map<String, List<LiturgicalEvent>> candidate;
+                try (InputStream input = new FileInputStream(temporary)) {
+                    candidate = parseCalendar(input);
+                }
+                Calendar expected = Calendar.getInstance();
+                expected.clear();
+                expected.set(year, Calendar.JANUARY, 1, 12, 0, 0);
+                while (expected.get(Calendar.YEAR) == year) {
+                    if (!candidate.containsKey(key(expected))) throw new IOException("Incomplete calendar: " + key(expected));
+                    expected.add(Calendar.DATE, 1);
+                }
                 if (!temporary.renameTo(target)) throw new IOException("Could not save calendar");
                 synchronized (LiturgicalCalendarRepository.class) { CACHE.remove(year); }
                 data(app, year);
@@ -188,12 +199,16 @@ public final class LiturgicalCalendarRepository {
 
     private static Map<String, List<LiturgicalEvent>> readCalendar(Context context, int year)
             throws IOException {
-        List<String> lines = new ArrayList<>();
         InputStream source;
         File stored = calendarFile(context, year);
         if (stored.isFile()) source = new FileInputStream(stored);
         else if (year == 2026) source = context.getAssets().open(ASSET_2026);
         else return new LinkedHashMap<>();
+        return parseCalendar(source);
+    }
+
+    private static Map<String, List<LiturgicalEvent>> parseCalendar(InputStream source) throws IOException {
+        List<String> lines = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                 source, StandardCharsets.UTF_8))) {
             String line;
