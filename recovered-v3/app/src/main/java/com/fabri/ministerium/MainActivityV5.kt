@@ -151,10 +151,29 @@ class MainActivityV5 : ThemedActivity() {
             card(R.drawable.ic_edit_41, "Mi estudio", "Notas y reflexiones personales") { startActivity(Intent(this, MyStudyActivity::class.java)) }
         ))
         root.addView(sectionLabel("APLICACIÓN"))
+        root.addView(card(R.drawable.ic_book_41, "Módulos descargados", "Consultar paquetes registrados") { showModules() })
         root.addView(card(R.drawable.ic_calendar, "Disponibilidad offline", "Consultar cobertura litúrgica local") { showOfflineCoverage() })
         root.addView(card(R.drawable.ic_settings_41, "Conectividad y preparación offline", "Preferencias de acceso y período de descarga") { showConnectivityPreferences() })
         root.addView(card(R.drawable.ic_settings_41, "Ajustes", "Apariencia, lectura, respaldos y recordatorios") { startActivity(Intent(this, SettingsActivity::class.java)) })
         return scroll
+    }
+
+    private fun showModules() {
+        Thread {
+            val result = runCatching { ModuleCatalogDb(applicationContext).use { it.installedLabels() } }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val labels = result.getOrNull()
+                val message = when {
+                    labels == null -> "No se pudo consultar el catálogo."
+                    labels.isEmpty() -> "No hay paquetes registrados."
+                    else -> labels.joinToString("\n")
+                }
+                AlertDialog.Builder(this).setTitle("Paquetes locales").setMessage(message +
+                    "\n\nLos paquetes registrados todavía no están activados en los lectores.")
+                    .setPositiveButton("Aceptar", null).show()
+            }
+        }.start()
     }
 
     private fun showOfflineCoverage() {
@@ -216,7 +235,7 @@ class MainActivityV5 : ThemedActivity() {
                 editor.apply()
                 AlertDialog.Builder(this)
                     .setTitle("Preferencias guardadas")
-                    .setMessage("La configuración se ha guardado. El motor de descargas todavía no está disponible.")
+                    .setMessage("La configuración se ha guardado. La preparación automática de todos los recursos todavía no está disponible.")
                     .setPositiveButton("Aceptar", null).show()
             }.show()
     }
