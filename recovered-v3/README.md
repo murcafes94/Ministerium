@@ -1,22 +1,10 @@
-# Ministerium 4.0
+# Ministerium Hybrid
 
-Aplicación Android nativa, editorial y *offline first* para oración, liturgia,
-Biblia, Magisterio y estudio. Conserva compatibilidad con **Android Studio
-4.2.1**, Android Gradle Plugin 4.2.1, Gradle 6.7.1, JDK 11 y SDK 30.
+Aplicación Android para oración, liturgia, Biblia, Magisterio y estudio. La rama Hybrid usa Gradle 8.13, AGP 8.10.1, Kotlin 2.1.21, JDK 17 y Android SDK 35. La APK de prueba se instala como **Ministerium Test**.
 
-## Compilar en Windows
-
-1. Descarga o actualiza el repositorio y cambia a `feature/ministerium-4.0`.
-2. Instala JDK 11, Android SDK 30 y Python 3.11.
-3. Ejecuta `COMPILAR-MINISTERIUM.bat` desde la raíz.
-4. El script genera los paquetes limpios y los índices, ejecuta los contratos
-   4.0 y construye la APK de prueba.
-5. La salida queda en `Ministerium-APK/Ministerium-4.0.0-prueba.apk`, junto a
-   su SHA-256.
-
-También puede abrirse `recovered-v3` en Android Studio. La compilación completa
-de distribución debe ejecutar antes el preprocesamiento, porque el índice del
-Magisterio se genera desde los EPUB locales.
+- [Compilación, instalación y arquitectura Hybrid](docs/HYBRID.md)
+- [Auditoría, correcciones y alcance](docs/HYBRID-AUDIT.md)
+- [Cambios por versión](CHANGELOG.md)
 
 ## Novedades 4.0
 

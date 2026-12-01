@@ -45,3 +45,5 @@ Thumbs.db
 .kotlin/
 tools/cache/daily-hours-source/
 app/src/main/assets/hours-clean/
+tools/cache/ritual-pdf/
+app/src/main/assets/rituals/liturgiapapal/

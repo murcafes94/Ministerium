@@ -4,6 +4,7 @@
 - Descarga y validación anual del calendario de Ecuador; preparación offline con progreso y verificación de cobertura.
 - Política de red aplicada a las consultas de diccionario y propios de Misa. El leccionario aplica las preferencias de conectividad al abrir una fecha.
 - Migración sin recreación destructiva del catálogo de módulos a Room. Catálogo remoto firmado, almacenamiento verificado y reanudación por rango.
+- Lectura en paneles desde la Mesa de estudio y apertura de las referencias exactas en el lector correspondiente.
 - Notas por página y subrayados gráficos en los dos lectores PDF.
 - Exclusión del Misal completo en el empaquetado Android.
 

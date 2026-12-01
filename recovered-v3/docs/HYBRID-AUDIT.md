@@ -14,6 +14,7 @@ La revisión partió de `8b9bdc6` en `feature/ministerium-hybrid`. Los 31 commit
 | Preparación | El flujo de selección solo guardaba preferencias. | Se ejecuta la preparación de fechas con progreso, cancelación y cobertura posterior. |
 | Módulos | La descarga requería un catálogo obtenido fuera del flujo principal, y reiniciaba la transferencia después de un fallo. | Se conecta un catálogo configurable con firma fijada, se conserva la descarga parcial y se publica por digest verificado. |
 | Persistencia | El catálogo usaba SQLiteOpenHelper con migraciones sin definir. | Room v2 añade migración explícita y una prueba basada en una base v1. |
+| Estudio | Algunos resultados del Magisterio abrían el lector con un índice genérico en vez del archivo exacto. | La Mesa de estudio reutiliza el destino de búsqueda y permite comparar dos resultados locales. |
 | PDF | Los dos lectores no podían crear notas ni marcas gráficas. | Se integra el almacén existente con notas de página y coordenadas persistentes. |
 | Datos personales | La escritura de estudio borraba el archivo anterior antes de renombrar el temporal. | Se conserva el archivo previo hasta el reemplazo atómico. |
 
@@ -21,7 +22,7 @@ La revisión partió de `8b9bdc6` en `feature/ministerium-hybrid`. Los 31 commit
 
 | Estado | Funcionalidad |
 | --- | --- |
-| Implementada | Modernización, migración de catálogo, calendario nacional 2027 descargable, selección de modos, preparación de fechas con 30 días por defecto, consola de catálogo firmado, descargas comprobadas y reanudables, notas y subrayados PDF. |
+| Implementada | Modernización, migración de catálogo, calendario nacional 2027 descargable, selección de modos, preparación de fechas con 30 días por defecto, consola de catálogo firmado, descargas comprobadas y reanudables, notas y subrayados PDF, paneles de comparación en Mesa de estudio. |
 | Disponible en la base | Diccionario contextual flotante, paneles para lectura bilingüe, consulta de Biblia y referencias de estudio, favoritos, planes, formación y diseño adaptable del inicio. |
 | Parcial | La cobertura de las Horas depende del corpus publicado. Los oficios fechados importados llegan hasta octubre de 2026. El leccionario tiene una fuente del mes en curso y todavía requiere una fuente ecuatoriana. El catálogo remoto requiere servidor y clave pública de la publicación real. El catálogo conserva archivos previos para recuperación; falta una política de espacio y caducidad de parciales. |
 | Pendiente | Propio validado de Guayaquil, verificación litúrgica de todas las precedencias y traslados locales, preparación de nuevas fuentes para las seis categorías, activación de módulos en lectores, referencias cruzadas completas y bidireccionales, paneles paralelos para cualquier par de recursos, renovación integral de todas las pantallas, perfil de rendimiento y pruebas de distribución en dispositivos. |

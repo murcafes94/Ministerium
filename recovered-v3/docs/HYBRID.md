@@ -4,14 +4,15 @@
 
 El proyecto Android está en `recovered-v3/`. Requiere JDK 17, Android SDK Platform 35 y Build Tools 35.0.0. La aplicación admite Android 6.0 (API 23) en adelante y usa target SDK 34.
 
-Para reproducir los recursos de Horas de la compilación de prueba, instala Beautiful Soup en un entorno de Python y ejecuta estos comandos antes de Gradle.
+Para reproducir los recursos de Horas de la compilación de prueba, instala Beautiful Soup y pypdf en un entorno de Python y ejecuta estos comandos antes de Gradle.
 
 ```sh
-python3 -m pip install 'beautifulsoup4>=4.12,<5'
+python3 -m pip install 'beautifulsoup4>=4.12,<5' 'pypdf>=5,<6'
 python3 tools/build_clean_hours_31.py --volume all
 python3 tools/build_clean_latin_hours_31.py
 python3 tools/build_daily_hours.py
 python3 tools/test_daily_hours.py
+python3 tools/build_liturgiapapal_rituals.py
 ./gradlew clean assembleDebug testDebugUnitTest lintDebug
 ```
 
@@ -47,3 +48,7 @@ Room migra el catálogo `module_catalog.db` de v1 a v2 dentro de una transacció
 ## Anotaciones PDF
 
 Desde **Anotar**, se puede crear o editar una nota de página, dibujar un subrayado con el dedo y consultar o eliminar las anotaciones de esa página. Los subrayados guardan coordenadas relativas a la página y siguen su escala al hacer zoom. Las anotaciones se guardan en el almacén de estudio del dispositivo. El PDF conserva su archivo original.
+
+## Lectura en paralelo
+
+En la **Mesa de estudio**, busca un tema y mantén pulsado un resultado para fijar el primer texto. Mantén pulsado un segundo resultado para abrir la comparación. Cada panel se desplaza de forma independiente y su título abre el lector original. En tablet los paneles se muestran lado a lado y en pantallas estrechas se apilan. Puedes introducir una cita bíblica, un canon o un numeral del Catecismo para abrir su ubicación exacta mediante la búsqueda de referencias.
