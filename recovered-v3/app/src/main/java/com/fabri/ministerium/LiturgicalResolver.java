@@ -50,7 +50,7 @@ public final class LiturgicalResolver {
     public static LiturgicalEvent primaryEvent(List<LiturgicalEvent> events) {
         if (events == null || events.isEmpty()) return null;
         for (LiturgicalEvent event : events) {
-            if (event != null && !event.isOptionalMemorial()) return event;
+            if (event != null && !event.isOptionalMemorial() && !event.isCommemoration()) return event;
         }
         return null;
     }
@@ -249,7 +249,7 @@ public final class LiturgicalResolver {
         List<HoursLink> result = new ArrayList<>();
         for (HoursLink link : available) {
             for (LiturgicalEvent event : events) {
-                if (sameCelebration(link.title, event.summary)) {
+                if (!event.isCommemoration() && sameCelebration(link.title, event.summary)) {
                     result.add(new HoursLink(link.volume, link.tocIndex, link.title,
                             event.isOptionalMemorial()
                                     ? "Memoria libre · puede elegirse para el oficio"

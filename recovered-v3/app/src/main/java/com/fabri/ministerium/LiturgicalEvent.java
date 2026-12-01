@@ -17,7 +17,11 @@ public final class LiturgicalEvent {
     }
 
     public boolean isOptionalMemorial() {
-        return "m".equals(rank) || "m*".equals(rank);
+        return "m".equals(rank);
+    }
+
+    public boolean isCommemoration() {
+        return "m*".equals(rank);
     }
 
     public boolean isMandatoryMemorial() {
@@ -37,6 +41,7 @@ public final class LiturgicalEvent {
     }
 
     public String rankLabel() {
+        if (isCommemoration()) return "Conmemoración facultativa";
         if (isOptionalMemorial()) return "Memoria libre";
         if (isMandatoryMemorial()) return "Memoria obligatoria";
         if (isFeast()) return "Fiesta";

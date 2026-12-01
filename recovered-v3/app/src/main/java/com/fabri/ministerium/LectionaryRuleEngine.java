@@ -70,17 +70,19 @@ public final class LectionaryRuleEngine {
                     "lecturas asignadas; ordinariamente tres lecturas",
                     "OLM 84");
         }
-        if (date.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY) {
+        boolean sunday = date.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY;
+        if (primary != null && primary.isFeast()) {
+            return new Selection(liturgicalYear, sundayCycle, weekdayCycle,
+                    "Fiesta", "Propio o Común",
+                    sunday ? "tres lecturas asignadas a la celebración"
+                            : "lecturas asignadas a la celebración",
+                    sunday ? "OLM 66, 83-84" : "OLM 83-84");
+        }
+        if (sunday) {
             return new Selection(liturgicalYear, sundayCycle, weekdayCycle,
                     "Domingo", "ciclo dominical " + sundayCycle,
                     "tres lecturas; el salmo permanece unido a la primera lectura",
                     "OLM 65, 66, 79 y 89");
-        }
-        if (primary != null && primary.isFeast()) {
-            return new Selection(liturgicalYear, sundayCycle, weekdayCycle,
-                    "Fiesta", "Propio o Común",
-                    "lecturas asignadas a la celebración",
-                    "OLM 83-84");
         }
         if (primary != null
                 && (primary.isMandatoryMemorial() || primary.isOptionalMemorial())) {

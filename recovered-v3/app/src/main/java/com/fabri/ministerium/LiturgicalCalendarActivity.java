@@ -67,8 +67,8 @@ public class LiturgicalCalendarActivity extends ThemedActivity {
                     subtitle.append("Feria · se conserva el oficio temporal");
                 }
                 for (LiturgicalEvent event : events) {
-                    if (!event.isOptionalMemorial()) continue;
-                    subtitle.append(" · Memoria libre: ").append(event.summary);
+                    if (!event.isOptionalMemorial() && !event.isCommemoration()) continue;
+                    subtitle.append(" · ").append(event.rankLabel()).append(": ").append(event.summary);
                     if (!event.color.isEmpty()) subtitle.append(" (").append(event.color).append(")");
                 }
                 subtitle.append(" · toca para abrir el oficio o las lecturas");
