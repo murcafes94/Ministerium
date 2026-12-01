@@ -28,6 +28,10 @@ public final class VerifiedModuleCatalog {
         }
         return new VerifiedModuleCatalog(modules);
     }
+    public java.util.Collection<ContentModuleDescriptor> entries() {
+        return modules.values();
+    }
+
     public ContentModuleDescriptor require(String id) {
         ContentModuleDescriptor module = modules.get(id);
         if (module == null) throw new IllegalArgumentException("Módulo no autorizado");
