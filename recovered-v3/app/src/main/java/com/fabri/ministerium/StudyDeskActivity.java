@@ -32,6 +32,7 @@ public class StudyDeskActivity extends ThemedActivity {
     private ProgressBar progress;
     private ListView list;
     private List<DeskRow> rows = new ArrayList<>();
+    private DeskRow firstPanel;
     private int exportFormat = EXPORT_MARKDOWN;
 
     @Override protected void onCreate(Bundle state) {
@@ -50,6 +51,10 @@ public class StudyDeskActivity extends ThemedActivity {
             return false;
         });
         list.setOnItemClickListener((parent, view, position, id) -> open(rows.get(position)));
+        list.setOnItemLongClickListener((parent, view, position, id) -> {
+            selectPanel(rows.get(position));
+            return true;
+        });
         String initial = getIntent().getStringExtra(EXTRA_QUERY);
         if (initial != null && !initial.trim().isEmpty()) {
             input.setText(initial);
@@ -67,6 +72,13 @@ public class StudyDeskActivity extends ThemedActivity {
             Toast.makeText(this, "Escribe al menos dos caracteres.", Toast.LENGTH_SHORT).show();
             return;
         }
+        ReferenceParser.Target reference = ReferenceParser.parse(this, query);
+        if (reference != null) {
+            startActivity(new Intent(this, SearchActivity.class)
+                    .putExtra(SearchActivity.EXTRA_INITIAL_QUERY, query));
+            return;
+        }
+        firstPanel = null;
         progress.setVisibility(View.VISIBLE);
         status.setText("Reuniendo relaciones verificables…");
         executor.submit(() -> {
@@ -104,7 +116,7 @@ public class StudyDeskActivity extends ThemedActivity {
         progress.setVisibility(View.GONE);
         status.setText(rows.isEmpty() ? "No se encontraron relaciones verificables."
                 : rows.size() + (rows.size() == 1 ? " resultado" : " resultados")
-                + " agrupados por fuente");
+                + " agrupados por fuente. Mantén pulsados dos para compararlos.");
     }
 
     private void open(DeskRow row) {
@@ -127,28 +139,93 @@ public class StudyDeskActivity extends ThemedActivity {
                     .setMessage(message.toString()).setPositiveButton("Cerrar", null).show();
             return;
         }
-        SearchResult result = row.result;
-        if (result.isPrayer()) {
-            startActivity(new Intent(this, PrayerReaderActivity.class)
-                    .putExtra(PrayerReaderActivity.EXTRA_PRAYER_ID, result.prayer.id));
-        } else if (result.isRitual()) {
-            startActivity(new Intent(this, RitualReaderActivity.class)
-                    .putExtra(RitualReaderActivity.EXTRA_DOCUMENT_ID, result.ritualDocument.id)
-                    .putExtra(RitualReaderActivity.EXTRA_ENTRY_INDEX, result.ritualIndex));
-        } else if (result.isLiturgicalDate()) {
-            startActivity(new Intent(this, HoursTodayActivity.class)
-                    .putExtra(HoursTodayActivity.EXTRA_YEAR, result.dateYear)
-                    .putExtra(HoursTodayActivity.EXTRA_MONTH, result.dateMonth)
-                    .putExtra(HoursTodayActivity.EXTRA_DAY, result.dateDay));
-        } else if (result.isHours()) {
-            startActivity(new Intent(this, HoursReaderActivity.class)
-                    .putExtra(HoursReaderActivity.EXTRA_VOLUME_ID, result.hoursVolume.id)
-                    .putExtra(HoursReaderActivity.EXTRA_TOC_INDEX, result.hoursIndex));
-        } else {
-            startActivity(new Intent(this, TextReaderActivity.class)
-                    .putExtra(TextReaderActivity.EXTRA_DOCUMENT, result.document.id)
-                    .putExtra(TextReaderActivity.EXTRA_PAGE, result.pageIndex));
+        SearchActivity.openResult(this, row.result);
+    }
+
+    private void selectPanel(DeskRow row) {
+        if (firstPanel == null) {
+            firstPanel = row;
+            status.setText("En el primer panel: " + row.title + ". Mantén pulsado otro resultado.");
+            return;
         }
+        DeskRow left = firstPanel;
+        firstPanel = null;
+        if (left == row) {
+            status.setText("Comparación cancelada.");
+            return;
+        }
+        status.setText("Abriendo los textos locales…");
+        executor.submit(() -> {
+            String leftText = panelText(left);
+            String rightText = panelText(row);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                status.setText("Mantén pulsados dos resultados para compararlos.");
+                showPanels(left, leftText, row, rightText);
+            });
+        });
+    }
+
+    private String panelText(DeskRow row) {
+        try {
+            if (row.study != null) return row.study.quote + "\n\n" + row.study.body;
+            SearchResult result = row.result;
+            if (result.isPrayer()) return PrayerRepository.read(this, result.prayer);
+            if (result.isRitual()) {
+                return RitualRepository.readSection(this, result.ritualDocument, result.ritualIndex);
+            }
+            if (result.isHours()) {
+                String path = result.directFilePath;
+                if (path.isEmpty()) {
+                    path = EpubUtils.tableOfContents(this, result.hoursVolume)
+                            .get(result.hoursIndex).filePath;
+                }
+                return android.text.Html.fromHtml(EpubEntryReader.read(this, result.hoursVolume, path))
+                        .toString().trim();
+            }
+            if (result.document != null) return ContentRepository.pages(this, result.document)[result.pageIndex];
+        } catch (Exception ignored) {
+            // The search excerpt remains available if the full page cannot be read.
+        }
+        return row.snippet;
+    }
+
+    private void showPanels(DeskRow left, String leftText, DeskRow right, String rightText) {
+        android.widget.LinearLayout container = new android.widget.LinearLayout(this);
+        NativeUi.readerPage(container);
+        boolean wide = getResources().getConfiguration().screenWidthDp >= 600
+                && getResources().getConfiguration().fontScale <= 1.3;
+        container.setOrientation(wide ? android.widget.LinearLayout.HORIZONTAL
+                : android.widget.LinearLayout.VERTICAL);
+        container.addView(panel(left, leftText), panelLayout(wide));
+        container.addView(panel(right, rightText), panelLayout(wide));
+        new AlertDialog.Builder(this).setTitle("Lectura en paralelo").setView(container)
+                .setPositiveButton("Cerrar", null).show();
+    }
+
+    private android.widget.LinearLayout.LayoutParams panelLayout(boolean wide) {
+        int height = (int) (getResources().getDisplayMetrics().heightPixels * (wide ? 0.62 : 0.30));
+        return new android.widget.LinearLayout.LayoutParams(wide ? 0 : -1, height, wide ? 1 : 0);
+    }
+
+    private android.widget.LinearLayout panel(DeskRow row, String detail) {
+        android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
+        panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int padding = NativeUi.dp(this, 12);
+        panel.setPadding(padding, padding, padding, padding);
+        android.widget.Button title = new android.widget.Button(this);
+        title.setText(row.title);
+        title.setMaxLines(2);
+        title.setAllCaps(false);
+        title.setOnClickListener(v -> open(row));
+        panel.addView(title, new android.widget.LinearLayout.LayoutParams(-1, -2));
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        TextView text = new TextView(this);
+        NativeUi.readerBody(this, text);
+        text.setText(detail);
+        scroll.addView(text);
+        panel.addView(scroll, new android.widget.LinearLayout.LayoutParams(-1, 0, 1));
+        return panel;
     }
 
     private void chooseExport() {

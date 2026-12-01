@@ -63,7 +63,7 @@ public class SearchActivity extends ThemedActivity {
             }
             return false;
         });
-        list.setOnItemClickListener((parent, view, position, id) -> openResult(results.get(position)));
+        list.setOnItemClickListener((parent, view, position, id) -> openResult(this, results.get(position)));
 
         status.setText(SCOPE_MAGISTERIUM.equals(scope)
                 ? "Busca dentro del texto completo de los documentos disponibles sin conexión."
@@ -75,30 +75,30 @@ public class SearchActivity extends ThemedActivity {
         }
     }
 
-    private void openResult(SearchResult result) {
+    static void openResult(android.app.Activity activity, SearchResult result) {
         if (result.isPrayer()) {
-            Intent intent = new Intent(this, PrayerReaderActivity.class);
+            Intent intent = new Intent(activity, PrayerReaderActivity.class);
             intent.putExtra(PrayerReaderActivity.EXTRA_PRAYER_ID, result.prayer.id);
-            startActivity(intent);
+            activity.startActivity(intent);
             return;
         }
         if (result.isRitual()) {
-            Intent intent = new Intent(this, RitualReaderActivity.class);
+            Intent intent = new Intent(activity, RitualReaderActivity.class);
             intent.putExtra(RitualReaderActivity.EXTRA_DOCUMENT_ID, result.ritualDocument.id);
             intent.putExtra(RitualReaderActivity.EXTRA_ENTRY_INDEX, result.ritualIndex);
-            startActivity(intent);
+            activity.startActivity(intent);
             return;
         }
         if (result.isLiturgicalDate()) {
-            Intent intent = new Intent(this, HoursTodayActivity.class);
+            Intent intent = new Intent(activity, HoursTodayActivity.class);
             intent.putExtra(HoursTodayActivity.EXTRA_YEAR, result.dateYear);
             intent.putExtra(HoursTodayActivity.EXTRA_MONTH, result.dateMonth);
             intent.putExtra(HoursTodayActivity.EXTRA_DAY, result.dateDay);
-            startActivity(intent);
+            activity.startActivity(intent);
             return;
         }
         if (result.isHours()) {
-            Intent intent = new Intent(this, HoursReaderActivity.class);
+            Intent intent = new Intent(activity, HoursReaderActivity.class);
             intent.putExtra(HoursReaderActivity.EXTRA_VOLUME_ID, result.hoursVolume.id);
             if (result.isMagisterium() && !result.directFilePath.isEmpty()) {
                 intent.putExtra(HoursReaderActivity.EXTRA_FILE_PATH, result.directFilePath);
@@ -107,13 +107,13 @@ public class SearchActivity extends ThemedActivity {
             } else {
                 intent.putExtra(HoursReaderActivity.EXTRA_TOC_INDEX, result.hoursIndex);
             }
-            startActivity(intent);
+            activity.startActivity(intent);
             return;
         }
-        Intent intent = new Intent(this, TextReaderActivity.class);
+        Intent intent = new Intent(activity, TextReaderActivity.class);
         intent.putExtra(TextReaderActivity.EXTRA_DOCUMENT, result.document.id);
         intent.putExtra(TextReaderActivity.EXTRA_PAGE, result.pageIndex);
-        startActivity(intent);
+        activity.startActivity(intent);
     }
 
     private void runSearch() {
