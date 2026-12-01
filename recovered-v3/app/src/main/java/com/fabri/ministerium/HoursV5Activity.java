@@ -157,6 +157,7 @@ public class HoursV5Activity extends ThemedActivity {
     }
 
     private void loadDate() {
+        getSharedPreferences("hours_navigation", MODE_PRIVATE).edit().putString("last_date", key(selectedDate)).apply();
         final int generation = ++requestGeneration;
         final Calendar request = (Calendar) selectedDate.clone();
         final String requestKey = key(request);
@@ -362,7 +363,16 @@ public class HoursV5Activity extends ThemedActivity {
     }
     private void chooseDate() { new DatePickerDialog(this, (view, year, month, day) -> { selectedDate.clear(); selectedDate.set(year, month, day, 12, 0, 0); loadDate(); }, selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH), selectedDate.get(Calendar.DAY_OF_MONTH)).show(); }
     private void moveDay(int amount) { selectedDate.add(Calendar.DATE, amount); loadDate(); }
-    private Calendar selectedDate() { Calendar now = Calendar.getInstance(); Calendar c = Calendar.getInstance(); c.clear(); c.set(getIntent().getIntExtra(EXTRA_YEAR, now.get(Calendar.YEAR)), getIntent().getIntExtra(EXTRA_MONTH, now.get(Calendar.MONTH)), getIntent().getIntExtra(EXTRA_DAY, now.get(Calendar.DAY_OF_MONTH)), 12, 0, 0); return c; }
+    private Calendar selectedDate() { Calendar now = Calendar.getInstance(); Calendar c = Calendar.getInstance(); c.clear(); if (!getIntent().hasExtra(EXTRA_YEAR)) {
+        String stored = getSharedPreferences("hours_navigation", MODE_PRIVATE).getString("last_date", "");
+        try {
+            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            format.setLenient(false);
+            if (stored != null && stored.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) {
+                c.setTime(format.parse(stored)); c.set(Calendar.HOUR_OF_DAY, 12); return c;
+            }
+        } catch (java.text.ParseException ignored) { }
+    } c.set(getIntent().getIntExtra(EXTRA_YEAR, now.get(Calendar.YEAR)), getIntent().getIntExtra(EXTRA_MONTH, now.get(Calendar.MONTH)), getIntent().getIntExtra(EXTRA_DAY, now.get(Calendar.DAY_OF_MONTH)), 12, 0, 0); return c; }
     private String key(Calendar c) { return String.format(Locale.US, "%04d-%02d-%02d", c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH)); }
     private LinearLayout column() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setLayoutParams(new LinearLayout.LayoutParams(-1, -2)); return l; }
     private TextView action(String value) { TextView v = text(value, 30, R.color.wine, false); v.setGravity(Gravity.CENTER); return v; }
