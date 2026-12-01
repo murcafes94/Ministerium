@@ -2,6 +2,9 @@ package com.fabri.ministerium;
 
 import android.content.Context;
 import android.graphics.Matrix;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.PointF;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
@@ -38,6 +41,44 @@ public class ZoomImageView extends ImageView {
     public void setImageDrawable(Drawable drawable) {
         super.setImageDrawable(drawable);
         post(this::resetZoom);
+    }
+
+    private final Paint pdfInk = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private java.util.List<float[]> pdfLines = java.util.Collections.emptyList();
+
+    void showPdfLines(java.util.List<float[]> lines) {
+        pdfLines = lines;
+        invalidate();
+    }
+
+    PointF pdfPoint(float x, float y) {
+        Drawable drawable = getDrawable();
+        Matrix inverse = new Matrix();
+        if (drawable == null || !imageMatrix.invert(inverse)) return null;
+        float[] point = {x - getPaddingLeft(), y - getPaddingTop()};
+        inverse.mapPoints(point);
+        x = point[0] / drawable.getIntrinsicWidth();
+        y = point[1] / drawable.getIntrinsicHeight();
+        return x < 0 || x > 1 || y < 0 || y > 1 ? null : new PointF(x, y);
+    }
+
+    @Override protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        Drawable drawable = getDrawable();
+        if (drawable == null || pdfLines.isEmpty()) return;
+        int saved = canvas.save();
+        canvas.translate(getPaddingLeft(), getPaddingTop());
+        canvas.concat(imageMatrix);
+        float width = drawable.getIntrinsicWidth();
+        float height = drawable.getIntrinsicHeight();
+        pdfInk.setColor(0xcce88312);
+        pdfInk.setStrokeWidth(Math.max(2, width / 260));
+        pdfInk.setStrokeCap(Paint.Cap.ROUND);
+        for (float[] line : pdfLines) {
+            canvas.drawLine(line[0] * width, line[1] * height,
+                    line[2] * width, line[3] * height, pdfInk);
+        }
+        canvas.restoreToCount(saved);
     }
 
     public void resetZoom() {

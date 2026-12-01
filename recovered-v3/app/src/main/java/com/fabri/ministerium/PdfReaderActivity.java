@@ -27,6 +27,7 @@ public class PdfReaderActivity extends ThemedActivity {
     private Bitmap bitmap;
     private ZoomImageView imageView;
     private TextView pageLabel;
+    private PdfAnnotations annotations;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +45,7 @@ public class PdfReaderActivity extends ThemedActivity {
 
         imageView = findViewById(R.id.pdfImage);
         pageLabel = findViewById(R.id.txtPdfPage);
+        annotations = new PdfAnnotations(this, imageView, document.pdfAsset, document.title);
         ((TextView) findViewById(R.id.txtPdfTitle)).setText(document.title);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
@@ -88,7 +90,7 @@ public class PdfReaderActivity extends ThemedActivity {
         closePage();
         openPage = renderer.openPage(pageIndex);
 
-        int targetWidth = Math.max(1200, imageView.getWidth() * 2);
+        int targetWidth = Math.min(2200, Math.max(1200, imageView.getWidth() * 2));
         int targetHeight = Math.max(1,
                 Math.round(targetWidth * (openPage.getHeight() / (float) openPage.getWidth())));
         bitmap = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888);
@@ -97,6 +99,7 @@ public class PdfReaderActivity extends ThemedActivity {
                 targetHeight / (float) openPage.getHeight());
         openPage.render(bitmap, null, matrix, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
         imageView.setImageBitmap(bitmap);
+        annotations.page(pageIndex);
         pageLabel.setText("Página PDF " + (pageIndex + 1) + " de " + renderer.getPageCount());
         findViewById(R.id.btnPrevious).setEnabled(pageIndex > 0);
         findViewById(R.id.btnNext).setEnabled(pageIndex < renderer.getPageCount() - 1);
@@ -123,6 +126,7 @@ public class PdfReaderActivity extends ThemedActivity {
             openPage.close();
             openPage = null;
         }
+        if (bitmap != null) imageView.setImageDrawable(null);
         if (bitmap != null) {
             bitmap.recycle();
             bitmap = null;

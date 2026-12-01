@@ -24,6 +24,7 @@ public class AssetPdfReaderActivity extends ThemedActivity {
     private Bitmap bitmap;
     private ZoomImageView imageView;
     private TextView pageLabel;
+    private PdfAnnotations annotations;
     private EditText pageInput;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +37,7 @@ public class AssetPdfReaderActivity extends ThemedActivity {
         ((TextView) findViewById(R.id.txtPdfTitle)).setText(title);
         imageView = findViewById(R.id.pdfImage);
         pageLabel = findViewById(R.id.txtPdfPage);
+        annotations = new PdfAnnotations(this, imageView, asset, title);
         pageInput = findViewById(R.id.inputPdfPage);
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnPrevious).setOnClickListener(v -> move(-1));
@@ -81,7 +83,7 @@ public class AssetPdfReaderActivity extends ThemedActivity {
         if (renderer == null || imageView.getWidth() == 0) return;
         closePage();
         openPage = renderer.openPage(pageIndex);
-        int width = Math.max(1200, imageView.getWidth() * 2);
+        int width = Math.min(2200, Math.max(1200, imageView.getWidth() * 2));
         int height = Math.max(1, Math.round(width * openPage.getHeight()
                 / (float) openPage.getWidth()));
         bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
@@ -90,6 +92,7 @@ public class AssetPdfReaderActivity extends ThemedActivity {
                 height / (float) openPage.getHeight());
         openPage.render(bitmap, null, matrix, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
         imageView.setImageBitmap(bitmap);
+        annotations.page(pageIndex);
         pageLabel.setText("Página " + (pageIndex + 1) + " de " + renderer.getPageCount()
                 + " · edición de estudio 2001");
         findViewById(R.id.btnPrevious).setEnabled(pageIndex > 0);
@@ -104,6 +107,7 @@ public class AssetPdfReaderActivity extends ThemedActivity {
 
     private void closePage() {
         if (openPage != null) { openPage.close(); openPage = null; }
+        if (bitmap != null) imageView.setImageDrawable(null);
         if (bitmap != null) { bitmap.recycle(); bitmap = null; }
     }
 

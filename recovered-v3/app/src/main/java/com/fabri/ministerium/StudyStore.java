@@ -113,8 +113,7 @@ public final class StudyStore {
                 output.write(values.toString().getBytes(StandardCharsets.UTF_8));
                 output.getFD().sync();
             }
-            if (file.exists() && !file.delete()) return;
-            temporary.renameTo(file);
+            if (!temporary.renameTo(file)) temporary.delete();
         } catch (Exception ignored) {}
     }
 

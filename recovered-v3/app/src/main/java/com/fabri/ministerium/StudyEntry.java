@@ -53,6 +53,9 @@ public final class StudyEntry {
     public String suffix = "";
     public int anchorVersion = CURRENT_ANCHOR_VERSION;
 
+    /** Endpoints in PDF page coordinates, normalized to the page dimensions. */
+    public String pdfLine = "";
+
     public long createdAt;
     public long updatedAt;
 
@@ -69,7 +72,7 @@ public final class StudyEntry {
                 .put("semanticUnitId", semanticUnitId)
                 .put("startOffset", startOffset).put("endOffset", endOffset)
                 .put("prefix", prefix).put("suffix", suffix)
-                .put("anchorVersion", anchorVersion)
+                .put("anchorVersion", anchorVersion).put("pdfLine", pdfLine)
                 .put("createdAt", createdAt).put("updatedAt", updatedAt);
     }
 
@@ -102,6 +105,7 @@ public final class StudyEntry {
         entry.suffix = value.optString("suffix");
         entry.anchorVersion = value.optInt("anchorVersion",
                 entry.semanticUnitId.isEmpty() ? 1 : CURRENT_ANCHOR_VERSION);
+        entry.pdfLine = value.optString("pdfLine");
         entry.createdAt = value.optLong("createdAt");
         entry.updatedAt = value.optLong("updatedAt", entry.createdAt);
         return entry;
