@@ -151,7 +151,7 @@ class MainActivityV5 : ThemedActivity() {
             card(R.drawable.ic_edit_41, "Mi estudio", "Notas y reflexiones personales") { startActivity(Intent(this, MyStudyActivity::class.java)) }
         ))
         root.addView(sectionLabel("APLICACIÓN"))
-        root.addView(card(R.drawable.ic_settings_41, "Conectividad y preparación offline", "Preferencias de acceso y recursos para 30 días") { showConnectivityPreferences() })
+        root.addView(card(R.drawable.ic_settings_41, "Conectividad y preparación offline", "Preferencias de acceso y período de descarga") { showConnectivityPreferences() })
         root.addView(card(R.drawable.ic_settings_41, "Ajustes", "Apariencia, lectura, respaldos y recordatorios") { startActivity(Intent(this, SettingsActivity::class.java)) })
         return scroll
     }
@@ -166,22 +166,35 @@ class MainActivityV5 : ThemedActivity() {
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Continuar") { _, _ ->
                 prefs.edit().putInt("mode", mode).apply()
-                showOfflinePreferences()
+                showOfflinePeriod()
             }.show()
     }
 
-    private fun showOfflinePreferences() {
+    private fun showOfflinePeriod() {
+        val prefs = getSharedPreferences("hybrid_preferences", MODE_PRIVATE)
+        val periods = intArrayOf(2, 7, 30, 365)
+        val labels = arrayOf("2 días", "7 días", "30 días", "365 días")
+        var selected = periods.indexOf(prefs.getInt("offline_days", 30)).let { if (it < 0) 2 else it }
+        AlertDialog.Builder(this)
+            .setTitle("Período de preparación offline")
+            .setSingleChoiceItems(labels, selected) { _, which -> selected = which }
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Continuar") { _, _ -> showOfflinePreferences(periods[selected]) }
+            .show()
+    }
+
+    private fun showOfflinePreferences(days: Int) {
         val prefs = getSharedPreferences("hybrid_preferences", MODE_PRIVATE)
         val labels = arrayOf("Liturgia de las Horas", "Leccionario", "Calendario y santoral",
             "Documentos favoritos", "Planes de lectura", "Materiales de formación")
         val keys = arrayOf("hours", "lectionary", "calendar", "favorites", "plans", "formation")
         val checked = BooleanArray(keys.size) { prefs.getBoolean("offline_" + keys[it], true) }
         AlertDialog.Builder(this)
-            .setTitle("Preparación offline · 30 días")
+            .setTitle("Preparación offline · $days días")
             .setMultiChoiceItems(labels, checked) { _, which, enabled -> checked[which] = enabled }
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Guardar preferencias") { _, _ ->
-                val editor = prefs.edit().putInt("offline_days", 30)
+                val editor = prefs.edit().putInt("offline_days", days)
                 keys.forEachIndexed { index, key -> editor.putBoolean("offline_" + key, checked[index]) }
                 editor.apply()
                 AlertDialog.Builder(this)
