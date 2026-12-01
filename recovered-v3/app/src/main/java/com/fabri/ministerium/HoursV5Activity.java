@@ -84,7 +84,7 @@ public class HoursV5Activity extends ThemedActivity {
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(color(R.color.cream));
         LinearLayout root = column();
-        root.setPadding(dp(20), dp(18), dp(20), dp(30));
+        root.setPadding(dp(16), dp(18), dp(16), dp(30));
         NativeUi.addCenteredRoot(scroll, root, 900);
         root.addView(NativeUi.header(this, "Liturgia de las Horas", false));
         LinearLayout dateRow = new LinearLayout(this);
@@ -162,10 +162,14 @@ public class HoursV5Activity extends ThemedActivity {
         final String requestKey = key(request);
         renderDate();
         dailyDay = preferLibrary ? null : HoursDailyRepository.day(this, request);
-        dailyOption = dailyDay == null ? null : dailyDay.optJSONArray("options").optJSONObject(0);
+        JSONArray dailyOptions = dailyDay == null ? null : dailyDay.optJSONArray("options");
+        dailyOption = dailyOptions == null ? null : dailyOptions.optJSONObject(0);
         if (dailyOption != null) {
-            JSONArray options = dailyDay.optJSONArray("options");
-            for (int i = 0; i < options.length(); i++) if (restoredOptionId.equals(options.optJSONObject(i).optString("id"))) dailyOption = options.optJSONObject(i);
+            JSONArray options = dailyOptions;
+            for (int i = 0; i < options.length(); i++) {
+                JSONObject option = options.optJSONObject(i);
+                if (option != null && restoredOptionId.equals(option.optString("id"))) dailyOption = option;
+            }
             restoredOptionId = "";
             renderDailyDay(); return;
         }
