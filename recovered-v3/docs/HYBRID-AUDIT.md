@@ -11,6 +11,7 @@ La revisión partió de `8b9bdc6` en `feature/ministerium-hybrid`. Los 31 commit
 | Conectividad | Los propios de Misa y las consultas RAE podían hacer peticiones en modo offline. | Se aplica la política común con lectura de caché antes de la petición. |
 | Lecturas | La acción de lectura solo abría días previamente sincronizados. | Ahora puede solicitar la fecha publicada y volver a la copia local anterior si falla. |
 | Calendario | Un año sin archivo se mostraba como una lista de ferias y carecía de una acción de descarga en el calendario. | Se muestra su disponibilidad, se descarga a un archivo temporal acotado y se valida el año completo antes de reemplazarlo. |
+| Precedencia | El rango `m*` se presentaba como memoria libre con oficio propio, y una fiesta marcada como principal en domingo se resolvía como domingo genérico. | Se distinguen las conmemoraciones facultativas y se conserva la fiesta asignada en el calendario. |
 | Preparación | El flujo de selección solo guardaba preferencias. | Se ejecuta la preparación de fechas con progreso, cancelación y cobertura posterior. |
 | Módulos | La descarga requería un catálogo obtenido fuera del flujo principal, y reiniciaba la transferencia después de un fallo. | Se conecta un catálogo configurable con firma fijada, se conserva la descarga parcial y se publica por digest verificado. |
 | Persistencia | El catálogo usaba SQLiteOpenHelper con migraciones sin definir. | Room v2 añade migración explícita y una prueba basada en una base v1. |

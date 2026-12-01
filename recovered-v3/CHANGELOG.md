@@ -2,6 +2,7 @@
 
 - Actualización conjunta de Gradle, AGP, Kotlin, Java y Android SDK. El canal de prueba mantiene su identificador separado.
 - Descarga y validación anual del calendario de Ecuador; preparación offline con progreso y verificación de cobertura.
+- Distinción entre memorias libres y conmemoraciones facultativas, y respeto de las fiestas que el calendario ya asigna a un domingo.
 - Política de red aplicada a las consultas de diccionario y propios de Misa. El leccionario aplica las preferencias de conectividad al abrir una fecha.
 - Migración sin recreación destructiva del catálogo de módulos a Room. Catálogo remoto firmado, almacenamiento verificado y reanudación por rango.
 - Lectura en paneles desde la Mesa de estudio y apertura de las referencias exactas en el lector correspondiente.

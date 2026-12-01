@@ -4,6 +4,7 @@ Aplicación Android para oración, liturgia, Biblia, Magisterio y estudio. La ra
 
 - [Compilación, instalación y arquitectura Hybrid](docs/HYBRID.md)
 - [Auditoría, correcciones y alcance](docs/HYBRID-AUDIT.md)
+- [Informe de pruebas](docs/HYBRID-TESTS.md)
 - [Cambios por versión](CHANGELOG.md)
 
 ## Novedades 4.0

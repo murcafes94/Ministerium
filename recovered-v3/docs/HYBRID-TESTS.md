@@ -1,0 +1,36 @@
+# Informe de pruebas de Ministerium Hybrid
+
+| Comprobación | Resultado |
+| --- | --- |
+| Referencia de `8b9bdc6` | `assembleDebug` correcto con Gradle 6.7.1, JDK 11 y SDK 30 en un worktree separado. |
+| Compilación de Hybrid | `assembleDebug`, `testDebugUnitTest` y `lintDebug` correctos con Gradle 8.13, JDK 17 y SDK 35. |
+| JUnit y Robolectric | 19 pruebas aprobadas, 0 fallos y 0 omitidas. |
+| Lint | 0 errores, 775 advertencias. |
+| Contratos estáticos | Pasaron los siete validadores de proyecto, contenido, oración, calendario, distribución, V5 y leccionario. |
+| Oficios diarios | El importador y su validador procesaron 303 fechas exactas y 3.165 oficios del corpus fijado. |
+| Calendario nacional de 2027 | Consulta del ICS publicado por GCatholic. Se comprobaron 365 fechas únicas, del 1 de enero al 31 de diciembre, en 495 eventos. |
+| Activos del APK | Todos los activos declarados como empaquetados están presentes. Se verificó la ausencia del EPUB y del directorio de textos del Misal completo. |
+| Emulador Android 9 (API 28) | Instalación de la APK final, pantalla de inicio y apertura del texto del Invitatorio con Wi-Fi y datos móviles desactivados. El arranque en frío superó la espera inicial de ADB y después mostró la pantalla. |
+| Firma del APK | `apksigner` verificó un firmante y los esquemas v1 y v2. `aapt` confirmó paquete de prueba, etiqueta, versión y lanzador. |
+
+## Cobertura automatizada
+
+| Suite | Pruebas | Alcance |
+| --- | ---: | --- |
+| `StaticTopBarControllerTest` | 5 | Cabecera fija y márgenes de lectura en distintos tamaños. |
+| `HybridHomeTest` | 2 | Arranque del inicio en perfiles de móvil y tablet, accesos conservados y etiqueta de prueba. |
+| `LiturgicalPrecedenceTest` | 2 | Conmemoración facultativa y fiesta dominical asignada por el calendario. |
+| `LectionaryAdventBoundaryTest` | 1 | Cambio de ciclo en el límite de Adviento. |
+| `ReferenceIdTest` | 2 | Identificadores y límites básicos de referencias. |
+| `ModuleCatalogMigrationTest` | 1 | Migración de una base SQLite v1 con metadatos existentes y comprobación de todos los campos. |
+| `ModuleTransferTest` | 3 | Firma RSA, reanudación por rango tras cancelación y rechazo de SHA-256 incorrecto. |
+| `OfflinePreparationTest` | 2 | Períodos admitidos, valor predeterminado y preparación en modo offline. |
+| `PdfAnnotationTest` | 1 | Persistencia de coordenadas y lectura de anotaciones antiguas. |
+
+La transferencia de módulos se verificó con una conexión HTTP simulada y una clave generada por el test. Queda por validar la publicación real con su servidor y clave pública. La suite no cubre gestos PDF ni flujos completos en hardware físico. El propio de Guayaquil y los textos litúrgicos para las fechas sin fuente verificada quedan fuera de la cobertura.
+
+## Huella del artefacto
+
+```text
+1d3d9397bd8317a6615f3b74dd8dcd6e5e4d2395a4d8e8a2f2c302519d28af19  Ministerium-Hybrid-5.0.6-test.apk
+```
