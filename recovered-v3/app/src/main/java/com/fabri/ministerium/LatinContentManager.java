@@ -125,6 +125,7 @@ public final class LatinContentManager {
     }
 
     public static void updateFromOfficial(Context context, int year, ProgressListener listener) throws Exception {
+        HybridAccessPolicy.requireNetwork(context);
         if (listener != null) listener.onProgress("Buscando los textos latinos de " + year + "…");
         String page = downloadText(DOWNLOAD_PAGE);
         List<String> links = findLatinEpubCandidates(page, year);
