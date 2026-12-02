@@ -1,0 +1,4 @@
+Ministerium Hybrid · 5.0.10 de prueba
+
+• Acceso directo a hoy y cambio de hora dentro de la celebración fechada.
+• Limpieza de descargas y versiones antiguas con conservación de la copia anterior.

@@ -32,6 +32,7 @@ public final class ModuleDownload {
         HybridAccessPolicy.requireNetwork(context);
         checkCancellation();
         File partial = new File(target.getParentFile(), target.getName() + ".part");
+        ModuleArchiveStore.prunePartials(partial, System.currentTimeMillis());
         long offset = partial.length();
         if (offset == descriptor.bytes) return ModuleArchiveStore.publish(partial, target, descriptor);
         if (offset > descriptor.bytes) {

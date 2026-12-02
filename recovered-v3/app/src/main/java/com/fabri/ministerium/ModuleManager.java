@@ -18,7 +18,12 @@ public final class ModuleManager {
         if (HoursDailyRepository.acceptsModule(descriptor)) {
             HoursDailyRepository.validateInstalledArchive(context, ModuleCatalogDb.installedRow(descriptor));
         }
-        ModuleCatalogDb.open(context).recordInstalled(descriptor);
+        ModuleCatalogDb database = ModuleCatalogDb.open(context);
+        ModuleCatalogDb.Module previous = database.modules().installedById(id);
+        database.recordInstalled(descriptor);
+        if (previous != null && !descriptor.sha256.equalsIgnoreCase(previous.sha256)) {
+            ModuleArchiveStore.pruneVersions(archive, id, previous.sha256, System.currentTimeMillis());
+        }
         return archive;
     }
 }

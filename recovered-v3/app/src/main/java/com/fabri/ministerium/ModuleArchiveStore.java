@@ -17,6 +17,32 @@ final class ModuleArchiveStore {
         return new File(root, module.id + "-" + module.sha256.toLowerCase(Locale.ROOT) + ".zip");
     }
 
+    private static final long RETENTION_MS = 30L * 24 * 60 * 60 * 1000;
+
+    static void prunePartials(File active, long now) {
+        File[] files = active.getParentFile().listFiles();
+        if (files == null) return;
+        for (File file : files) {
+            if (!active.equals(file) && file.getName().matches("[a-z0-9][a-z0-9._-]{0,79}-[a-f0-9]{64}[.]zip[.]part")
+                    && file.isFile() && file.lastModified() < now - RETENTION_MS) {
+                file.delete();
+            }
+        }
+    }
+
+    static void pruneVersions(File current, String moduleId, String previousDigest, long now) {
+        File[] files = current.getParentFile().listFiles();
+        if (files == null) return;
+        String pattern = java.util.regex.Pattern.quote(moduleId) + "-[a-f0-9]{64}[.]zip";
+        String previous = moduleId + "-" + previousDigest.toLowerCase(Locale.ROOT) + ".zip";
+        for (File file : files) {
+            if (!current.equals(file) && !previous.equals(file.getName()) && file.getName().matches(pattern)
+                    && file.isFile() && file.lastModified() < now - RETENTION_MS) {
+                file.delete();
+            }
+        }
+    }
+
     static boolean verified(File file, ContentModuleDescriptor module) throws Exception {
         return file.isFile() && file.length() == module.bytes
                 && ContentIntegrity.matches(file, module.sha256);

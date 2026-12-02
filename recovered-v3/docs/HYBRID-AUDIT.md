@@ -73,3 +73,7 @@ El menú de selección de los lectores permite enviar una cita editable al busca
 ## Seguimiento 5.0.9
 
 El lector y el inventario usan módulos mensuales de Liturgia de las Horas con catálogo firmado, integridad verificada y jurisdicción explícita. La preparación offline busca módulos para las fechas faltantes cuando hay un catálogo configurado. Quedan pendientes un corpus autorizado para las fechas faltantes, el propio de Guayaquil y la integración de paquetes especializados para el leccionario y otros recursos.
+
+## Seguimiento 5.0.10
+
+El dominio indicado por el usuario respondió HTTP 503 en el entorno de prueba. Para comparar el flujo se consultaron el calendario, un día fechado y una página de Laudes de la fuente web que usa el proyecto. Esa fuente presenta el calendario por fecha, una lista de horas y enlaces para pasar entre ellas. Ministerium añadió **Hoy** y **Cambiar hora** para los oficios fechados, con controles nativos y contenido local. Las pruebas de almacenamiento cubren parciales caducados y versiones antiguas, y conservan el vigente y el anterior. [Dominio consultado](https://liturgiadelashoras.org/) · [Calendario de la fuente del proyecto](https://liturgiadelashoras.github.io/) · [Laudes del día de muestra](https://liturgiadelashoras.github.io/sync/2026/oct/11/laudes.htm)

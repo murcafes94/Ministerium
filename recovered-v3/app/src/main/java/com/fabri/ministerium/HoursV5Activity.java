@@ -104,6 +104,14 @@ public class HoursV5Activity extends ThemedActivity {
         next.setOnClickListener(v -> moveDay(1));
         dateRow.addView(next, new LinearLayout.LayoutParams(dp(48), dp(52)));
         root.addView(dateRow);
+        TextView today = text("Hoy", 15, R.color.wine, true);
+        NativeUi.dateControl(today, "Volver al oficio de hoy");
+        today.setGravity(Gravity.CENTER);
+        today.setOnClickListener(v -> {
+            selectedDate = Calendar.getInstance();
+            loadDate();
+        });
+        root.addView(today, new LinearLayout.LayoutParams(-1, -2));
         celebrationView = text("", 25, R.color.wine, true);
         celebrationView.setPadding(0, dp(16), 0, dp(5));
         root.addView(celebrationView);
@@ -331,7 +339,9 @@ public class HoursV5Activity extends ThemedActivity {
                 card.setEnabled(!asset.isEmpty()); card.setAlpha(asset.isEmpty() ? .55f : 1f); card.setFocusable(!asset.isEmpty());
                 if (!asset.isEmpty()) card.setOnClickListener(v -> {
                     Intent intent = new Intent(this, HoursV5ReaderActivity.class);
-                    intent.putExtra(HoursDailyRepository.EXTRA_ASSET, asset); intent.putExtra(HoursDailyRepository.EXTRA_DATE, dailyDay.optString("date"));
+                    intent.putExtra(HoursDailyRepository.EXTRA_ASSET, asset);
+                    intent.putExtra(HoursDailyRepository.EXTRA_DATE, dailyDay.optString("date"));
+                    intent.putExtra(HoursV5ReaderActivity.EXTRA_DAILY_HOURS, published.toString());
                     intent.putExtra(HoursV5ReaderActivity.EXTRA_TITLE, item.getTitle()); intent.putExtra(HoursV5ReaderActivity.EXTRA_SUBTITLE, dateView.getText().toString());
                     startActivity(intent);
                 });

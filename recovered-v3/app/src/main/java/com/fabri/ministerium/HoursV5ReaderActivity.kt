@@ -27,6 +27,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
         const val EXTRA_TITLE = "v5_hours_reader_title"
         const val EXTRA_SUBTITLE = "v5_hours_reader_subtitle"
         const val EXTRA_SCROLL_TEXT = "v5_hours_reader_scroll"
+        const val EXTRA_DAILY_HOURS = "v5_reader_daily_hours"
         const val EXTRA_HOUR_KEY = "v5_hours_reader_hour_key"
         const val EXTRA_OFFICE_RANK = "v5_hours_reader_office_rank"
         const val EXTRA_TEMPORAL_VOLUME_ID = "v5_hours_reader_temporal_volume"
@@ -101,6 +102,36 @@ class HoursV5ReaderActivity : ThemedActivity() {
             root.addView(text(subtitle, 13, R.color.muted, false).apply {
                 setPadding(0, 0, 0, dp(12))
             })
+        }
+
+        val alternatives = runCatching { JSONObject(value(EXTRA_DAILY_HOURS, "")) }.getOrNull()
+        if (alternatives != null) {
+            val current = value(HoursDailyRepository.EXTRA_ASSET, "")
+            val choices = HoursV5Semantic.items().mapNotNull { hour ->
+                alternatives.optString(hour.key).takeIf { it.isNotEmpty() && it != current }
+                    ?.let { hour.title to it }
+            }
+            if (choices.isNotEmpty()) {
+                root.addView(android.widget.Button(this).apply {
+                    text = "Cambiar hora"
+                    isAllCaps = false
+                    setOnClickListener {
+                        android.app.AlertDialog.Builder(this@HoursV5ReaderActivity)
+                            .setTitle("Horas de esta celebración")
+                            .setItems(choices.map { it.first }.toTypedArray()) { _, index ->
+                                val (name, asset) = choices[index]
+                                val next = android.content.Intent(intent).apply {
+                                    putExtra(EXTRA_TITLE, name)
+                                    putExtra(HoursDailyRepository.EXTRA_ASSET, asset)
+                                    removeExtra("restore_scroll_y")
+                                }
+                                startActivity(next)
+                                finish()
+                            }
+                            .setNegativeButton("Cancelar", null).show()
+                    }
+                })
+            }
         }
 
         status = text("Preparando el oficio…", 12, R.color.muted, false).apply {

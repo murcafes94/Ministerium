@@ -1,4 +1,4 @@
-# Ministerium Hybrid 5.0.9 de prueba
+# Ministerium Hybrid 5.0.10 de prueba
 
 ## Compilación e instalación
 
@@ -68,3 +68,9 @@ python3 tools/package_daily_hours_module.py directorio-del-corpus AAAA-MM modulo
 ```
 
 Los oficios incluidos en la APK conservan prioridad. Las fechas adicionales aparecen en el lector y en la cobertura offline tras registrar el módulo. El lector evita usar rutas de otras fechas y vuelve a comprobar el ZIP antes de abrir el oficio. Cuando la app se compila con un catálogo remoto configurado, **Preparar ahora** busca el paquete mensual de los días sin oficio local si se seleccionó Liturgia de las Horas.
+
+### Navegación de Liturgia de las Horas
+
+**Hoy** vuelve a la fecha del dispositivo. En un oficio fechado, **Cambiar hora** muestra las horas disponibles para la misma celebración. La navegación local conserva la fecha, la celebración y la fuente. La biblioteca general sigue disponible para las fechas sin un oficio publicado.
+
+El almacenamiento elimina parciales de otros paquetes de más de 30 días cuando comienza una transferencia. Una actualización de un módulo puede eliminar versiones antiguas del mismo ID de más de 30 días después de verificar y registrar el nuevo paquete. Se conservan la versión instalada y su predecesora inmediata.

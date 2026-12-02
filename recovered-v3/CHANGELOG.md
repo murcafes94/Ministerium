@@ -1,3 +1,9 @@
+## 5.0.10-hybrid-preview
+
+- Liturgia de las Horas añade acceso directo a hoy desde cualquier fecha.
+- El lector fechado permite cambiar de hora dentro de la misma celebración.
+- Se limpian descargas parciales y versiones antiguas de módulos, conservando el archivo actual, el anterior y las descargas recientes.
+
 ## 5.0.9-hybrid-preview
 
 - Los módulos verificados de Liturgia de las Horas amplían las fechas disponibles en el lector y el inventario offline.
