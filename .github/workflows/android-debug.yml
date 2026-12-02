@@ -71,6 +71,9 @@ jobs:
           python tools/build_daily_hours.py
           python tools/test_daily_hours.py
 
+      - name: Build offline Magisterium search index
+        run: python tools/build_magisterium_index_40.py
+
       - name: Build verified ritual packages
         run: |
           python tools/build_liturgiapapal_rituals.py

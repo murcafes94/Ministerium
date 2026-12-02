@@ -3,6 +3,7 @@
 - Liturgia de las Horas añade acceso directo a hoy desde cualquier fecha.
 - El lector fechado permite cambiar de hora dentro de la misma celebración.
 - Se limpian descargas parciales y versiones antiguas de módulos, conservando el archivo actual, el anterior y las descargas recientes.
+- La APK de prueba empaqueta el índice de texto del Magisterio para acelerar la búsqueda offline.
 
 ## 5.0.9-hybrid-preview
 

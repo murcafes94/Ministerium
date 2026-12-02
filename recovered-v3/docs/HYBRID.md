@@ -13,6 +13,7 @@ python3 tools/build_clean_latin_hours_31.py
 python3 tools/build_daily_hours.py
 python3 tools/test_daily_hours.py
 python3 tools/build_liturgiapapal_rituals.py
+python3 tools/build_magisterium_index_40.py
 ./gradlew clean assembleDebug testDebugUnitTest lintDebug
 ```
 
