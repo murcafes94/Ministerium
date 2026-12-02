@@ -39,6 +39,7 @@ public final class UniversalSelectionMenu {
     private static final int SHARE = 8908;
     private static final int MEDITATION = 8909;
     private static final int MORE = 8910;
+    private static final int CROSS_REFERENCE = 8911;
 
     private UniversalSelectionMenu() {}
 
@@ -57,6 +58,7 @@ public final class UniversalSelectionMenu {
                 add(more, SHARE, "Compartir");
                 add(more, MEDITATION, "Reflexión");
                 if ("Biblia".equalsIgnoreCase(context.category)) add(more, COMMENTARY, "Comentario");
+                add(more, CROSS_REFERENCE, "Buscar referencia");
                 add(more, TRANSLATE, "Traducir");
                 if (context.allowTts) add(more, READ_ALOUD, "Leer");
             }
@@ -109,6 +111,13 @@ public final class UniversalSelectionMenu {
                     openNearestBibleCommentary(activity, webView, mode);
                     return true;
                 }
+                if (id == CROSS_REFERENCE) {
+                    capture(webView, selection -> {
+                        mode.finish();
+                        showReferenceSearch(activity, selection.text);
+                    });
+                    return true;
+                }
                 if (id == TRANSLATE) {
                     capture(webView, selection -> {
                         mode.finish();
@@ -126,6 +135,31 @@ public final class UniversalSelectionMenu {
                 return false;
             }
         });
+    }
+
+    private static void showReferenceSearch(Activity activity, String selection) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        EditText query = new EditText(activity);
+        query.setSingleLine(true);
+        query.setHint("Cita, numeral, canon o título");
+        query.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(240)});
+        query.setText(selection.trim().replaceAll("\\s+", " "));
+        query.setSelectAllOnFocus(true);
+        new AlertDialog.Builder(activity).setTitle("Buscar referencia local").setView(query)
+                .setNegativeButton("Cancelar", null)
+                .setNeutralButton("Magisterio", (dialog, button) ->
+                        startReferenceSearch(activity, query, SearchActivity.SCOPE_MAGISTERIUM))
+                .setPositiveButton("Buscar", (dialog, button) -> startReferenceSearch(activity, query, null))
+                .show();
+    }
+
+    private static void startReferenceSearch(Activity activity, EditText input, String scope) {
+        String query = input.getText().toString().trim();
+        if (query.isEmpty()) return;
+        Intent intent = new Intent(activity, SearchActivity.class)
+                .putExtra(SearchActivity.EXTRA_INITIAL_QUERY, query);
+        if (scope != null) intent.putExtra(SearchActivity.EXTRA_SCOPE, scope);
+        activity.startActivity(intent);
     }
 
     private static void add(Menu menu, int id, String title) {

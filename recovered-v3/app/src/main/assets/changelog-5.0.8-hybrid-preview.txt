@@ -1,0 +1,4 @@
+Ministerium Hybrid · 5.0.8 de prueba
+
+• Busca referencias locales desde el menú de selección de los lectores.
+• Reconoce citas entre paréntesis, «cf.» y espacios tipográficos.

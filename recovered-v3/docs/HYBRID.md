@@ -1,4 +1,4 @@
-# Ministerium Hybrid 5.0.7 de prueba
+# Ministerium Hybrid 5.0.8 de prueba
 
 ## Compilación e instalación
 
@@ -52,3 +52,7 @@ Desde **Anotar**, se puede crear o editar una nota de página, dibujar un subray
 ## Lectura en paralelo
 
 En la **Mesa de estudio**, busca un tema y mantén pulsado un resultado para fijar el primer texto. Mantén pulsado un segundo resultado para abrir la comparación. Cada panel se desplaza de forma independiente y su título abre el lector original. En tablet los paneles se muestran lado a lado y en pantallas estrechas se apilan. Puedes introducir una cita bíblica, un canon o un numeral del Catecismo para abrir su ubicación exacta mediante la búsqueda de referencias.
+
+### Referencias desde el lector
+
+Selecciona una cita o un título y abre **Más → Buscar referencia**. Puedes corregir o completar el texto. **Buscar** abre las citas bíblicas, los numerales del Catecismo y los cánones que reconoce el buscador. **Magisterio** consulta el índice de documentos locales. La función usa las ediciones incluidas en el dispositivo.

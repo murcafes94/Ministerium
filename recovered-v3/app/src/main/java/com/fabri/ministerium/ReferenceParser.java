@@ -43,7 +43,12 @@ public final class ReferenceParser {
     private ReferenceParser() {}
 
     public static Target parse(Context context, String query) {
-        if (query == null) return null;
+        if (query == null || query.length() > 240) return null;
+        query = query.replace('\u00a0', ' ').replace('\u202f', ' ').trim();
+        if (query.startsWith("(") && query.endsWith(")")) {
+            query = query.substring(1, query.length() - 1).trim();
+        }
+        query = query.replaceFirst("(?i)^(?:cf|cfr)\\.\\s+", "");
         Matcher canon = CANON.matcher(query);
         if (canon.matches()) {
             int value = integer(canon.group(1));
@@ -66,6 +71,7 @@ public final class ReferenceParser {
                     || chapter > books.get(bookIndex).chapters.size()) return null;
             int start = bible.group(3) == null ? -1 : integer(bible.group(3));
             int end = bible.group(4) == null ? start : integer(bible.group(4));
+            if (bible.group(3) != null && (start < 1 || end < start)) return null;
             return new Target(Kind.BIBLE, -1, bookIndex, chapter - 1, start, end);
         } catch (Exception ignored) {
             return null;

@@ -1,3 +1,8 @@
+## 5.0.8-hybrid-preview
+
+- Los lectores ofrecen buscar una referencia a partir del texto seleccionado y consultar el índice local del Magisterio.
+- El buscador admite citas entre paréntesis, prefijos «cf.» y «cfr.» y espacios tipográficos. Rechaza rangos bíblicos invertidos y el versículo cero.
+
 ## 5.0.7-hybrid-preview
 
 - Los módulos verificados pueden abrir documentos UTF-8 desde `documents/` sin extraer el ZIP.

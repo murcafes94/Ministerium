@@ -65,3 +65,7 @@ La revisión partió de `8b9bdc6` en `feature/ministerium-hybrid`. Los 31 commit
 ## Seguimiento 5.0.7
 
 La Biblioteca de módulos permite abrir documentos de texto desde ZIP registrados. Antes de listarlos o leerlos, comprueba el tamaño y SHA-256 guardados. Una prueba cubre la lectura, las rutas no admitidas y el rechazo de un ZIP modificado. El inventario offline incorpora los recursos personales y de formación ya presentes. Estos cambios amplían la cobertura local de la app. Sigue pendiente la integración de módulos litúrgicos especializados y la preparación de contenido que todavía carece de una fuente publicable.
+
+## Seguimiento 5.0.8
+
+El menú de selección de los lectores permite enviar una cita editable al buscador general o al índice del Magisterio. Biblia, Catecismo y Derecho Canónico usan sus destinos existentes. Se añadió cobertura de citas entre paréntesis, espacios tipográficos y rangos bíblicos inválidos. Sigue pendiente el enlace automático de referencias y sus relaciones recíprocas.

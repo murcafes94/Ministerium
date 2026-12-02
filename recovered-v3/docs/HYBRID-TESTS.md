@@ -40,3 +40,9 @@ La transferencia de módulos se verificó con una conexión HTTP simulada y una 
 Gradle ejecutó assembleDebug, testDebugUnitTest y lintDebug con éxito. Pasaron 20 pruebas y los siete validadores estáticos. La prueba nueva verifica que el lector abre un documento de texto, rechaza una ruta fuera del formato permitido y detecta un archivo modificado. Se verificaron la firma de la APK, la integridad de los activos declarados y la ausencia del Misal completo. La prueba en emulador descrita arriba corresponde a 5.0.6.
 
 SHA-256 de Ministerium-Hybrid-5.0.7-test.apk: 20e9061320da31e76e99e14cdda5bc5beea0bf0bf930e1d516bc927b61bd9c01
+
+## Verificación 5.0.8
+
+Gradle completó assembleDebug, testDebugUnitTest y lintDebug. Pasaron 21 pruebas, los siete validadores estáticos y la comprobación de firma y activos. La prueba nueva cubre referencias bíblicas, del Catecismo y del Derecho Canónico seleccionadas con paréntesis o espacios tipográficos, además de rangos inválidos. La APK conserva la exclusión del Misal completo. Esta revisión no incluye una ejecución en dispositivo.
+
+SHA-256 de Ministerium-Hybrid-5.0.8-test.apk: 5233677531e8623cbba5c22685ff1ffe3446b8102f458306e007d1a06d7e37a3
