@@ -42,4 +42,30 @@ public class OfflinePreparationTest {
         assertFalse(HybridAccessPolicy.allowsNetwork(context));
         assertEquals(2, completed[0]);
     }
+
+    @Test public void preparesAndChecksAnEntireCivilYearOffline() throws Exception {
+        Context context = RuntimeEnvironment.getApplication();
+        context.getSharedPreferences("hybrid_preferences", Context.MODE_PRIVATE)
+                .edit().putInt("mode", 2).putInt("offline_days", 365).apply();
+        Calendar start = Calendar.getInstance();
+        start.clear();
+        start.set(2026, Calendar.JANUARY, 1);
+        java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
+        try {
+            OfflineCoverage coverage = worker.submit(() -> {
+                int[] completed = {0};
+                OfflinePreparation.prepare(context, start, (done, total) -> {
+                    assertEquals(365, total);
+                    assertEquals(++completed[0], done);
+                });
+                assertEquals(365, completed[0]);
+                return OfflineCoverage.inspect(context, start);
+            }).get();
+            assertEquals(365, coverage.days);
+            assertEquals(365, coverage.calendarDays);
+            assertEquals(0, coverage.readingsDays);
+        } finally {
+            worker.shutdownNow();
+        }
+    }
 }

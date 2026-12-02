@@ -82,15 +82,19 @@ public final class RitualRepository {
 
     public static String readSection(Context context, RitualDocument document,
                                      RitualEntry entry) throws IOException {
-        String source = readAsset(context, document.assetPath);
-        int start = findOccurrence(source, entry.sourceTitle, entry.sourceOccurrence, 0);
+        return readSection(new IndexedText(readAsset(context, document.assetPath)), document, entry);
+    }
+
+    private static String readSection(IndexedText text, RitualDocument document, RitualEntry entry) {
+        String source = text.original;
+        int start = text.findOccurrence(entry.sourceTitle, entry.sourceOccurrence, 0);
         if (start < 0) return source.trim();
 
         int end = source.length();
         int position = document.entries.indexOf(entry);
         if (position >= 0 && position + 1 < document.entries.size()) {
             RitualEntry next = document.entries.get(position + 1);
-            int candidate = findOccurrence(source, next.sourceTitle, 0,
+            int candidate = text.findOccurrence(next.sourceTitle, 0,
                     Math.min(source.length(), start + Math.max(1, entry.sourceTitle.length())));
             if (candidate > start) end = candidate;
         }
@@ -115,9 +119,10 @@ public final class RitualRepository {
         if (wanted.length() < 2) return Collections.emptyList();
         List<SearchResult> results = new ArrayList<>();
         for (RitualDocument document : documents()) {
+            IndexedText source = new IndexedText(readAsset(context, document.assetPath));
             for (int i = 0; i < document.entries.size(); i++) {
                 RitualEntry entry = document.entries.get(i);
-                String content = readSection(context, document, i);
+                String content = readSection(source, document, entry);
                 if (normalize(entry.title + " " + entry.category + " " + content)
                         .contains(wanted)) {
                     results.add(new SearchResult(document, entry, i,
@@ -281,36 +286,49 @@ public final class RitualRepository {
         }
     }
 
-    private static int findOccurrence(String source, String needle, int occurrence, int from) {
-        if (source == null || needle == null || needle.isEmpty()) return -1;
-        int rawFrom = Math.max(0, Math.min(from, source.length()));
-        String suffix = source.substring(rawFrom);
-        String normalizedSuffix = normalize(suffix);
-        String target = normalize(needle);
-        int search = 0;
-        int found = -1;
-        for (int count = 0; count <= occurrence; count++) {
-            found = normalizedSuffix.indexOf(target, search);
-            if (found < 0) return -1;
-            search = found + Math.max(1, target.length());
-        }
-        return rawFrom + mapNormalizedIndex(suffix, found);
-    }
+    private static final java.util.regex.Pattern MARKS = java.util.regex.Pattern.compile("\\p{M}+");
 
     private static String normalize(String value) {
-        return Normalizer.normalize(value == null ? "" : value, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}+", "")
-                .toLowerCase(Locale.ROOT);
+        return MARKS.matcher(Normalizer.normalize(value == null ? "" : value, Normalizer.Form.NFD))
+                .replaceAll("").toLowerCase(Locale.ROOT);
     }
 
-    private static int mapNormalizedIndex(String original, int normalizedIndex) {
-        if (normalizedIndex <= 0) return 0;
-        int normalizedCount = 0;
-        for (int i = 0; i < original.length(); i++) {
-            String normalizedChar = normalize(String.valueOf(original.charAt(i)));
-            if (normalizedCount >= normalizedIndex) return i;
-            normalizedCount += normalizedChar.length();
+    /** Maps normalized search positions to the original text once per document. */
+    static final class IndexedText {
+        final String original;
+        private final String normalized;
+        private final int[] offsets;
+
+        IndexedText(String original) {
+            this.original = original;
+            normalized = normalize(original);
+            offsets = new int[original.length() + 1];
+            for (int i = 0; i < original.length(); i++) {
+                char character = original.charAt(i);
+                offsets[i + 1] = offsets[i] + (character < 128 ? 1 : normalize(String.valueOf(character)).length());
+            }
         }
-        return original.length();
+
+        int findOccurrence(String needle, int occurrence, int from) {
+            if (needle == null || needle.isEmpty() || occurrence < 0) return -1;
+            String target = normalize(needle);
+            if (target.isEmpty()) return -1;
+            int rawFrom = Math.max(0, Math.min(from, original.length()));
+            int search = offsets[rawFrom];
+            int found = -1;
+            for (int count = 0; count <= occurrence; count++) {
+                found = normalized.indexOf(target, search);
+                if (found < 0) return -1;
+                search = found + target.length();
+            }
+            int low = rawFrom;
+            int high = original.length();
+            while (low < high) {
+                int middle = low + (high - low) / 2;
+                if (offsets[middle] >= found) high = middle;
+                else low = middle + 1;
+            }
+            return low;
+        }
     }
 }

@@ -52,3 +52,13 @@ SHA-256 de Ministerium-Hybrid-5.0.8-test.apk: 5233677531e8623cbba5c22685ff1ffe34
 Pasaron 22 pruebas, los siete validadores estáticos y Lint. La prueba de integración registra un ZIP en Room, abre un oficio local y verifica que se descarten rutas de otras fechas o entradas ausentes y que un ZIP alterado no se abra. El empaquetador se probó con los 31 días de enero de 2026 del corpus existente y unzip validó el resultado. La firma de la APK y la exclusión del Misal completo se comprobaron sobre el archivo final. La descarga desde un catálogo real y la ejecución en dispositivo siguen pendientes para esta revisión.
 
 SHA-256 de Ministerium-Hybrid-5.0.9-test.apk: 526f31bdf47f5278d74057d8ac53d96a259601dc10e19960186c95c837acdc12
+
+## Verificación 5.0.10
+
+Pasaron 26 pruebas, los siete validadores estáticos y Lint. Se verificaron la firma de la APK final, su SHA-256 y la exclusión del Misal completo. La prueba de preparación offline recorre 365 fechas sin red y comprueba los 365 días del calendario empaquetado de 2026.
+
+En el emulador Android 9 se instaló la 5.0.10 sobre la 5.0.9. Los archivos de prueba de favoritos, plan, fecha, notas y subrayados conservaron su SHA-256. Con Wi-Fi y datos móviles apagados se abrió Laudes del 11 de octubre de 2026, se cambió a II Vísperas en la misma fecha y **Hoy** volvió a la fecha del dispositivo. Se comprobaron los controles de fecha con escala de texto 1,3 y con un ancho de tablet simulado. Un gesto en el PDF dejó un subrayado persistido.
+
+Una traza de la búsqueda offline mostró trabajo repetido al localizar rangos en rituales. La búsqueda ahora lee e indexa cada ritual una vez. La APK final también empaqueta 5.818 fragmentos del índice del Magisterio. En el emulador, la búsqueda de «oración» pasó de seguir pendiente tras más de 90 segundos a mostrar 120 resultados dentro de los 50 segundos de observación. Estas cifras corresponden al emulador por software. Quedan por medir el rendimiento en dispositivos físicos y la preparación con descargas desde un catálogo real. La comprobación de paneles en esta revisión se limitó a la llegada de resultados de búsqueda.
+
+SHA-256 de Ministerium-Hybrid-5.0.10-test.apk: 0bdada4d5591dc1c8193be57c285ce72688e770e62723dde7937e3ac2c962eb9
