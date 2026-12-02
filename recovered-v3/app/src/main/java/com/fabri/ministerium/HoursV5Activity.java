@@ -162,18 +162,9 @@ public class HoursV5Activity extends ThemedActivity {
         final Calendar request = (Calendar) selectedDate.clone();
         final String requestKey = key(request);
         renderDate();
-        dailyDay = preferLibrary ? null : HoursDailyRepository.day(this, request);
-        JSONArray dailyOptions = dailyDay == null ? null : dailyDay.optJSONArray("options");
-        dailyOption = dailyOptions == null ? null : dailyOptions.optJSONObject(0);
-        if (dailyOption != null) {
-            JSONArray options = dailyOptions;
-            for (int i = 0; i < options.length(); i++) {
-                JSONObject option = options.optJSONObject(i);
-                if (option != null && restoredOptionId.equals(option.optString("id"))) dailyOption = option;
-            }
-            restoredOptionId = "";
-            renderDailyDay(); return;
-        }
+        final boolean useDaily = !preferLibrary;
+        dailyDay = null;
+        dailyOption = null;
         sourceChoice.setText("Fuente: biblioteca local · cambiar");
         officeChoice.setVisibility(View.VISIBLE);
         commonChoice.setVisibility(View.VISIBLE);
@@ -185,6 +176,22 @@ public class HoursV5Activity extends ThemedActivity {
         commonChoice.setAlpha(.55f);
         executor.submit(() -> {
             try {
+                JSONObject published = useDaily ? HoursDailyRepository.day(getApplicationContext(), request) : null;
+                JSONArray options = published == null ? null : published.optJSONArray("options");
+                if (options != null && options.optJSONObject(0) != null) {
+                    runOnUiThread(() -> {
+                        if (generation != requestGeneration || isFinishing() || isDestroyed()) return;
+                        dailyDay = published;
+                        dailyOption = options.optJSONObject(0);
+                        for (int i = 0; i < options.length(); i++) {
+                            JSONObject option = options.optJSONObject(i);
+                            if (option != null && restoredOptionId.equals(option.optString("id"))) dailyOption = option;
+                        }
+                        restoredOptionId = "";
+                        renderDailyDay();
+                    });
+                    return;
+                }
                 LiturgicalDay day = LiturgicalResolver.resolve(getApplicationContext(), request);
                 HoursOfficeSelection resolved = HoursV5OfficePolicy.resolve(day);
                 HoursOfficeOption chosen = resolved.getDefaultOption();
@@ -300,7 +307,10 @@ public class HoursV5Activity extends ThemedActivity {
         sourceChoice.setText("Fuente: repositorio diario · cambiar");
         celebrationView.setText(dailyOption.optString("title", "Oficio del día"));
         detailsView.setText("Oficios publicados para " + dailyDay.optString("date"));
-        sourceView.setText("Liturgiadelashoras.github.io · contenido guardado sin conexión. Las celebraciones locales se consultan en el calendario de Ecuador.");
+        String module = dailyDay.optString("module");
+        sourceView.setText(module.isEmpty()
+                ? "Liturgiadelashoras.github.io · contenido guardado sin conexión. Las celebraciones locales se consultan en el calendario de Ecuador."
+                : "Módulo verificado · " + module + " · disponible sin conexión.");
         int count = dailyDay.optJSONArray("options").length();
         officeChoice.setVisibility(count > 1 ? View.VISIBLE : View.GONE);
         officeChoice.setEnabled(count > 1); officeChoice.setAlpha(1f);

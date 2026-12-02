@@ -20,18 +20,22 @@ final class ModuleLibrary {
 
     private ModuleLibrary() {}
 
-    private static ZipFile open(Context context, ModuleCatalogDb.Module module) throws Exception {
-        if (!module.id.matches("[a-z0-9][a-z0-9._-]{0,79}")
-                || !module.sha256.matches("[a-fA-F0-9]{64}")) {
-            throw new IOException("Identificador de módulo inválido");
-        }
-        File file = new File(new File(context.getFilesDir(), "module_archives"),
-                module.id + "-" + module.sha256.toLowerCase(Locale.ROOT) + ".zip");
+    static ZipFile open(Context context, ModuleCatalogDb.Module module) throws Exception {
+        File file = archive(context, module);
         if (!file.isFile() || file.length() != module.bytes
                 || !ContentIntegrity.matches(file, module.sha256)) {
             throw new IOException("El paquete guardado no supera la verificación");
         }
         return new ZipFile(file);
+    }
+
+    static File archive(Context context, ModuleCatalogDb.Module module) throws IOException {
+        if (!module.id.matches("[a-z0-9][a-z0-9._-]{0,79}")
+                || !module.sha256.matches("[a-fA-F0-9]{64}")) {
+            throw new IOException("Identificador de módulo inválido");
+        }
+        return new File(new File(context.getFilesDir(), "module_archives"),
+                module.id + "-" + module.sha256.toLowerCase(Locale.ROOT) + ".zip");
     }
 
     static List<String> documents(Context context, ModuleCatalogDb.Module module) throws Exception {
@@ -52,22 +56,30 @@ final class ModuleLibrary {
         try (ZipFile zip = open(context, module)) {
             ZipEntry entry = zip.getEntry(path);
             if (!supported(entry)) throw new IOException("Documento incompatible");
-            try (InputStream input = zip.getInputStream(entry);
-                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-                byte[] buffer = new byte[8192];
-                int count;
-                while ((count = input.read(buffer)) != -1) {
-                    if (count > MAX_TEXT_BYTES - output.size()) throw new IOException("Documento demasiado grande");
-                    output.write(buffer, 0, count);
-                }
-                return new String(output.toByteArray(), StandardCharsets.UTF_8);
+            return readEntry(zip, entry);
+        }
+    }
+
+    static boolean readable(ZipEntry entry) {
+        return entry != null && !entry.isDirectory() && entry.getSize() >= 0
+                && entry.getSize() <= MAX_TEXT_BYTES;
+    }
+
+    static String readEntry(ZipFile zip, ZipEntry entry) throws IOException {
+        if (!readable(entry)) throw new IOException("Entrada de módulo no disponible");
+        try (InputStream input = zip.getInputStream(entry);
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = input.read(buffer)) != -1) {
+                if (count > MAX_TEXT_BYTES - output.size()) throw new IOException("Documento demasiado grande");
+                output.write(buffer, 0, count);
             }
+            return new String(output.toByteArray(), StandardCharsets.UTF_8);
         }
     }
 
     private static boolean supported(ZipEntry entry) {
-        return entry != null && !entry.isDirectory() && entry.getSize() >= 0
-                && entry.getSize() <= MAX_TEXT_BYTES
-                && entry.getName().matches("documents/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*[.]txt");
+        return readable(entry) && entry.getName().matches("documents/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*[.]txt");
     }
 }

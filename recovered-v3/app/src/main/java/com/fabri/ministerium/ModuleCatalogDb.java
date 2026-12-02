@@ -46,6 +46,10 @@ public abstract class ModuleCatalogDb extends RoomDatabase {
     public abstract Modules modules();
 
     public void recordInstalled(ContentModuleDescriptor descriptor) {
+        modules().save(installedRow(descriptor));
+    }
+
+    static Module installedRow(ContentModuleDescriptor descriptor) {
         Module row = new Module();
         row.id = descriptor.id;
         row.version = descriptor.version;
@@ -55,7 +59,7 @@ public abstract class ModuleCatalogDb extends RoomDatabase {
         row.license = descriptor.license;
         row.bytes = descriptor.bytes;
         row.installedAt = System.currentTimeMillis();
-        modules().save(row);
+        return row;
     }
 
     public List<String> installedLabels() {
@@ -68,6 +72,9 @@ public abstract class ModuleCatalogDb extends RoomDatabase {
     public interface Modules {
         @Query("SELECT * FROM modules WHERE installed_at IS NOT NULL ORDER BY id")
         List<Module> installed();
+
+        @Query("SELECT * FROM modules WHERE id = :id AND installed_at IS NOT NULL LIMIT 1")
+        Module installedById(String id);
 
         @Insert(onConflict = OnConflictStrategy.REPLACE)
         void save(Module module);

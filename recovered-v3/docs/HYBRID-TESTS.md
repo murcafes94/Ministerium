@@ -46,3 +46,9 @@ SHA-256 de Ministerium-Hybrid-5.0.7-test.apk: 20e9061320da31e76e99e14cdda5bc5bee
 Gradle completó assembleDebug, testDebugUnitTest y lintDebug. Pasaron 21 pruebas, los siete validadores estáticos y la comprobación de firma y activos. La prueba nueva cubre referencias bíblicas, del Catecismo y del Derecho Canónico seleccionadas con paréntesis o espacios tipográficos, además de rangos inválidos. La APK conserva la exclusión del Misal completo. Esta revisión no incluye una ejecución en dispositivo.
 
 SHA-256 de Ministerium-Hybrid-5.0.8-test.apk: 5233677531e8623cbba5c22685ff1ffe3446b8102f458306e007d1a06d7e37a3
+
+## Verificación 5.0.9
+
+Pasaron 22 pruebas, los siete validadores estáticos y Lint. La prueba de integración registra un ZIP en Room, abre un oficio local y verifica que se descarten rutas de otras fechas o entradas ausentes y que un ZIP alterado no se abra. El empaquetador se probó con los 31 días de enero de 2026 del corpus existente y unzip validó el resultado. La firma de la APK y la exclusión del Misal completo se comprobaron sobre el archivo final. La descarga desde un catálogo real y la ejecución en dispositivo siguen pendientes para esta revisión.
+
+SHA-256 de Ministerium-Hybrid-5.0.9-test.apk: 526f31bdf47f5278d74057d8ac53d96a259601dc10e19960186c95c837acdc12

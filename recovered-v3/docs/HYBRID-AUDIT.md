@@ -69,3 +69,7 @@ La Biblioteca de módulos permite abrir documentos de texto desde ZIP registrado
 ## Seguimiento 5.0.8
 
 El menú de selección de los lectores permite enviar una cita editable al buscador general o al índice del Magisterio. Biblia, Catecismo y Derecho Canónico usan sus destinos existentes. Se añadió cobertura de citas entre paréntesis, espacios tipográficos y rangos bíblicos inválidos. Sigue pendiente el enlace automático de referencias y sus relaciones recíprocas.
+
+## Seguimiento 5.0.9
+
+El lector y el inventario usan módulos mensuales de Liturgia de las Horas con catálogo firmado, integridad verificada y jurisdicción explícita. La preparación offline busca módulos para las fechas faltantes cuando hay un catálogo configurado. Quedan pendientes un corpus autorizado para las fechas faltantes, el propio de Guayaquil y la integración de paquetes especializados para el leccionario y otros recursos.

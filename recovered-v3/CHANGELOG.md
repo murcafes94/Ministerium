@@ -1,3 +1,9 @@
+## 5.0.9-hybrid-preview
+
+- Los módulos verificados de Liturgia de las Horas amplían las fechas disponibles en el lector y el inventario offline.
+- La preparación offline consulta el catálogo firmado para los meses que tienen fechas sin oficio local, cuando la publicación está configurada.
+- Los módulos mensuales se validan antes de registrarse y los oficios se vuelven a comprobar al abrirlos.
+
 ## 5.0.8-hybrid-preview
 
 - Los lectores ofrecen buscar una referencia a partir del texto seleccionado y consultar el índice local del Magisterio.

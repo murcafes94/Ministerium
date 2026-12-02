@@ -1,4 +1,4 @@
-# Ministerium Hybrid 5.0.8 de prueba
+# Ministerium Hybrid 5.0.9 de prueba
 
 ## Compilación e instalación
 
@@ -41,7 +41,7 @@ El leccionario usa el proveedor existente de Guadalajara y obtiene únicamente l
 
 La compilación puede incorporar dos propiedades Gradle, `ministeriumCatalogUrl` y `ministeriumCatalogPublicKey`. La primera es una URL HTTPS sin consulta ni fragmento. La segunda es una clave **pública** RSA X.509 (SPKI), codificada en Base64. El servidor sirve el catálogo JSON de esquema 1, la firma binaria separada en la misma URL con sufijo `.sig`, y cada ZIP en `archives/<id>/<version>.zip` relativo al catálogo. Un descriptor declara `id`, `version`, `sha256`, `bytes`, `language`, `jurisdiction` y `license`. La publicación firma los bytes exactos del JSON con SHA256withRSA. La clave de firma se mantiene en el entorno de publicación.
 
-La app verifica la firma antes de interpretar el JSON, rechaza redirecciones del catálogo y los ZIP y valida tamaño y SHA-256 antes de registrar el fichero. Una descarga incompleta queda privada con extensión `.part` y se reintenta por rango si el servidor admite HTTP 206. Un HTTP 200 inicia la transferencia de nuevo. Se registra el módulo en Room después de publicar el archivo verificado. Las versiones anteriores quedan en disco. La APK de esta entrega usa la biblioteca local; el botón para consultar el catálogo se habilita en compilaciones con el servidor y la clave pública configurados. Los paquetes registrados permiten leer documentos UTF-8 de hasta 512 KiB situados en `documents/` y con extensión `.txt`. El lector vuelve a verificar el archivo y abre el texto dentro del ZIP. La integración de formatos especializados con los lectores litúrgicos sigue pendiente.
+La app verifica la firma antes de interpretar el JSON, rechaza redirecciones del catálogo y los ZIP y valida tamaño y SHA-256 antes de registrar el fichero. Una descarga incompleta queda privada con extensión `.part` y se reintenta por rango si el servidor admite HTTP 206. Un HTTP 200 inicia la transferencia de nuevo. Se registra el módulo en Room después de publicar el archivo verificado. Las versiones anteriores quedan en disco. La APK de esta entrega usa la biblioteca local; el botón para consultar el catálogo se habilita en compilaciones con el servidor y la clave pública configurados. Los paquetes registrados permiten leer documentos UTF-8 de hasta 512 KiB situados en `documents/` y con extensión `.txt`. El lector vuelve a verificar el archivo y abre el texto dentro del ZIP. Los módulos mensuales de Liturgia de las Horas se integran con el lector habitual.
 
 Room migra el catálogo `module_catalog.db` de v1 a v2 dentro de una transacción y copia todos los campos. Las bases personales, las preferencias y los ficheros de anotaciones conservan sus rutas y formatos. El esquema exportado está en `app/schemas/`.
 
@@ -56,3 +56,15 @@ En la **Mesa de estudio**, busca un tema y mantén pulsado un resultado para fij
 ### Referencias desde el lector
 
 Selecciona una cita o un título y abre **Más → Buscar referencia**. Puedes corregir o completar el texto. **Buscar** abre las citas bíblicas, los numerales del Catecismo y los cánones que reconoce el buscador. **Magisterio** consulta el índice de documentos locales. La función usa las ediciones incluidas en el dispositivo.
+
+### Módulos mensuales de Liturgia de las Horas
+
+Usa un corpus revisado y autorizado para Ecuador. El módulo de catálogo debe indicar el ID `hours-daily-AAAA-MM`, jurisdicción `EC`, idioma `es` o una variante `es-*`, licencia, tamaño y SHA-256. El ZIP contiene `hours-daily/manifest.json` con esquema 1 y un objeto `days`. Cada día declara su fecha, sus celebraciones en `options` y las rutas de sus horas en `hours`. Cada oficio incluye su fecha y los párrafos en `paragraphs`.
+
+El empaquetador usa el corpus existente y devuelve el tamaño y SHA-256 para incorporarlos al catálogo firmado.
+
+```sh
+python3 tools/package_daily_hours_module.py directorio-del-corpus AAAA-MM modulo.zip
+```
+
+Los oficios incluidos en la APK conservan prioridad. Las fechas adicionales aparecen en el lector y en la cobertura offline tras registrar el módulo. El lector evita usar rutas de otras fechas y vuelve a comprobar el ZIP antes de abrir el oficio. Cuando la app se compila con un catálogo remoto configurado, **Preparar ahora** busca el paquete mensual de los días sin oficio local si se seleccionó Liturgia de las Horas.

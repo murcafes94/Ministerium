@@ -1,0 +1,3 @@
+Ministerium Hybrid · 5.0.9 de prueba
+
+• Los módulos verificados pueden ampliar la cobertura de la Liturgia de las Horas.
