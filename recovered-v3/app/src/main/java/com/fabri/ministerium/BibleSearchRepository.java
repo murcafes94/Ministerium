@@ -70,6 +70,15 @@ public final class BibleSearchRepository {
         return result;
     }
 
+    static String indexedChapter(Context context, Hit hit) throws Exception {
+        for (ChapterText chapter : index(context)) {
+            if (chapter.bookIndex == hit.bookIndex && chapter.chapterIndex == hit.chapterIndex) {
+                return chapter.plain;
+            }
+        }
+        return hit.snippet;
+    }
+
     private static List<ChapterText> index(Context context) throws Exception {
         List<ChapterText> current = INDEX;
         if (current != null) return current;

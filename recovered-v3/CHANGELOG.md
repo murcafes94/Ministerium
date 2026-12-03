@@ -1,3 +1,8 @@
+## 5.0.13-hybrid-preview
+
+- La búsqueda local y la Mesa de estudio incluyen resultados bíblicos y distinguen asociaciones temáticas sugeridas.
+- La Mesa de estudio conserva un historial local de consultas que el usuario puede borrar.
+
 ## 5.0.12-hybrid-preview
 
 - El lector nativo distingue los elementos de los oficios fechados y conserva sus párrafos en el orden original.

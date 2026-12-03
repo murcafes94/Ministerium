@@ -10,4 +10,6 @@
     <string name="next">Siguiente</string>
     <string name="font_smaller">A−</string>
     <string name="font_larger">A+</string>
+    <string name="search_related_topics">Incluir temas relacionados</string>
+    <string name="study_search_history">Consultas recientes</string>
 </resources>

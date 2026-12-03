@@ -1,0 +1,5 @@
+Ministerium Hybrid · 5.0.13 de prueba
+
+• La búsqueda universal y la Mesa de estudio incluyen resultados de la Biblia.
+• Las asociaciones temáticas aparecen identificadas junto a cada resultado.
+• La Mesa de estudio permite consultar y borrar el historial local de búsquedas.

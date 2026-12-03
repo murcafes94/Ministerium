@@ -33,6 +33,7 @@ public class StudyDeskActivity extends ThemedActivity {
     private ListView list;
     private List<DeskRow> rows = new ArrayList<>();
     private DeskRow firstPanel;
+    private int searchGeneration;
     private int exportFormat = EXPORT_MARKDOWN;
 
     @Override protected void onCreate(Bundle state) {
@@ -46,6 +47,7 @@ public class StudyDeskActivity extends ThemedActivity {
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnStudyDeskRun).setOnClickListener(v -> search());
         findViewById(R.id.btnStudyExport).setOnClickListener(v -> chooseExport());
+        findViewById(R.id.btnStudyHistory).setOnClickListener(v -> showSearchHistory());
         input.setOnEditorActionListener((v, action, event) -> {
             if (action == EditorInfo.IME_ACTION_SEARCH) { search(); return true; }
             return false;
@@ -66,27 +68,47 @@ public class StudyDeskActivity extends ThemedActivity {
         }
     }
 
+    private void showSearchHistory() {
+        List<String> queries = StudySearchHistory.read(this);
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.study_search_history).setNegativeButton("Cerrar", null);
+        if (queries.isEmpty()) {
+            dialog.setMessage("Todavía no hay consultas guardadas.");
+        } else {
+            dialog.setItems(queries.toArray(new String[0]), (view, index) -> {
+                input.setText(queries.get(index));
+                search();
+            }).setNeutralButton("Borrar historial", (view, button) ->
+                    StudySearchHistory.clear(this));
+        }
+        dialog.show();
+    }
+
     private void search() {
         String query = input.getText().toString().trim();
         if (query.length() < 2) {
             Toast.makeText(this, "Escribe al menos dos caracteres.", Toast.LENGTH_SHORT).show();
             return;
         }
+        int generation = ++searchGeneration;
+        StudySearchHistory.record(this, query);
         ReferenceParser.Target reference = ReferenceParser.parse(this, query);
         if (reference != null) {
+            progress.setVisibility(View.GONE);
             startActivity(new Intent(this, SearchActivity.class)
                     .putExtra(SearchActivity.EXTRA_INITIAL_QUERY, query));
             return;
         }
         firstPanel = null;
         progress.setVisibility(View.VISIBLE);
-        status.setText("Reuniendo relaciones verificables…");
+        status.setText("Buscando en la biblioteca local y en Mi estudio…");
         executor.submit(() -> {
             List<DeskRow> found = new ArrayList<>();
             try {
-                for (SearchResult result : ContentRepository.search(
-                        getApplicationContext(), query, null, 120)) {
-                    found.add(new DeskRow(source(result), "Coincidencia textual explícita",
+                for (LibrarySearch.Match match : LibrarySearch.search(
+                        getApplicationContext(), query, null, false, true, 120)) {
+                    SearchResult result = match.result;
+                    found.add(new DeskRow(source(result), match.reason(),
                             result.title, result.snippet, result, null));
                 }
             } catch (Exception ignored) {}
@@ -103,7 +125,9 @@ public class StudyDeskActivity extends ThemedActivity {
                         entry.body.isEmpty() ? entry.quote : entry.body, null, entry));
             }
             java.util.Collections.sort(found, (left, right) -> left.source.compareTo(right.source));
-            runOnUiThread(() -> display(found));
+            runOnUiThread(() -> {
+                if (!isDestroyed() && generation == searchGeneration) display(found);
+            });
         });
     }
 
@@ -114,7 +138,7 @@ public class StudyDeskActivity extends ThemedActivity {
                 row.source + "\n" + row.reason + "\n" + row.snippet));
         list.setAdapter(Rows.adapter(this, display));
         progress.setVisibility(View.GONE);
-        status.setText(rows.isEmpty() ? "No se encontraron relaciones verificables."
+        status.setText(rows.isEmpty() ? "No se encontraron coincidencias locales."
                 : rows.size() + (rows.size() == 1 ? " resultado" : " resultados")
                 + " agrupados por fuente. Mantén pulsados dos para compararlos.");
     }
@@ -170,6 +194,7 @@ public class StudyDeskActivity extends ThemedActivity {
         try {
             if (row.study != null) return row.study.quote + "\n\n" + row.study.body;
             SearchResult result = row.result;
+            if (result.bible != null) return BibleSearchRepository.indexedChapter(this, result.bible);
             if (result.isPrayer()) return PrayerRepository.read(this, result.prayer);
             if (result.isRitual()) {
                 return RitualRepository.readSection(this, result.ritualDocument, result.ritualIndex);
@@ -272,6 +297,7 @@ public class StudyDeskActivity extends ThemedActivity {
     }
 
     private static String source(SearchResult result) {
+        if (result.bible != null) return "Biblia";
         if (result.isPrayer()) return "Oraciones";
         if (result.isRitual()) return "Rituales · " + result.ritualDocument.title;
         if (result.isLiturgicalDate()) return "Calendario";

@@ -53,3 +53,10 @@ El lector nativo de la Liturgia de las Horas distingue los elementos reconocible
 La APK 5.0.12 pasó 31 pruebas y siete validadores. La validación estructural del corpus comprobó 303 fechas exactas y 3165 oficios. Android Lint terminó sin errores y con advertencias. El paquete de prueba conserva el certificado de la 5.0.11, tiene código 62 y requiere API 23 o posterior. Esta versión aún requiere una prueba de instalación y lectura en un dispositivo o emulador.
 
 SHA-256 de la APK `b74894b90be237eeb70809ae8bd19958f44eaba1dce3d43791187a350be2a400`.
+
+## Continuación 5.0.13
+
+- El buscador universal y la Mesa de estudio consultan el índice bíblico local. Un resultado abre el capítulo correspondiente y la comparación usa el capítulo indexado completo. El índice se genera desde el EPUB ya instalado con Python 3 durante la compilación. La propiedad Gradle `ministeriumPython` permite seleccionar otro ejecutable.
+- Las asociaciones temáticas son optativas en el buscador y se muestran identificadas en ambas pantallas. Este primer vocabulario reúne cuatro temas, entre ellos amor, caridad, ágape y amor al prójimo. Las coincidencias con la consulta aparecen primero y una misma ubicación aparece una sola vez en los resultados de la biblioteca.
+- La Mesa de estudio guarda hasta veinte consultas recientes en el almacenamiento privado local. El usuario puede volver a ejecutarlas o borrar el historial desde la Mesa.
+- Quedan pendientes la lematización, un tesauro documentado más amplio, las concordancias y referencias explícitas indexadas, la integración con la biblioteca online y la cobertura de todos los módulos instalados. La búsqueda bíblica textual abre un capítulo y las referencias escritas directamente conservan el acceso por versículo.

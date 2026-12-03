@@ -16,9 +16,24 @@ if (!ministeriumTestKeystore.exists()) {
     println "Ministerium Test keystore reconstructed for local build: ${ministeriumTestKeystore}"
 }
 
+def bibleSearchAssets = layout.buildDirectory.dir('generated/assets/bibleSearch')
+def bibleSearchTask = tasks.register('generateBibleSearchAsset', Exec) {
+    def generator = rootProject.file('tools/build_bible_search_index.py')
+    def output = bibleSearchAssets.map { it.file('bible-search-index.tsv') }
+    inputs.files(generator, file('src/main/assets/bible-index.json'),
+            file('src/main/assets/epubs/Biblia-de-Jerusalen.epub'))
+    outputs.file(output)
+    def defaultPython = System.getProperty('os.name').toLowerCase(java.util.Locale.ROOT)
+            .startsWith('windows') ? 'python' : 'python3'
+    commandLine providers.gradleProperty('ministeriumPython').getOrElse(defaultPython),
+            generator.absolutePath, '--output', output.get().asFile.absolutePath
+}
+
 android {
     namespace 'com.fabri.ministerium'
     compileSdk 35
+    sourceSets.main.assets.srcDir(bibleSearchAssets)
+    tasks.named("preBuild").configure { dependsOn(bibleSearchTask) }
     androidResources {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:Misal-Diario-Romano.epub:missal-reference-catalog.json:<dir>missal"
     }
@@ -52,8 +67,8 @@ android {
         // 4.1 contract lineage markers retained for the legacy release validator:
         // versionCode 41
         // versionName '4.1.0'
-        versionCode 62
-        versionName '5.0.12-hybrid-preview'
+        versionCode 63
+        versionName '5.0.13-hybrid-preview'
     }
 
     buildTypes {

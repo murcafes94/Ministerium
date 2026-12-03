@@ -2,6 +2,7 @@ package com.fabri.ministerium;
 
 public final class SearchResult {
     public final DocumentInfo document;
+    public final BibleSearchRepository.Hit bible;
     public final PrayerEntry prayer;
     public final RitualDocument ritualDocument;
     public final RitualEntry ritualEntry;
@@ -20,6 +21,7 @@ public final class SearchResult {
     private final boolean magisterium;
 
     public SearchResult(DocumentInfo document, int pageIndex, String title, String snippet) {
+        this.bible = null;
         this.document = document;
         this.prayer = null;
         this.ritualDocument = null;
@@ -40,6 +42,7 @@ public final class SearchResult {
     }
 
     public SearchResult(PrayerEntry prayer, String snippet) {
+        this.bible = null;
         this.document = null;
         this.prayer = prayer;
         this.ritualDocument = null;
@@ -65,6 +68,7 @@ public final class SearchResult {
 
     public SearchResult(RitualDocument ritualDocument, RitualEntry ritualEntry,
                         int ritualIndex, String snippet) {
+        this.bible = null;
         this.document = null;
         this.prayer = null;
         this.ritualDocument = ritualDocument;
@@ -89,6 +93,7 @@ public final class SearchResult {
     }
 
     public SearchResult(HoursVolume volume, int hoursIndex, String title, String snippet) {
+        this.bible = null;
         this.document = null;
         this.prayer = null;
         this.ritualDocument = null;
@@ -110,6 +115,7 @@ public final class SearchResult {
 
     public SearchResult(HoursVolume volume, String directFilePath, String title,
                         String sourceLabel, String findText, String snippet) {
+        this.bible = null;
         this.document = null;
         this.prayer = null;
         this.ritualDocument = null;
@@ -130,6 +136,7 @@ public final class SearchResult {
     }
 
     public SearchResult(LiturgicalDateHit hit) {
+        this.bible = null;
         this.document = null;
         this.prayer = null;
         this.ritualDocument = null;
@@ -143,6 +150,27 @@ public final class SearchResult {
         this.pageIndex = -1;
         this.title = hit.title;
         this.snippet = hit.snippet;
+        this.directFilePath = "";
+        this.findText = "";
+        this.sourceLabel = "";
+        this.magisterium = false;
+    }
+
+    public SearchResult(BibleSearchRepository.Hit bible) {
+        this.bible = bible;
+        this.document = null;
+        this.prayer = null;
+        this.ritualDocument = null;
+        this.ritualEntry = null;
+        this.hoursVolume = null;
+        this.hoursIndex = -1;
+        this.dateYear = -1;
+        this.dateMonth = -1;
+        this.dateDay = -1;
+        this.ritualIndex = -1;
+        this.pageIndex = -1;
+        this.title = bible.reference;
+        this.snippet = bible.snippet;
         this.directFilePath = "";
         this.findText = "";
         this.sourceLabel = "";

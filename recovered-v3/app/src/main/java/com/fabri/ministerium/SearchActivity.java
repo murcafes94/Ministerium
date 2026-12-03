@@ -10,7 +10,6 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +26,8 @@ public class SearchActivity extends ThemedActivity {
     private String documentId;
     private String scope;
     private EditText input;
+    private android.widget.CheckBox searchThemes;
+    private int searchGeneration;
     private ProgressBar progress;
     private TextView status;
     private ListView list;
@@ -41,6 +42,7 @@ public class SearchActivity extends ThemedActivity {
         documentId = getIntent().getStringExtra(EXTRA_DOCUMENT);
         scope = getIntent().getStringExtra(EXTRA_SCOPE);
         input = findViewById(R.id.inputQuery);
+        searchThemes = findViewById(R.id.checkSearchThemes);
         progress = findViewById(R.id.searchProgress);
         status = findViewById(R.id.txtSearchStatus);
         list = findViewById(R.id.listResults);
@@ -67,7 +69,7 @@ public class SearchActivity extends ThemedActivity {
 
         status.setText(SCOPE_MAGISTERIUM.equals(scope)
                 ? "Busca dentro del texto completo de los documentos disponibles sin conexión."
-                : "Busca oraciones, ritos, Magisterio, santos o una fecha litúrgica.");
+                : "Biblioteca local · Biblia, oraciones, ritos, Magisterio, santos y calendario.");
         String initial = getIntent().getStringExtra(EXTRA_INITIAL_QUERY);
         if (initial != null && !initial.trim().isEmpty()) {
             input.setText(initial.trim());
@@ -76,6 +78,12 @@ public class SearchActivity extends ThemedActivity {
     }
 
     static void openResult(android.app.Activity activity, SearchResult result) {
+        if (result.bible != null) {
+            activity.startActivity(new Intent(activity, BibleReaderActivity.class)
+                    .putExtra(BibleReaderActivity.EXTRA_BOOK_INDEX, result.bible.bookIndex)
+                    .putExtra(BibleReaderActivity.EXTRA_CHAPTER_INDEX, result.bible.chapterIndex));
+            return;
+        }
         if (result.isPrayer()) {
             Intent intent = new Intent(activity, PrayerReaderActivity.class);
             intent.putExtra(PrayerReaderActivity.EXTRA_PRAYER_ID, result.prayer.id);
@@ -122,25 +130,29 @@ public class SearchActivity extends ThemedActivity {
             Toast.makeText(this, "Escribe al menos dos caracteres.", Toast.LENGTH_SHORT).show();
             return;
         }
+        int generation = ++searchGeneration;
         ReferenceParser.Target reference = ReferenceParser.parse(this, query);
         if (reference != null) {
+            progress.setVisibility(View.GONE);
+            findViewById(R.id.btnRunSearch).setEnabled(true);
             openReference(reference);
             return;
         }
         progress.setVisibility(View.VISIBLE);
-        status.setText("Buscando…");
+        status.setText("Buscando en la biblioteca local…");
+        boolean thematic = searchThemes.isChecked();
         findViewById(R.id.btnRunSearch).setEnabled(false);
 
         executor.submit(() -> {
             try {
-                List<SearchResult> found = SCOPE_MAGISTERIUM.equals(scope)
-                        ? MagisteriumIndexRepository.search(
-                                getApplicationContext(), query, 150)
-                        : ContentRepository.search(
-                                getApplicationContext(), query, documentId, 150);
-                runOnUiThread(() -> display(found));
+                List<LibrarySearch.Match> found = LibrarySearch.search(getApplicationContext(),
+                        query, documentId, SCOPE_MAGISTERIUM.equals(scope), thematic, 150);
+                runOnUiThread(() -> {
+                    if (generation == searchGeneration && !isDestroyed()) display(found);
+                });
             } catch (Exception error) {
                 runOnUiThread(() -> {
+                    if (generation != searchGeneration || isDestroyed()) return;
                     progress.setVisibility(View.GONE);
                     findViewById(R.id.btnRunSearch).setEnabled(true);
                     status.setText("No se pudo leer el contenido local.");
@@ -193,12 +205,16 @@ public class SearchActivity extends ThemedActivity {
         });
     }
 
-    private void display(List<SearchResult> found) {
-        results = found;
+    private void display(List<LibrarySearch.Match> found) {
+        results = new ArrayList<>();
         List<Map<String, String>> rows = new ArrayList<>();
-        for (SearchResult result : found) {
+        for (LibrarySearch.Match match : found) {
+            SearchResult result = match.result;
+            results.add(result);
             String source;
-            if (result.isPrayer()) {
+            if (result.bible != null) {
+                source = "Biblia";
+            } else if (result.isPrayer()) {
                 source = "Oraciones básicas";
             } else if (result.isRitual()) {
                 source = result.ritualDocument.title + " · "
@@ -216,13 +232,13 @@ public class SearchActivity extends ThemedActivity {
             } else {
                 source = result.document.title + " · texto localizado";
             }
-            rows.add(Rows.row(result.title, source + "\n" + result.snippet));
+            rows.add(Rows.row(result.title, source + "\n" + match.reason() + "\n" + result.snippet));
         }
         list.setAdapter(Rows.adapter(this, rows));
         progress.setVisibility(View.GONE);
         findViewById(R.id.btnRunSearch).setEnabled(true);
         status.setText(found.isEmpty()
-                ? "No se encontraron coincidencias."
+                ? "No se encontraron coincidencias en el contenido local."
                 : found.size() + (found.size() == 1 ? " resultado" : " resultados")
                     + (found.size() == 150 ? " (límite mostrado)" : ""));
     }

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Build a runtime-only Bible chapter search index from the bundled EPUB.
 
-The generated asset is produced in CI and is not committed. It contains no new
+The generated asset is produced during the Android build and is not committed. It contains no new
 source: it is a chapter-level search projection of the Bible EPUB already
 bundled by Ministerium.
 """
 
 from __future__ import annotations
 
+import argparse
 import html
 import json
 import re
@@ -62,6 +63,9 @@ def plain_text(source: str) -> str:
 
 
 def main() -> int:
+    arguments = argparse.ArgumentParser()
+    arguments.add_argument("--output", type=Path, default=OUTPUT)
+    output = arguments.parse_args().output
     if not EPUB.is_file():
         raise SystemExit(f"Missing Bible EPUB: {EPUB}")
     data = json.loads(INDEX.read_text(encoding="utf-8"))
@@ -98,8 +102,9 @@ def main() -> int:
                 reference = f"{abbreviation} {chapter.get('number', chapter_index + 1)}"
                 rows.append(f"{book_index}\t{chapter_index}\t{reference}\t{text}")
 
-    OUTPUT.write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
-    print(f"Bible search index: {len(rows)} chapters, {OUTPUT.stat().st_size} bytes")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
+    print(f"Bible search index: {len(rows)} chapters, {output.stat().st_size} bytes")
     return 0
 
 
