@@ -25,6 +25,45 @@ public final class CanonCommentaryRepository {
         }
     }
 
+    public static java.util.List<Entry> search(Context context, String query, int limit) throws Exception {
+        String wanted = normalize(query.trim());
+        java.util.List<Entry> result = new java.util.ArrayList<>();
+        if (limit < 1) return result;
+        if (wanted.matches("(?:canon |can\\.? )?[0-9]{1,4}")) {
+            int canon = Integer.parseInt(wanted.replaceFirst("^.* ", ""));
+            Entry entry = find(context, canon);
+            if (entry != null) result.add(entry);
+            return result;
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        java.util.List<Entry> ordered = new java.util.ArrayList<>(entries(context).values());
+        java.util.Collections.sort(ordered, (a, b) -> a.asset.equals(b.asset)
+                ? Integer.compare(a.canon, b.canon) : a.asset.compareTo(b.asset));
+        String currentAsset = "";
+        String html = "";
+        for (Entry entry : ordered) {
+            if (Thread.currentThread().isInterrupted()) break;
+            if (!seen.add(entry.asset + "#" + entry.fragment)) continue;
+            if (!wanted.isEmpty() && !currentAsset.equals(entry.asset)) {
+                currentAsset = entry.asset;
+                html = read(context, currentAsset);
+            }
+            if (!wanted.isEmpty() && !normalize(plainText(extract(html, entry))).contains(wanted)) continue;
+            result.add(entry);
+            if (result.size() == limit) break;
+        }
+        return result;
+    }
+
+    static String plainText(String html) {
+        return android.text.Html.fromHtml(html).toString().trim();
+    }
+
+    private static String normalize(String text) {
+        return java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT);
+    }
+
     private static volatile Map<Integer, Entry> cache;
 
     private CanonCommentaryRepository() {}
@@ -34,7 +73,10 @@ public final class CanonCommentaryRepository {
     }
 
     public static String article(Context context, Entry entry) throws Exception {
-        String html = read(context, entry.asset);
+        return extract(read(context, entry.asset), entry);
+    }
+
+    private static String extract(String html, Entry entry) {
         int marker = html.indexOf("id=\"" + entry.fragment + "\"");
         if (marker < 0) return "";
         int start = html.lastIndexOf("<article", marker);

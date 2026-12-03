@@ -88,8 +88,8 @@ public class MagisteriumActivity extends ThemedActivity {
         } else if (SECTION_LAW.equals(section)) {
             entries.add(Entry.canon("Código de Derecho Canónico",
                     "1.752 cánones · español y latín · texto local consolidado"));
-            entries.add(Entry.canon("Comentarios al Código de Derecho Canónico",
-                    "Comentarios enlazados por canon · texto sin conexión"));
+            entries.add(new Entry(Entry.COMMENTARY, "Comentarios del Código",
+                    "Comentarios por canon · edición de estudio de 2001", ""));
         } else if (SECTION_LITURGY.equals(section)) {
             entries.add(Entry.web("Ordenación General de la Liturgia de las Horas",
                     "Instrucción general · PDF web", OGLH_URL));
@@ -110,6 +110,8 @@ public class MagisteriumActivity extends ThemedActivity {
             if (volume != null) openEpub(volume);
         } else if (entry.kind == Entry.CANON) {
             startActivity(new Intent(this, CanonLawActivity.class));
+        } else if (entry.kind == Entry.COMMENTARY) {
+            startActivity(new Intent(this, CanonCommentaryActivity.class));
         } else if (entry.kind == Entry.WEB) {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(entry.value)));
@@ -148,6 +150,7 @@ public class MagisteriumActivity extends ThemedActivity {
         static final int EPUB = 2;
         static final int CANON = 3;
         static final int WEB = 4;
+        static final int COMMENTARY = 5;
 
         final int kind;
         final String title;

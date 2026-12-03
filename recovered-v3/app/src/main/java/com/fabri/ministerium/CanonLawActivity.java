@@ -148,31 +148,8 @@ public class CanonLawActivity extends ThemedActivity {
     }
 
     private void showComment(int canon) {
-        try {
-            CanonCommentaryRepository.Entry entry =
-                    CanonCommentaryRepository.find(this, canon);
-            if (entry == null) {
-                Toast.makeText(this, "Esta edición no incluye un comentario específico para el canon "
-                        + canon + ".", Toast.LENGTH_LONG).show();
-                return;
-            }
-            String title = entry.commentedCanons.equals(String.valueOf(canon))
-                    ? "Comentario al canon " + canon
-                    : "Comentario a los cánones " + entry.commentedCanons;
-            String article = CanonCommentaryRepository.article(this, entry);
-            CanonTextRepository.Entry amendment = CanonTextRepository.find(this, canon);
-            if (amendment != null) {
-                article = "<aside style=\"padding:12px 14px;margin:0 0 16px;"
-                        + "border-left:4px solid #9a742b;background:#f1e4c9;"
-                        + "font-family:sans-serif;line-height:1.45\"><strong>Advertencia histórica</strong><br>"
-                        + "Este comentario pertenece a la edición de estudio de 2001. El canon fue "
-                        + "modificado posteriormente por " + amendment.reform + " y el texto vigente "
-                        + "es el mostrado en la pantalla principal.</aside>" + article;
-            }
-            ReaderOverlayDialog.show(this, title, article);
-        } catch (Exception error) {
-            Toast.makeText(this, "No se pudo abrir el comentario.", Toast.LENGTH_LONG).show();
-        }
+        startActivity(new Intent(this, CanonCommentaryActivity.class)
+                .putExtra(CanonLawActivity.EXTRA_CANON, canon));
     }
 
     private void applyReaderStyle() {

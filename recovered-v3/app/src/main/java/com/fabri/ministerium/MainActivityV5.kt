@@ -148,6 +148,8 @@ class MainActivityV5 : ThemedActivity() {
         ))
         addModules(root, "FORMACIÓN Y ESTUDIO", listOf(
             card(R.drawable.ic_document_41, "Magisterio y Derecho", "Documentos, catecismo y derecho canónico") { startActivity(Intent(this, MagisteriumActivity::class.java)) },
+            card(R.drawable.ic_document_41, "Código de Derecho Canónico", "Texto legislativo en español y latín") { startActivity(Intent(this, CanonLawActivity::class.java)) },
+            card(R.drawable.ic_document_41, "Comentarios del Código", "Buscar comentarios por canon o texto") { startActivity(Intent(this, CanonCommentaryActivity::class.java)) },
             card(R.drawable.ic_edit_41, "Mi estudio", "Notas y reflexiones personales") { startActivity(Intent(this, MyStudyActivity::class.java)) }
         ))
         root.addView(sectionLabel("APLICACIÓN"))

@@ -19,6 +19,7 @@
 
         <activity android:name=".PdfReaderActivity" android:exported="false" />
         <activity android:name=".AssetPdfReaderActivity" android:exported="false" />
+        <activity android:name=".CanonCommentaryActivity" android:exported="false" />
         <activity android:name=".CanonLawActivity" android:exported="false" />
         <activity android:name=".BibleActivity" android:exported="false" />
         <activity android:name=".BibleChaptersActivity" android:exported="false" />
