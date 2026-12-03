@@ -60,3 +60,7 @@ SHA-256 de la APK `b74894b90be237eeb70809ae8bd19958f44eaba1dce3d43791187a350be2a
 - Las asociaciones temáticas son optativas en el buscador y se muestran identificadas en ambas pantallas. Este primer vocabulario reúne cuatro temas, entre ellos amor, caridad, ágape y amor al prójimo. Las coincidencias con la consulta aparecen primero y una misma ubicación aparece una sola vez en los resultados de la biblioteca.
 - La Mesa de estudio guarda hasta veinte consultas recientes en el almacenamiento privado local. El usuario puede volver a ejecutarlas o borrar el historial desde la Mesa.
 - Quedan pendientes la lematización, un tesauro documentado más amplio, las concordancias y referencias explícitas indexadas, la integración con la biblioteca online y la cobertura de todos los módulos instalados. La búsqueda bíblica textual abre un capítulo y las referencias escritas directamente conservan el acceso por versículo.
+
+La 5.0.13 pasó 33 pruebas y siete validadores. Se comprobó que la APK contiene las 1.328 entradas del índice bíblico, usa el certificado de prueba anterior y conserva API mínima 23. Android Lint terminó sin errores y con advertencias. Queda pendiente una prueba de instalación y navegación de esta versión en un dispositivo o emulador.
+
+SHA-256 de la APK `4b19a7dea7dcf17f6876440fc4c182eee814d8d48ba1f4a617b6db2cbfe53357`.
