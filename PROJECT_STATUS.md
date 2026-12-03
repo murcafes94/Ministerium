@@ -17,6 +17,8 @@ La versión actual es **5.0.17-hybrid-preview**, código 67. La variante instala
 
 La 5.0.17 incorpora navegación por secciones y un inventario diario que distingue oficios fechados completos, parciales y ausentes. [Auditoría de la Liturgia de las Horas](recovered-v3/docs/HOURS_AUDIT.md).
 
+La auditoría posterior de la fuente de referencia abarca las 365 fechas de 2026. Identificó 32 fechas adicionales con ocho horas y 73 casos todavía incompletos con el criterio de importación vigente. Queda pendiente verificar la edición y los permisos de reproducción antes de incorporar el contenido. [Informe y propuesta de migración](recovered-v3/docs/HOURS_REFERENCE_MIGRATION.md).
+
 ## Estado de las propuestas aprobadas
 
 | Área | Estado y alcance |

@@ -1,3 +1,8 @@
+## Auditoría posterior a 5.0.17
+
+- Inventario reproducible de la fuente de referencia y propuesta de migración de la Liturgia de las Horas.
+- Se verificó nuevamente el SHA-256 de la APK 5.0.17.
+
 ## 5.0.17-hybrid-preview
 
 - La cobertura offline distingue oficios fechados completos, parciales y ausentes por fecha.
