@@ -72,3 +72,7 @@ La captura de las Laudes del 3 de diciembre de 2026 correspondía al lector de l
 Se cotejaron la salmodia, el himno y la lectura breve de las Laudes del 3 de diciembre con el formulario publicado en el repositorio de Liturgia de las Horas, revisión `898e863`. La regresión comprueba que la composición local contiene el himno, el texto del Salmo 56, el Benedictus y la oración de san Francisco Javier, y que excluye los salmos 121 y 126 observados en la captura. La comparación se hizo sobre las fuentes disponibles. La APK conserva el corpus ya empaquetado. Sigue pendiente la revisión de todos los formularios, de las variantes estacionales y de la precedencia de las vísperas particulares.
 
 [Formulario consultado](https://github.com/liturgiadelashoras/liturgiadelashoras.github.io/blob/898e863473432b0a11d4041dc52b18ba522d1e23/sync/2026/dic/03/laudes.htm)
+
+La compilación de prueba 5.0.14 pasó 34 pruebas, incluida la regresión de Laudes del jueves 3 de diciembre, y siete validadores. Lint registró 0 errores y 780 advertencias. La APK conserva la firma de Ministerium Test y API mínima 23. Se intentó iniciar un emulador, pero su imagen Android no estaba disponible en el entorno. Queda pendiente la comprobación visual en un dispositivo o emulador.
+
+SHA-256 de la APK `5f7162df807fd8b748ee9061add6fe732fefabe0171d702cfc3cee5364eb5098`.
