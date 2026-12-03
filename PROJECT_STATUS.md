@@ -40,6 +40,8 @@ La clave de prueba previamente incluida se retiró del árbol actual. Permanece 
 
 La APK de la revisión `3d9d17b` pasó `assembleDebug testDebugUnitTest lintDebug`, 35 pruebas y siete validadores. Lint informó 0 errores y 782 advertencias. Se verificaron el certificado de Ministerium Test, la versión del paquete y el SHA-256 de la copia en Drive. Falta la prueba visual del selector de himnos en un dispositivo. El catálogo remoto requiere URL y clave pública configuradas y la preparación offline depende de la cobertura de cada fuente.
 
+La integración también compiló con la firma debug local tras retirar la clave incorporada. Pasaron los siete validadores de contenido. El informe de Lint de esta compilación registró 0 errores y 782 advertencias.
+
 La APK contiene recursos de terceros sujetos a [revisión de derechos](recovered-v3/docs/CONTENT-RIGHTS.md). La distribución de la compilación de referencia se mantiene restringida. SHA-256 de la APK `d54b14c6542a159a2b97c738841599d9faacf162121b7c9f2c83883afba8504e`.
 
 ## Entregas siguientes
