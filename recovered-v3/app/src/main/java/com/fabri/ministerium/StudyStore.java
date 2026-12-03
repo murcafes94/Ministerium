@@ -24,9 +24,13 @@ public final class StudyStore {
 
     public static synchronized List<StudyEntry> all(Context context) {
         List<StudyEntry> entries = read(context);
-        boolean changed = migrateLegacy(context, entries);
-        changed |= upgradeEntries(entries);
-        if (changed) write(context, entries);
+        if (entries == null) return Collections.emptyList();
+        boolean migrated = migrateLegacy(context, entries);
+        boolean changed = upgradeEntries(entries);
+        if ((migrated || changed) && write(context, entries) && migrated) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                    .putBoolean(MIGRATED, true).apply();
+        }
         Collections.sort(entries, (left, right) -> Long.compare(right.updatedAt, left.updatedAt));
         return entries;
     }
@@ -53,8 +57,9 @@ public final class StudyStore {
         return result;
     }
 
-    public static synchronized void save(Context context, StudyEntry entry) {
+    public static synchronized boolean save(Context context, StudyEntry entry) {
         List<StudyEntry> entries = read(context);
+        if (entries == null) return false;
         long now = System.currentTimeMillis();
         if (entry.id == null || entry.id.isEmpty()) entry.id = UUID.randomUUID().toString();
         if (entry.createdAt <= 0) entry.createdAt = now;
@@ -72,17 +77,17 @@ public final class StudyStore {
             if (entry.id.equals(entries.get(i).id)) entries.remove(i);
         }
         entries.add(entry);
-        write(context, entries);
+        return write(context, entries);
     }
 
     public static synchronized StudyEntry delete(Context context, String id) {
         List<StudyEntry> entries = read(context);
+        if (entries == null) return null;
         StudyEntry deleted = null;
         for (int i = entries.size() - 1; i >= 0; i--) {
             if (id.equals(entries.get(i).id)) deleted = entries.remove(i);
         }
-        write(context, entries);
-        return deleted;
+        return deleted != null && write(context, entries) ? deleted : null;
     }
 
     private static List<StudyEntry> read(Context context) {
@@ -99,11 +104,13 @@ public final class StudyStore {
             for (int i = 0; i < values.length(); i++) {
                 result.add(StudyEntry.fromJson(values.getJSONObject(i)));
             }
-        } catch (Exception ignored) {}
+        } catch (Exception unreadable) {
+            return null;
+        }
         return result;
     }
 
-    private static void write(Context context, List<StudyEntry> entries) {
+    private static boolean write(Context context, List<StudyEntry> entries) {
         JSONArray values = new JSONArray();
         try {
             for (StudyEntry entry : entries) values.put(entry.toJson());
@@ -113,8 +120,10 @@ public final class StudyStore {
                 output.write(values.toString().getBytes(StandardCharsets.UTF_8));
                 output.getFD().sync();
             }
-            if (!temporary.renameTo(file)) temporary.delete();
+            if (temporary.renameTo(file)) return true;
+            temporary.delete();
         } catch (Exception ignored) {}
+        return false;
     }
 
     private static boolean upgradeEntries(List<StudyEntry> entries) {
@@ -160,7 +169,7 @@ public final class StudyStore {
             entry.anchorVersion = 1;
             entry.createdAt = marker.createdAt > 0 ? marker.createdAt : System.currentTimeMillis();
             entry.updatedAt = entry.createdAt;
-            target.add(entry);
+            addLegacyIfAbsent(target, entry);
         }
         for (ReflectionEntry reflection : ReflectionStore.all(context)) {
             StudyEntry entry = new StudyEntry();
@@ -178,11 +187,16 @@ public final class StudyStore {
             entry.anchorVersion = 1;
             entry.createdAt = System.currentTimeMillis();
             entry.updatedAt = entry.createdAt;
-            target.add(entry);
+            addLegacyIfAbsent(target, entry);
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putBoolean(MIGRATED, true).apply();
         return true;
+    }
+
+    private static void addLegacyIfAbsent(List<StudyEntry> target, StudyEntry imported) {
+        for (StudyEntry existing : target) {
+            if (imported.id.equals(existing.id)) return;
+        }
+        target.add(imported);
     }
 
     private static String category(String source) {

@@ -159,7 +159,10 @@ public class StudyEditorActivity extends ThemedActivity {
             String tag = raw.trim();
             if (!tag.isEmpty() && !entry.tags.contains(tag)) entry.tags.add(tag);
         }
-        StudyStore.save(this, entry);
+        if (!StudyStore.save(this, entry)) {
+            if (requireContent) body.setError("No se pudo guardar en Mi estudio. Se conservó el borrador.");
+            return;
+        }
         drafts().edit().remove(draftKey).apply();
 
         if (finishAfter) {

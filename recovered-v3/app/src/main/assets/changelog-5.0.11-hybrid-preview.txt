@@ -1,0 +1,4 @@
+Ministerium Hybrid · 5.0.11 de prueba
+
+• Comentarios del Código con lector y buscador independientes.
+• Primera oración editorial MinisteriumTeX en el lector nativo.

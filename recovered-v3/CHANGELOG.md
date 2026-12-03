@@ -1,3 +1,9 @@
+## 5.0.11-hybrid-preview
+
+- Código y Comentarios tienen accesos separados. El lector de comentarios es nativo, busca por canon o texto y enlaza al texto legislativo vigente.
+- MinisteriumTeX transforma la primera oración editorial a JSON y SQLite con búsqueda de texto completo. El lector de oraciones usa el JSON cuando coincide con el corpus existente.
+- Mi estudio conserva los archivos ilegibles y los borradores si falla el guardado. La migración solo se marca completa tras escribir los datos.
+
 ## 5.0.10-hybrid-preview
 
 - Liturgia de las Horas añade acceso directo a hoy desde cualquier fecha.

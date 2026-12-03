@@ -71,6 +71,11 @@ jobs:
           python tools/build_daily_hours.py
           python tools/test_daily_hours.py
 
+      - name: Verify MinisteriumTeX editorial assets
+        run: |
+          python tools/compile_ministerium_tex.py editorial/gloria.tex /tmp/ministerium-gloria.json /tmp/ministerium-gloria.sqlite --assets app/src/main/assets
+          cmp /tmp/ministerium-gloria.json app/src/main/assets/ministerium-tex/gloria.json
+
       - name: Build offline Magisterium search index
         run: python tools/build_magisterium_index_40.py
 

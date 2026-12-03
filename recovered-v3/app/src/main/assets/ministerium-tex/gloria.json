@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "gloria",
+  "title": "Gloria al Padre",
+  "language": "es",
+  "source": "Oración tradicional",
+  "edition": "Texto incluido en Ministerium",
+  "sourcePath": "prayers/gloria.txt",
+  "units": [
+    {
+      "id": "gloria.1",
+      "kind": "devocional",
+      "reference": "",
+      "body": "Gloria al Padre,\ny al Hijo,\ny al Espíritu Santo.\n\nComo era en el principio,\nahora y siempre,\npor los siglos de los siglos.\n\nAmén."
+    }
+  ]
+}

@@ -79,7 +79,30 @@ public final class PrayerRepository {
     }
 
     public static String read(Context context, PrayerEntry entry) throws IOException {
-        try (InputStream input = context.getAssets().open(entry.assetPath);
+        String legacy = readAsset(context, entry.assetPath);
+        if (!"gloria".equals(entry.id)) return legacy;
+        try {
+            org.json.JSONObject editorial = new org.json.JSONObject(
+                    readAsset(context, "ministerium-tex/gloria.json"));
+            if (editorial.getInt("schema") != 1 || !entry.id.equals(editorial.getString("id"))
+                    || !entry.assetPath.equals(editorial.getString("sourcePath"))) return legacy;
+            org.json.JSONArray units = editorial.getJSONArray("units");
+            StringBuilder text = new StringBuilder();
+            for (int i = 0; i < units.length(); i++) {
+                org.json.JSONObject unit = units.getJSONObject(i);
+                if (!"devocional".equals(unit.getString("kind"))) return legacy;
+                if (i != 0) text.append("\n\n");
+                text.append(unit.getString("body"));
+            }
+            String result = text.toString();
+            return result.equals(legacy) ? result : legacy;
+        } catch (IOException | org.json.JSONException invalidEditorialAsset) {
+            return legacy;
+        }
+    }
+
+    private static String readAsset(Context context, String asset) throws IOException {
+        try (InputStream input = context.getAssets().open(asset);
              ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[4096];
             int count;
