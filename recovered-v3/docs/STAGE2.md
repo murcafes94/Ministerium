@@ -97,3 +97,7 @@ SHA-256 de la APK `881059d6d941f8040511a4a7174d00147ad6fe6e6504e9f86587e209b99bb
 El lector de la biblioteca local resuelve los enlaces inmediatamente posteriores a un encabezado de himno. Comprueba que los destinos estén dentro del volumen y que el primer verso corresponda al título enlazado. Cada alternativa queda separada por los límites del texto original. Cuando todas se pueden resolver, el lector muestra una a la vez y la selección se conserva al recrear la pantalla. Si un enlace no se puede comprobar, se conserva la presentación previa.
 
 La regresión recorre Laudes y Vísperas del temporal de Adviento en dos fechas, el 3 y el 4 de diciembre de 2026. Comprueba los títulos, los versos y la separación de ambas alternativas. También comprueba que el subtítulo del Salmo 40 no se clasifica como oración conclusiva. Queda pendiente incorporar las alternativas que se presentan con otra estructura editorial y extender la revisión a todos los volúmenes y módulos fechados.
+
+La 5.0.16 pasó 35 pruebas y siete validadores. Lint terminó sin errores y con advertencias. Se verificaron la firma de Ministerium Test, el código de versión 66 y el SHA-256 de la copia privada en Drive. Queda pendiente probar visualmente el diálogo en un dispositivo.
+
+SHA-256 de la APK `d54b14c6542a159a2b97c738841599d9faacf162121b7c9f2c83883afba8504e`.
