@@ -49,3 +49,7 @@ El formato usa `\documento{id}{título}{idioma}{fuente}{edición}{ruta}` y unida
 ## Continuación 5.0.12
 
 El lector nativo de la Liturgia de las Horas distingue los elementos reconocibles de los oficios fechados, tanto en recursos locales como en módulos verificados. Conserva el orden y el texto de los párrafos existentes y distingue las rúbricas entre paréntesis y las citas bíblicas independientes reconocidas. La prueba de regresión usa las Laudes locales del 9 de marzo de 2026 y compara cada párrafo con la fuente empaquetada. El reconocimiento se aplica a los encabezados y convenciones de ese corpus. La verificación editorial de todos los formularios y la reorganización litúrgica completa siguen pendientes.
+
+La APK 5.0.12 pasó 31 pruebas y siete validadores. La validación estructural del corpus comprobó 303 fechas exactas y 3165 oficios. Android Lint terminó sin errores y con advertencias. El paquete de prueba conserva el certificado de la 5.0.11, tiene código 62 y requiere API 23 o posterior. Esta versión aún requiere una prueba de instalación y lectura en un dispositivo o emulador.
+
+SHA-256 de la APK `b74894b90be237eeb70809ae8bd19958f44eaba1dce3d43791187a350be2a400`.
