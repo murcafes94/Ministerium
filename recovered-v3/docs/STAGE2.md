@@ -45,3 +45,7 @@ El formato usa `\documento{id}{título}{idioma}{fuente}{edición}{ruta}` y unida
 - Los siete validadores del proyecto y la comparación del piloto con su texto original pasaron.
 - Paquete `com.fabri.ministerium.test`, versión `5.0.11-hybrid-preview-test`, código 61, API mínima 23 y objetivo 34. Se verificó la firma con `apksigner` y el JSON editorial dentro del paquete. Falta una prueba de instalación y navegación de esta versión en un dispositivo o emulador.
 - SHA-256 de la APK `e91f05ec4d1da679922750598974471c49752e5d9ef856e12991a13d95efae23`.
+
+## Continuación 5.0.12
+
+El lector nativo de la Liturgia de las Horas distingue los elementos reconocibles de los oficios fechados, tanto en recursos locales como en módulos verificados. Conserva el orden y el texto de los párrafos existentes y distingue las rúbricas entre paréntesis y las citas bíblicas independientes reconocidas. La prueba de regresión usa las Laudes locales del 9 de marzo de 2026 y compara cada párrafo con la fuente empaquetada. El reconocimiento se aplica a los encabezados y convenciones de ese corpus. La verificación editorial de todos los formularios y la reorganización litúrgica completa siguen pendientes.

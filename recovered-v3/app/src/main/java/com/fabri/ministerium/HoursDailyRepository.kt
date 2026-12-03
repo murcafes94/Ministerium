@@ -119,14 +119,8 @@ object HoursDailyRepository {
         }
         require(value.getString("date") == expectedDate) { "La fecha del oficio no coincide." }
         val paragraphs = value.getJSONArray("paragraphs")
-        val blocks = (0 until paragraphs.length()).map { index ->
-            val text = paragraphs.getString(index).trim()
-            val letters = text.filter { it.isLetter() }
-            val heading = !text.contains('\n') && letters.isNotEmpty() &&
-                (letters.count { it.isUpperCase() } > letters.length * .8 || text.startsWith("Himno:") || text.startsWith("Salmo "))
-            if (heading) HoursBlock(HoursBlockType.HEADING, text, "")
-            else HoursBlock(HoursBlockType.TEXT, "", text)
-        }.filter { it.title.isNotBlank() || it.body.isNotBlank() }
+        val blocks = (0 until paragraphs.length())
+            .mapNotNull { HoursV5DocumentParser.dailyParagraph(paragraphs.getString(it)) }
         require(blocks.isNotEmpty()) { "Oficio vacío." }
         return HoursNativeDocument(title, blocks)
     }

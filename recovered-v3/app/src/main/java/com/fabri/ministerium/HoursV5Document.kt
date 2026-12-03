@@ -5,6 +5,8 @@ import java.util.Locale
 
 enum class HoursBlockType {
     HEADING,
+    RUBRIC,
+    REFERENCE,
     HYMN,
     ANTIPHON,
     GOSPEL_ANTIPHON,
@@ -72,7 +74,7 @@ object HoursV5DocumentParser {
                 HoursBlockType.INTERCESSIONS -> "Preces"
                 HoursBlockType.PRAYER -> prayerTitle(firstLine)
                 HoursBlockType.HEADING -> firstLine
-                HoursBlockType.TEXT -> ""
+                HoursBlockType.RUBRIC, HoursBlockType.REFERENCE, HoursBlockType.TEXT -> ""
             }
             val body = if (type == HoursBlockType.GOSPEL_ANTIPHON) {
                 stripHourPrefix(paragraph)
@@ -82,6 +84,39 @@ object HoursV5DocumentParser {
             if (body.isNotBlank() || titlePart.isNotBlank()) blocks += HoursBlock(type, titlePart, body)
         }
         return HoursNativeDocument(title, blocks)
+    }
+
+    private val dailyAntiphon = Regex("^ANT(?: [1-3])?(?: |$)")
+    private val dailyPsalm = Regex("^SALMO [0-9]+(?: |$)")
+    private val dailyReference = Regex(
+        "^(?:[1-3] )?(?:GN|EX|DT|SAL|IS|JR|EZ|DN|MT|MC|LC|JN|HCH|RM|COR|GA|EF|FLP|HEB|PE|AP) [0-9]+,\\s*[0-9][0-9., a-z–-]*$",
+        RegexOption.IGNORE_CASE
+    )
+
+    internal fun dailyParagraph(raw: String): HoursBlock? {
+        val text = raw.trim().ifEmpty { return null }
+        val firstLine = text.lineSequence().first()
+        val marker = normalize(firstLine)
+        val type = when {
+            text.startsWith("(") && text.endsWith(")") -> HoursBlockType.RUBRIC
+            dailyReference.matches(text) -> HoursBlockType.REFERENCE
+            dailyAntiphon.containsMatchIn(marker) || marker.startsWith("ANTIFONA ") -> HoursBlockType.ANTIPHON
+            dailyPsalm.containsMatchIn(marker) || marker == "SALMODIA" -> HoursBlockType.PSALMODY
+            marker == "HIMNO" || firstLine.startsWith("Himno:", true) -> HoursBlockType.HYMN
+            marker == "PRIMERA LECTURA" -> HoursBlockType.FIRST_READING
+            marker == "SEGUNDA LECTURA" -> HoursBlockType.SECOND_READING
+            marker == "LECTURA BREVE" || marker.startsWith("LECTURA BREVE ") -> HoursBlockType.READING
+            marker == "RESPONSORIO" || marker == "RESPONSORIO BREVE" -> HoursBlockType.RESPONSORY
+            marker == "CANTICO EVANGELICO" || firstLine.startsWith("Cántico:", true) -> HoursBlockType.CANTICLE
+            marker == "PRECES" -> HoursBlockType.INTERCESSIONS
+            marker in setOf("ORACION", "ORACION CONCLUSIVA", "PADRE NUESTRO") -> HoursBlockType.PRAYER
+            looksLikeHeading(firstLine, text) -> HoursBlockType.HEADING
+            else -> HoursBlockType.TEXT
+        }
+        return when (type) {
+            HoursBlockType.HEADING -> HoursBlock(type, text, "")
+            else -> HoursBlock(type, "", text)
+        }
     }
 
     private fun scopeFragment(html: String, fragment: String?): String {

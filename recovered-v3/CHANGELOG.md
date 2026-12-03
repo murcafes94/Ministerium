@@ -1,3 +1,7 @@
+## 5.0.12-hybrid-preview
+
+- El lector nativo distingue los elementos de los oficios fechados y conserva sus párrafos en el orden original.
+
 ## 5.0.11-hybrid-preview
 
 - Código y Comentarios tienen accesos separados. El lector de comentarios es nativo, busca por canon o texto y enlaza al texto legislativo vigente.

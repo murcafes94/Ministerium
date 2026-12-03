@@ -1,0 +1,4 @@
+Ministerium Hybrid · 5.0.12 de prueba
+
+• El lector nativo identifica los elementos de los oficios fechados.
+• Se conserva el texto y el orden de los párrafos del oficio.

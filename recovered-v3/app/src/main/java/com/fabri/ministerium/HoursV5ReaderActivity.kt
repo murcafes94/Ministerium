@@ -285,6 +285,8 @@ class HoursV5ReaderActivity : ThemedActivity() {
         HoursBlockType.INTERCESSIONS -> "PRECES"
         HoursBlockType.PRAYER -> "ORACIÓN"
         HoursBlockType.HEADING -> "SECCIÓN"
+        HoursBlockType.RUBRIC -> "RÚBRICA"
+        HoursBlockType.REFERENCE -> "REFERENCIA BÍBLICA"
         HoursBlockType.TEXT -> "TEXTO"
     }
 
@@ -310,6 +312,10 @@ class HoursV5ReaderActivity : ThemedActivity() {
             card.addView(text(body.trim(), 16, R.color.ink, false).apply {
                 setPadding(0, dp(7), 0, 0)
                 NativeUi.readerBody(this@HoursV5ReaderActivity, this)
+                if (role == "RÚBRICA" || role == "REFERENCIA BÍBLICA") {
+                    setTextColor(color(R.color.wine))
+                    setTypeface(typeface, Typeface.ITALIC)
+                }
             })
         }
 

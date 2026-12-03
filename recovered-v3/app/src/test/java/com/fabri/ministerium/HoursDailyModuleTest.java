@@ -88,6 +88,34 @@ public class HoursDailyModuleTest {
         }
     }
 
+    @Test public void preservesEveryParagraphOfBundledLaudsAndIdentifiesItsParts() throws Exception {
+        Context context = RuntimeEnvironment.getApplication();
+        String date = "2026-03-09";
+        String path = date + "/day/lauds.json";
+        String raw;
+        try (java.io.InputStream input = context.getAssets().open("hours-daily/" + path)) {
+            raw = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        JSONArray original = new JSONObject(raw).getJSONArray("paragraphs");
+        HoursNativeDocument document = HoursDailyRepository.document(context, path, date, "Laudes");
+        int blockIndex = 0;
+        java.util.Set<HoursBlockType> roles = java.util.EnumSet.noneOf(HoursBlockType.class);
+        for (int index = 0; index < original.length(); index++) {
+            String paragraph = original.getString(index).trim();
+            if (paragraph.isEmpty()) continue;
+            HoursBlock block = document.getBlocks().get(blockIndex++);
+            roles.add(block.getType());
+            assertEquals(paragraph, block.getTitle().isEmpty() ? block.getBody() : block.getTitle());
+        }
+        assertEquals(blockIndex, document.getBlocks().size());
+        assertTrue(roles.contains(HoursBlockType.HYMN));
+        assertTrue(roles.contains(HoursBlockType.ANTIPHON));
+        assertTrue(roles.contains(HoursBlockType.PSALMODY));
+        assertTrue(roles.contains(HoursBlockType.READING));
+        assertTrue(roles.contains(HoursBlockType.RESPONSORY));
+        assertTrue(roles.contains(HoursBlockType.INTERCESSIONS));
+    }
+
     private static void write(ZipOutputStream zip, String path, JSONObject object) throws IOException {
         zip.putNextEntry(new ZipEntry(path));
         zip.write(object.toString().getBytes(StandardCharsets.UTF_8));
