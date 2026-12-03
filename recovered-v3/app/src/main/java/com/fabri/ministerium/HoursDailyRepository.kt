@@ -103,7 +103,8 @@ object HoursDailyRepository {
 
     @JvmStatic
     fun document(context: Context, asset: String, expectedDate: String, title: String): HoursNativeDocument {
-        val value = if (asset.startsWith(MODULE_PREFIX)) {
+        val downloaded = asset.startsWith(MODULE_PREFIX)
+        val raw = if (downloaded) {
             val reference = asset.removePrefix(MODULE_PREFIX)
             val digest = reference.substringBefore(':')
             val path = reference.substringAfter(':', "")
@@ -111,15 +112,17 @@ object HoursDailyRepository {
             val module = installedModule(context, expectedDate)
             require(module != null && module.sha256 == digest) { "El módulo del oficio cambió." }
             ModuleLibrary.open(context, module).use { zip ->
-                JSONObject(ModuleLibrary.readEntry(zip, zip.getEntry(ZIP_ROOT + path)))
+                ModuleLibrary.readEntry(zip, zip.getEntry(ZIP_ROOT + path))
             }
         } else {
             require(validPath(asset, expectedDate))
-            context.assets.open(ZIP_ROOT + asset).bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
+            context.assets.open(ZIP_ROOT + asset).bufferedReader(Charsets.UTF_8).use { it.readText() }
         }
+        val value = JSONObject(raw)
         require(value.getString("date") == expectedDate) { "La fecha del oficio no coincide." }
         val paragraphs = value.getJSONArray("paragraphs")
-        val blocks = (0 until paragraphs.length())
+        val blocks = (if (downloaded) null else HoursEditorialSections.read(context, asset, raw, paragraphs))
+            ?: (0 until paragraphs.length())
             .mapNotNull { HoursV5DocumentParser.dailyParagraph(paragraphs.getString(it)) }
         require(blocks.isNotEmpty()) { "Oficio vacío." }
         return HoursNativeDocument(title, blocks)

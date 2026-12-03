@@ -1,0 +1,4 @@
+Ministerium Hybrid · 5.0.15 de prueba
+
+• Secciones editoriales verificadas en Laudes, Vísperas y Oficio de lectura de dos fechas.
+• Cada formulario conserva íntegros sus párrafos y su orden.

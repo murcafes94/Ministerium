@@ -21,10 +21,11 @@ enum class HoursBlockType {
     TEXT
 }
 
-data class HoursBlock(
+data class HoursBlock @JvmOverloads constructor(
     val type: HoursBlockType,
     val title: String,
-    val body: String
+    val body: String,
+    val sectionId: String = ""
 )
 
 data class HoursNativeDocument(

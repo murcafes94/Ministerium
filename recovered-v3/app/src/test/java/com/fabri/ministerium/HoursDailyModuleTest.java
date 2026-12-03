@@ -88,32 +88,37 @@ public class HoursDailyModuleTest {
         }
     }
 
-    @Test public void preservesEveryParagraphOfBundledLaudsAndIdentifiesItsParts() throws Exception {
+    @Test public void editorialHoursPreserveEveryParagraphAcrossTwoSeasons() throws Exception {
         Context context = RuntimeEnvironment.getApplication();
-        String date = "2026-03-09";
-        String path = date + "/day/lauds.json";
-        String raw;
-        try (java.io.InputStream input = context.getAssets().open("hours-daily/" + path)) {
-            raw = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        for (String date : new String[]{"2026-03-09", "2026-05-06"}) {
+            for (String hour : new String[]{"lauds", "vespers", "office"}) {
+                String path = date + "/day/" + hour + ".json";
+                String raw;
+                try (java.io.InputStream input = context.getAssets().open("hours-daily/" + path)) {
+                    raw = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+                }
+                JSONArray original = new JSONObject(raw).getJSONArray("paragraphs");
+                HoursNativeDocument document = HoursDailyRepository.document(context, path, date, hour);
+                java.util.StringJoiner expected = new java.util.StringJoiner("\n\n");
+                java.util.StringJoiner assembled = new java.util.StringJoiner("\n\n");
+                java.util.Set<String> ids = new java.util.HashSet<>();
+                for (int index = 0; index < original.length(); index++) expected.add(original.getString(index));
+                for (HoursBlock block : document.getBlocks()) {
+                    assertTrue(block.getSectionId().startsWith(date + "." + hour + "."));
+                    assertTrue(ids.add(block.getSectionId()));
+                    assembled.add(block.getBody());
+                }
+                assertEquals(expected.toString(), assembled.toString());
+                assertEquals(1L, document.getBlocks().stream()
+                        .filter(block -> block.getType() == HoursBlockType.HYMN).count());
+                if ("office".equals(hour)) {
+                    assertEquals(HoursBlockType.FIRST_READING, document.getBlocks().get(3).getType());
+                    assertEquals(HoursBlockType.RESPONSORY, document.getBlocks().get(4).getType());
+                    assertEquals(HoursBlockType.SECOND_READING, document.getBlocks().get(5).getType());
+                    assertEquals(HoursBlockType.RESPONSORY, document.getBlocks().get(6).getType());
+                }
+            }
         }
-        JSONArray original = new JSONObject(raw).getJSONArray("paragraphs");
-        HoursNativeDocument document = HoursDailyRepository.document(context, path, date, "Laudes");
-        int blockIndex = 0;
-        java.util.Set<HoursBlockType> roles = java.util.EnumSet.noneOf(HoursBlockType.class);
-        for (int index = 0; index < original.length(); index++) {
-            String paragraph = original.getString(index).trim();
-            if (paragraph.isEmpty()) continue;
-            HoursBlock block = document.getBlocks().get(blockIndex++);
-            roles.add(block.getType());
-            assertEquals(paragraph, block.getTitle().isEmpty() ? block.getBody() : block.getTitle());
-        }
-        assertEquals(blockIndex, document.getBlocks().size());
-        assertTrue(roles.contains(HoursBlockType.HYMN));
-        assertTrue(roles.contains(HoursBlockType.ANTIPHON));
-        assertTrue(roles.contains(HoursBlockType.PSALMODY));
-        assertTrue(roles.contains(HoursBlockType.READING));
-        assertTrue(roles.contains(HoursBlockType.RESPONSORY));
-        assertTrue(roles.contains(HoursBlockType.INTERCESSIONS));
     }
 
     private static void write(ZipOutputStream zip, String path, JSONObject object) throws IOException {

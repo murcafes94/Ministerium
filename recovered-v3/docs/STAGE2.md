@@ -76,3 +76,14 @@ Se cotejaron la salmodia, el himno y la lectura breve de las Laudes del 3 de dic
 La compilación de prueba 5.0.14 pasó 34 pruebas, incluida la regresión de Laudes del jueves 3 de diciembre, y siete validadores. Lint registró 0 errores y 780 advertencias. La APK conserva la firma de Ministerium Test y API mínima 23. Se intentó iniciar un emulador, pero su imagen Android no estaba disponible en el entorno. Queda pendiente la comprobación visual en un dispositivo o emulador.
 
 SHA-256 de la APK `5f7162df807fd8b748ee9061add6fe732fefabe0171d702cfc3cee5364eb5098`.
+
+## Continuación 5.0.15
+
+`editorial/horas.tex` define seis formularios de la biblioteca fechada. El piloto incluye Laudes, Vísperas y Oficio de lectura del 9 de marzo y 6 de mayo de 2026. Cada comando `\seccion{id}{tipo}{inicio}{fin}` delimita un rango de párrafos de su fuente. El compilador exige rangos continuos, cobertura completa e identificadores únicos. Genera un índice JSON con el SHA-256 de cada oficio que Android valida antes de mostrar las secciones. El contenido permanece en sus activos originales. Los formularios fuera del piloto conservan su lector anterior.
+
+```sh
+python3 tools/compile_hours_tex.py editorial/horas.tex app/src/main/assets/hours-daily \
+  app/src/main/assets/ministerium-tex/horas.json
+```
+
+Este piloto ensambla las secciones verificadas de un solo formulario por hora. Queda pendiente extenderlo al resto del corpus y sustituir de forma gradual la composición entre temporal, propio y común, incluidos los módulos descargados y las precedencias particulares.

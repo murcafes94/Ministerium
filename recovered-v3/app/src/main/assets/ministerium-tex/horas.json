@@ -1,0 +1,335 @@
+{
+  "schema": 1,
+  "offices": {
+    "2026-03-09/day/office.json": {
+      "id": "2026-03-09.office",
+      "sha256": "1cd00bbe32a731d1b608c3120a5b5ddd795dc4d88bad16c75048607ef0ca54f8",
+      "count": 70,
+      "sections": [
+        {
+          "id": "2026-03-09.office.inicio",
+          "role": "HEADING",
+          "start": 0,
+          "end": 6
+        },
+        {
+          "id": "2026-03-09.office.himno",
+          "role": "HYMN",
+          "start": 6,
+          "end": 11
+        },
+        {
+          "id": "2026-03-09.office.salmodia",
+          "role": "PSALMODY",
+          "start": 11,
+          "end": 38
+        },
+        {
+          "id": "2026-03-09.office.lectura-1",
+          "role": "FIRST_READING",
+          "start": 38,
+          "end": 51
+        },
+        {
+          "id": "2026-03-09.office.responsorio-1",
+          "role": "RESPONSORY",
+          "start": 51,
+          "end": 53
+        },
+        {
+          "id": "2026-03-09.office.lectura-2",
+          "role": "SECOND_READING",
+          "start": 53,
+          "end": 64
+        },
+        {
+          "id": "2026-03-09.office.responsorio-2",
+          "role": "RESPONSORY",
+          "start": 64,
+          "end": 66
+        },
+        {
+          "id": "2026-03-09.office.oracion",
+          "role": "PRAYER",
+          "start": 66,
+          "end": 70
+        }
+      ]
+    },
+    "2026-03-09/day/lauds.json": {
+      "id": "2026-03-09.lauds",
+      "sha256": "e8d109147920578056a88b501abbf2cfc78479fdc17b705211f91e1bb5e8841a",
+      "count": 81,
+      "sections": [
+        {
+          "id": "2026-03-09.lauds.inicio",
+          "role": "HEADING",
+          "start": 0,
+          "end": 12
+        },
+        {
+          "id": "2026-03-09.lauds.himno",
+          "role": "HYMN",
+          "start": 12,
+          "end": 17
+        },
+        {
+          "id": "2026-03-09.lauds.salmodia",
+          "role": "PSALMODY",
+          "start": 17,
+          "end": 51
+        },
+        {
+          "id": "2026-03-09.lauds.lectura",
+          "role": "READING",
+          "start": 51,
+          "end": 53
+        },
+        {
+          "id": "2026-03-09.lauds.responsorio",
+          "role": "RESPONSORY",
+          "start": 53,
+          "end": 57
+        },
+        {
+          "id": "2026-03-09.lauds.cantico",
+          "role": "CANTICLE",
+          "start": 57,
+          "end": 67
+        },
+        {
+          "id": "2026-03-09.lauds.preces",
+          "role": "INTERCESSIONS",
+          "start": 67,
+          "end": 77
+        },
+        {
+          "id": "2026-03-09.lauds.oracion",
+          "role": "PRAYER",
+          "start": 77,
+          "end": 81
+        }
+      ]
+    },
+    "2026-03-09/day/vespers.json": {
+      "id": "2026-03-09.vespers",
+      "sha256": "cd8ca98697e85ce81d065fe83074e4e13294ced419417585174f8b2b3fdb0ff8",
+      "count": 63,
+      "sections": [
+        {
+          "id": "2026-03-09.vespers.inicio",
+          "role": "HEADING",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "id": "2026-03-09.vespers.himno",
+          "role": "HYMN",
+          "start": 3,
+          "end": 8
+        },
+        {
+          "id": "2026-03-09.vespers.salmodia",
+          "role": "PSALMODY",
+          "start": 8,
+          "end": 33
+        },
+        {
+          "id": "2026-03-09.vespers.lectura",
+          "role": "READING",
+          "start": 33,
+          "end": 35
+        },
+        {
+          "id": "2026-03-09.vespers.responsorio",
+          "role": "RESPONSORY",
+          "start": 35,
+          "end": 39
+        },
+        {
+          "id": "2026-03-09.vespers.cantico",
+          "role": "CANTICLE",
+          "start": 39,
+          "end": 48
+        },
+        {
+          "id": "2026-03-09.vespers.preces",
+          "role": "INTERCESSIONS",
+          "start": 48,
+          "end": 59
+        },
+        {
+          "id": "2026-03-09.vespers.oracion",
+          "role": "PRAYER",
+          "start": 59,
+          "end": 63
+        }
+      ]
+    },
+    "2026-05-06/day/office.json": {
+      "id": "2026-05-06.office",
+      "sha256": "804efc9f9001331da84b9ddfed93536362bd4683d01bcd7d9d1dbefd8b6d8525",
+      "count": 71,
+      "sections": [
+        {
+          "id": "2026-05-06.office.inicio",
+          "role": "HEADING",
+          "start": 0,
+          "end": 6
+        },
+        {
+          "id": "2026-05-06.office.himno",
+          "role": "HYMN",
+          "start": 6,
+          "end": 11
+        },
+        {
+          "id": "2026-05-06.office.salmodia",
+          "role": "PSALMODY",
+          "start": 11,
+          "end": 40
+        },
+        {
+          "id": "2026-05-06.office.lectura-1",
+          "role": "FIRST_READING",
+          "start": 40,
+          "end": 55
+        },
+        {
+          "id": "2026-05-06.office.responsorio-1",
+          "role": "RESPONSORY",
+          "start": 55,
+          "end": 57
+        },
+        {
+          "id": "2026-05-06.office.lectura-2",
+          "role": "SECOND_READING",
+          "start": 57,
+          "end": 65
+        },
+        {
+          "id": "2026-05-06.office.responsorio-2",
+          "role": "RESPONSORY",
+          "start": 65,
+          "end": 67
+        },
+        {
+          "id": "2026-05-06.office.oracion",
+          "role": "PRAYER",
+          "start": 67,
+          "end": 71
+        }
+      ]
+    },
+    "2026-05-06/day/lauds.json": {
+      "id": "2026-05-06.lauds",
+      "sha256": "19638b8dde1eb0067e5a34dd1e27f16210d9939297e13d842942d22f4962d6aa",
+      "count": 76,
+      "sections": [
+        {
+          "id": "2026-05-06.lauds.inicio",
+          "role": "HEADING",
+          "start": 0,
+          "end": 12
+        },
+        {
+          "id": "2026-05-06.lauds.himno",
+          "role": "HYMN",
+          "start": 12,
+          "end": 18
+        },
+        {
+          "id": "2026-05-06.lauds.salmodia",
+          "role": "PSALMODY",
+          "start": 18,
+          "end": 47
+        },
+        {
+          "id": "2026-05-06.lauds.lectura",
+          "role": "READING",
+          "start": 47,
+          "end": 49
+        },
+        {
+          "id": "2026-05-06.lauds.responsorio",
+          "role": "RESPONSORY",
+          "start": 49,
+          "end": 53
+        },
+        {
+          "id": "2026-05-06.lauds.cantico",
+          "role": "CANTICLE",
+          "start": 53,
+          "end": 63
+        },
+        {
+          "id": "2026-05-06.lauds.preces",
+          "role": "INTERCESSIONS",
+          "start": 63,
+          "end": 72
+        },
+        {
+          "id": "2026-05-06.lauds.oracion",
+          "role": "PRAYER",
+          "start": 72,
+          "end": 76
+        }
+      ]
+    },
+    "2026-05-06/day/vespers.json": {
+      "id": "2026-05-06.vespers",
+      "sha256": "d7d52e7dae707f0af02bb2d9205f4f5884c38cddb2ce50d6e58dd9deb741d56f",
+      "count": 68,
+      "sections": [
+        {
+          "id": "2026-05-06.vespers.inicio",
+          "role": "HEADING",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "id": "2026-05-06.vespers.himno",
+          "role": "HYMN",
+          "start": 3,
+          "end": 7
+        },
+        {
+          "id": "2026-05-06.vespers.salmodia",
+          "role": "PSALMODY",
+          "start": 7,
+          "end": 39
+        },
+        {
+          "id": "2026-05-06.vespers.lectura",
+          "role": "READING",
+          "start": 39,
+          "end": 41
+        },
+        {
+          "id": "2026-05-06.vespers.responsorio",
+          "role": "RESPONSORY",
+          "start": 41,
+          "end": 45
+        },
+        {
+          "id": "2026-05-06.vespers.cantico",
+          "role": "CANTICLE",
+          "start": 45,
+          "end": 54
+        },
+        {
+          "id": "2026-05-06.vespers.preces",
+          "role": "INTERCESSIONS",
+          "start": 54,
+          "end": 64
+        },
+        {
+          "id": "2026-05-06.vespers.oracion",
+          "role": "PRAYER",
+          "start": 64,
+          "end": 68
+        }
+      ]
+    }
+  }
+}

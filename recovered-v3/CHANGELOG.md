@@ -1,3 +1,7 @@
+## 5.0.15-hybrid-preview
+
+- MinisteriumTeX organiza seis formularios fechados de la Liturgia de las Horas por secciones verificadas.
+
 ## 5.0.14-hybrid-preview
 
 - Se corrige la composición de las Laudes y Vísperas de memorias en la biblioteca local.
