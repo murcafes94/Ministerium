@@ -23,3 +23,5 @@ El inventario mide disponibilidad técnica del **oficio fechado principal**. La 
 En el corpus fechado de 2026, 260 fechas tienen ocho horas legibles en la celebración principal y 43 tienen siete. En 62 fechas no hay un oficio fechado empaquetado. Por ejemplo, el Domingo de Pascua del 5 de abril queda señalado como incompleto. Este recuento describe el corpus instalado y no presupone la ausencia de textos en la biblioteca general.
 
 La APK de prueba conserva la firma de Ministerium Test y excluye el Misal completo. SHA-256 `49b3a91a8d46e3969c5c87249b6480e0239620c1d9c6f2512b1982ad71cc8b2b`.
+
+Pasaron 35 pruebas y siete validadores. Android Lint terminó sin errores. Se verificó la firma y la coincidencia del SHA-256 de la copia privada. Queda pendiente comprobar visualmente el índice de secciones en Android.
