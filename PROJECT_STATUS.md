@@ -2,7 +2,7 @@
 
 ## Versión y rama
 
-La versión actual es **5.0.16-hybrid-preview**, código 66. La variante instalable se identifica como `5.0.16-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. El código se integra en `feature/ministerium-hybrid`. Hasta la revisión `3d9d17b`, la rama de trabajo contenía 29 commits posteriores a la base remota `8b9bdc6`.
+La versión actual es **5.0.17-hybrid-preview**, código 67. La variante instalable se identifica como `5.0.17-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. El código se integra en `feature/ministerium-hybrid`. Hasta la revisión `3d9d17b`, la rama de trabajo contenía 29 commits posteriores a la base remota `8b9bdc6`.
 
 ## Funciones implementadas
 
@@ -14,6 +14,8 @@ La versión actual es **5.0.16-hybrid-preview**, código 66. La variante instala
 - Biblia con índice local de 1.328 capítulos, lector por capítulo y apertura directa de citas reconocidas. Comentarios canónicos con pantalla y búsqueda independientes.
 - Mesa de estudio con comparación de dos resultados, exportación de anotaciones e historial local borrable de veinte consultas.
 - Anotaciones PDF por página, notas y subrayados persistentes. Protección contra sobrescritura cuando el almacén de Mi estudio es ilegible.
+
+La 5.0.17 incorpora navegación por secciones y un inventario diario que distingue oficios fechados completos, parciales y ausentes. [Auditoría de la Liturgia de las Horas](recovered-v3/docs/HOURS_AUDIT.md).
 
 ## Estado de las propuestas aprobadas
 

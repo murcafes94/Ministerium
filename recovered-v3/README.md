@@ -1,4 +1,4 @@
-# Ministerium Hybrid 5.0.16 de prueba
+# Ministerium Hybrid 5.0.17 de prueba
 
 Compilación Android desde `recovered-v3/`. Requiere JDK 17, Android SDK Platform 35, Build Tools 35.0.0, Python 3.10 o posterior y Node.js para los validadores. El wrapper usa Gradle 8.13, AGP 8.10.1 y Kotlin 2.1.21.
 

@@ -39,6 +39,24 @@ object HoursDailyRepository {
         }.getOrNull()
     }
 
+    /** Counts the default celebration only. Hours from separate celebrations cannot complete it. */
+    @JvmStatic
+    fun availableDefaultHours(context: Context, date: Calendar): Set<String> {
+        val published = day(context, date) ?: return emptySet()
+        val key = published.optString("date")
+        val hours = published.optJSONArray("options")?.optJSONObject(0)?.optJSONObject("hours")
+            ?: return emptySet()
+        return HoursV5Semantic.items().filter { item ->
+            val reference = hours.optString(item.key)
+            val path = if (reference.startsWith(MODULE_PREFIX)) {
+                reference.removePrefix(MODULE_PREFIX).substringAfter(':', "")
+            } else reference
+            if (!validPath(path, key) || !path.endsWith("/${item.key}.json")) return@filter false
+            reference.startsWith(MODULE_PREFIX) ||
+                publishedOffice(runCatching { readOffice(context, reference, key) }.getOrNull(), key, item.key)
+        }.map { it.key }.toSet()
+    }
+
     @JvmStatic
     fun acceptsModule(descriptor: ContentModuleDescriptor): Boolean =
         descriptor.id.matches(Regex("hours-daily-\\d{4}-(0[1-9]|1[0-2])")) &&
@@ -82,7 +100,9 @@ object HoursDailyRepository {
                     for (hour in allowedHours) {
                         val path = hours.optString(hour)
                         if (validPath(path, date) && path.endsWith("/$hour.json")
-                            && ModuleLibrary.readable(zip.getEntry(ZIP_ROOT + path))) {
+                            && publishedOffice(runCatching {
+                                ModuleLibrary.readEntry(zip, zip.getEntry(ZIP_ROOT + path))
+                            }.getOrNull(), date, hour)) {
                             entries.put(hour, MODULE_PREFIX + module.sha256 + ":" + path)
                         }
                     }
@@ -98,13 +118,21 @@ object HoursDailyRepository {
         }
     }
 
+    private fun publishedOffice(raw: String?, date: String, hour: String): Boolean {
+        if (raw == null) return false
+        return runCatching {
+            val office = JSONObject(raw)
+            val paragraphs = office.getJSONArray("paragraphs")
+            office.getString("date") == date && office.optString("hour", hour) == hour &&
+                (0 until paragraphs.length()).any { paragraphs.optString(it).isNotBlank() }
+        }.getOrDefault(false)
+    }
+
     private fun validPath(path: String, date: String): Boolean =
         assetPattern.matches(path) && datePattern.matches(date) && path.startsWith("$date/")
 
-    @JvmStatic
-    fun document(context: Context, asset: String, expectedDate: String, title: String): HoursNativeDocument {
-        val downloaded = asset.startsWith(MODULE_PREFIX)
-        val raw = if (downloaded) {
+    private fun readOffice(context: Context, asset: String, expectedDate: String): String {
+        return if (asset.startsWith(MODULE_PREFIX)) {
             val reference = asset.removePrefix(MODULE_PREFIX)
             val digest = reference.substringBefore(':')
             val path = reference.substringAfter(':', "")
@@ -118,6 +146,12 @@ object HoursDailyRepository {
             require(validPath(asset, expectedDate))
             context.assets.open(ZIP_ROOT + asset).bufferedReader(Charsets.UTF_8).use { it.readText() }
         }
+    }
+
+    @JvmStatic
+    fun document(context: Context, asset: String, expectedDate: String, title: String): HoursNativeDocument {
+        val downloaded = asset.startsWith(MODULE_PREFIX)
+        val raw = readOffice(context, asset, expectedDate)
         val value = JSONObject(raw)
         require(value.getString("date") == expectedDate) { "La fecha del oficio no coincide." }
         val paragraphs = value.getJSONArray("paragraphs")

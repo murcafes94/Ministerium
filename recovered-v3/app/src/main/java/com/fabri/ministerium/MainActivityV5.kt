@@ -286,17 +286,27 @@ class MainActivityV5 : ThemedActivity() {
                 val preferences = OfflinePreparation(applicationContext)
                 val message = if (coverage == null) "No se pudo comprobar la cobertura." else buildString {
                     appendLine("Período: ${coverage.days} días")
-                    if (preferences.includes("hours")) appendLine("Oficios diarios: ${coverage.hoursDays}/${coverage.days}")
+                    if (preferences.includes("hours")) {
+                        val missing = coverage.days - coverage.hoursDays - coverage.partialHoursDays
+                        appendLine("Oficios fechados: ${coverage.hoursDays} completos, ${coverage.partialHoursDays} incompletos y $missing sin datos.")
+                    }
                     if (preferences.includes("lectionary")) appendLine("Leccionario: ${coverage.readingsDays}/${coverage.days}")
                     if (preferences.includes("calendar")) appendLine("Calendario y santoral: ${coverage.calendarDays}/${coverage.days}")
                     if (preferences.includes("favorites")) appendLine("Favoritos guardados: ${coverage.savedFavorites}")
                     if (preferences.includes("plans")) appendLine("Plan activo: ${coverage.activePlan.ifBlank { "ninguno" }}")
                     if (preferences.includes("formation")) appendLine("Títulos de formación empaquetados: ${coverage.bundledFormationTitles}")
                 }.trimEnd()
-                AlertDialog.Builder(this).setTitle("Recursos locales").setMessage(message)
+                val details = AlertDialog.Builder(this).setTitle("Recursos locales").setMessage(message)
                     .setNegativeButton("Cerrar", null)
                     .setPositiveButton("Preparar ahora") { _, _ -> prepareOffline() }
-                    .show()
+                if (coverage != null && coverage.hoursDetails.isNotEmpty()) {
+                    details.setNeutralButton("Ver días") { _, _ ->
+                        AlertDialog.Builder(this).setTitle("Oficios fechados · celebración principal")
+                            .setItems(coverage.hoursDetails.toTypedArray(), null)
+                            .setPositiveButton("Cerrar", null).show()
+                    }
+                }
+                details.show()
             }
         }.start()
     }

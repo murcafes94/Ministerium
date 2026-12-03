@@ -1,6 +1,6 @@
 # Ministerium Hybrid
 
-Aplicación Android para la oración, la liturgia y el estudio personal. La versión de prueba actual es **5.0.16**, código de versión 66. El proyecto Android está en [recovered-v3](recovered-v3/) y su rama de integración es `feature/ministerium-hybrid`.
+Aplicación Android para la oración, la liturgia y el estudio personal. La versión de prueba actual es **5.0.17**, código de versión 67. El proyecto Android está en [recovered-v3](recovered-v3/) y su rama de integración es `feature/ministerium-hybrid`.
 
 - [Estado actual y pendientes](PROJECT_STATUS.md)
 - [Reproducir la compilación](recovered-v3/README.md)

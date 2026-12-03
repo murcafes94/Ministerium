@@ -1,0 +1,4 @@
+Ministerium Hybrid · 5.0.17 de prueba
+
+• Cobertura offline diaria con detalle de las horas faltantes.
+• Acceso directo a las secciones del oficio desde el lector.

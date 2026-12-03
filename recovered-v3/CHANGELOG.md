@@ -1,3 +1,8 @@
+## 5.0.17-hybrid-preview
+
+- La cobertura offline distingue oficios fechados completos, parciales y ausentes por fecha.
+- El lector nativo incorpora navegación directa por secciones.
+
 ## 5.0.16-hybrid-preview
 
 - Se documenta el estado de integración, la reproducción del paquete y la firma de prueba mediante un almacén externo.

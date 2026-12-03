@@ -63,6 +63,12 @@ public class OfflinePreparationTest {
             }).get();
             assertEquals(365, coverage.days);
             assertEquals(365, coverage.calendarDays);
+            assertEquals(365, coverage.hoursDetails.size());
+            assertTrue(coverage.hoursDays > 0);
+            assertTrue(coverage.partialHoursDays > 0);
+            assertTrue(coverage.hoursDays + coverage.partialHoursDays < 365);
+            assertTrue(coverage.hoursDetails.stream().anyMatch(line ->
+                    line.startsWith("05/04/2026 · Faltan ")));
             assertEquals(0, coverage.readingsDays);
         } finally {
             worker.shutdownNow();

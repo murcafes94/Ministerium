@@ -50,6 +50,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
     private lateinit var content: LinearLayout
     private lateinit var progress: ProgressBar
     private lateinit var status: TextView
+    private lateinit var sectionButton: android.widget.Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeUtils.apply(this)
@@ -151,6 +152,12 @@ class HoursV5ReaderActivity : ThemedActivity() {
             setMargins(0, dp(6), 0, dp(16))
         })
 
+        sectionButton = android.widget.Button(this).apply {
+            text = "Ir a una sección"
+            isAllCaps = false
+            visibility = View.GONE
+        }
+        root.addView(sectionButton)
         content = column()
         root.addView(content)
         return scroll
@@ -287,9 +294,14 @@ class HoursV5ReaderActivity : ThemedActivity() {
 
     private fun render(document: HoursNativeDocument) {
         content.removeAllViews()
+        val sections = linkedMapOf<HoursBlockType, View>()
+        val navigable = setOf(HoursBlockType.HYMN, HoursBlockType.PSALMODY, HoursBlockType.READING,
+            HoursBlockType.FIRST_READING, HoursBlockType.SECOND_READING, HoursBlockType.CANTICLE,
+            HoursBlockType.INTERCESSIONS, HoursBlockType.PRAYER)
         document.blocks.forEachIndexed { position, block ->
             if (block.hymns.isNotEmpty()) {
                 hymnBlock(position.toString(), block.hymns)
+                if (HoursBlockType.HYMN !in sections) sections[HoursBlockType.HYMN] = content.getChildAt(content.childCount - 1)
                 return@forEachIndexed
             }
             val role = role(block.type)
@@ -297,6 +309,22 @@ class HoursV5ReaderActivity : ThemedActivity() {
             if (block.type == HoursBlockType.HEADING && block.body.isBlank() &&
                 block.title.trim().equals(value(EXTRA_TITLE, ""), ignoreCase = true)) return@forEachIndexed
             roleBlock(role, block.title, block.body)
+            if (block.type in navigable && block.type !in sections) {
+                sections[block.type] = content.getChildAt(content.childCount - 1)
+            }
+        }
+        sectionButton.visibility = if (sections.size > 1) View.VISIBLE else View.GONE
+        sectionButton.setOnClickListener {
+            val entries = sections.entries.toList()
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Secciones del oficio")
+                .setItems(entries.map { role(it.key) }.toTypedArray()) { _, index ->
+                    val target = entries[index].value
+                    val bounds = android.graphics.Rect()
+                    target.getDrawingRect(bounds)
+                    readerScroll.offsetDescendantRectToMyCoords(target, bounds)
+                    readerScroll.smoothScrollTo(0, bounds.top)
+                }.setNegativeButton("Cerrar", null).show()
         }
         readerScroll.post { readerScroll.scrollTo(0, restoredScroll) }
     }
