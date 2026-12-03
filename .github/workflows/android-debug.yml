@@ -165,6 +165,7 @@ jobs:
         run: sha256sum app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/app-debug.apk.sha256
 
       - name: Upload preview APK
+        if: github.event.repository.private
         uses: actions/upload-artifact@v4
         with:
           name: Ministerium-5.0-preview

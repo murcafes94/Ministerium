@@ -1,19 +1,15 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 
-// Android Studio local builds may run without COMPILAR-MINISTERIUM.bat first.
-// Reconstruct the public, non-production Ministerium Test keystore automatically
-// from the tracked Base64 copy when the binary keystore is missing.
-def ministeriumTestKeystore = file('../test-signing/ministerium-test.keystore')
-def ministeriumTestKeystoreB64 = file('../test-signing/ministerium-test.keystore.b64')
-if (!ministeriumTestKeystore.exists()) {
-    if (!ministeriumTestKeystoreB64.exists()) {
-        throw new GradleException("Missing Ministerium Test signing material: ${ministeriumTestKeystoreB64}")
-    }
-    ministeriumTestKeystore.parentFile.mkdirs()
-    def encoded = ministeriumTestKeystoreB64.getText('UTF-8').replaceAll('\\s', '')
-    ministeriumTestKeystore.bytes = encoded.decodeBase64()
-    println "Ministerium Test keystore reconstructed for local build: ${ministeriumTestKeystore}"
+def testSigning = [
+        keystore: providers.environmentVariable('MINISTERIUM_TEST_KEYSTORE').orNull,
+        storePassword: providers.environmentVariable('MINISTERIUM_TEST_STORE_PASSWORD').orNull,
+        alias: providers.environmentVariable('MINISTERIUM_TEST_KEY_ALIAS').orNull,
+        keyPassword: providers.environmentVariable('MINISTERIUM_TEST_KEY_PASSWORD').orNull
+]
+def useTestSigning = testSigning.values().any { it }
+if (useTestSigning && (!testSigning.values().every { it } || !file(testSigning.keystore).isFile())) {
+    throw new GradleException('Configure all four MINISTERIUM_TEST signing variables with a valid external keystore.')
 }
 
 def bibleSearchAssets = layout.buildDirectory.dir('generated/assets/bibleSearch')
@@ -42,12 +38,14 @@ android {
         buildConfig true
     }
 
-    signingConfigs {
-        testStable {
-            storeFile ministeriumTestKeystore
-            storePassword 'ministerium-test'
-            keyAlias 'ministerium-test'
-            keyPassword 'ministerium-test'
+    if (useTestSigning) {
+        signingConfigs {
+            testStable {
+                storeFile file(testSigning.keystore)
+                storePassword testSigning.storePassword
+                keyAlias testSigning.alias
+                keyPassword testSigning.keyPassword
+            }
         }
     }
 
@@ -73,12 +71,10 @@ android {
 
     buildTypes {
         debug {
-            // Test builds intentionally use a separate package and a public,
-            // non-production signing key so consecutive CI/local APKs can update
-            // the installed Ministerium Test app without touching stable data.
+            // Keep the test package separate from stable installations.
             applicationIdSuffix '.test'
             versionNameSuffix '-test'
-            signingConfig signingConfigs.testStable
+            if (useTestSigning) signingConfig signingConfigs.testStable
         }
         release {
             minifyEnabled false

@@ -1,32 +1,11 @@
-# Ministerium 4.0
+# Ministerium Hybrid
 
-Repositorio privado de **Ministerium**, aplicación Android *offline first* para
-oración, Liturgia de las Horas, Misa, Biblia, Magisterio, derecho canónico y
-estudio personal.
+Aplicación Android para la oración, la liturgia y el estudio personal. La versión de prueba actual es **5.0.16**, código de versión 66. El proyecto Android está en [recovered-v3](recovered-v3/) y su rama de integración es `feature/ministerium-hybrid`.
 
-El proyecto Android editable está en `recovered-v3/`. La rama de la versión es
-`feature/ministerium-4.0`.
+- [Estado actual y pendientes](PROJECT_STATUS.md)
+- [Reproducir la compilación](recovered-v3/README.md)
+- [Changelog](recovered-v3/CHANGELOG.md)
 
-## Compilación local
+Ministerium permite consultar sin cuenta el contenido ya instalado. Los módulos descargables usan catálogo firmado y comprobación SHA-256. Las notas y otros datos personales se guardan en el dispositivo. La APK de prueba se instala como **Ministerium Test**, con un paquete Android separado de la versión estable.
 
-En Windows, ejecuta `COMPILAR-MINISTERIUM.bat` desde esta carpeta. El proceso:
-
-- detecta JDK 11 y Android SDK;
-- genera los contenidos limpios y los índices locales;
-- valida calendario, Leccionario OLM, Magisterio, oración y lectores;
-- compila la APK de prueba;
-- deja la APK y su SHA-256 en `Ministerium-APK/`.
-
-Consulta `recovered-v3/README.md` para los requisitos y el detalle de la
-versión 4.0.
-
-## Principios
-
-- La aplicación y los paquetes de contenido se mantienen de forma modular.
-- Los textos litúrgicos se validan contra sus fuentes; no se inventan perícopas
-  ni rúbricas.
-- Intenciones, oraciones, notas y estudios permanecen locales salvo exportación
-  expresa del usuario.
-- TTS se ofrece en español; los textos latinos se leen visualmente.
-- El APK no contiene tokens de escritura ni claves privadas de producción.
-- Antes de distribuir material protegido deben verificarse los permisos.
+La distribución de la APK y de determinados recursos requiere autorización. Consulta la [revisión de derechos](recovered-v3/docs/CONTENT-RIGHTS.md).

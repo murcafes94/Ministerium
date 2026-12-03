@@ -1,51 +1,18 @@
-# Ministerium Hybrid
+# Ministerium Hybrid 5.0.16 de prueba
 
-Aplicación Android para oración, liturgia, Biblia, Magisterio y estudio. La rama Hybrid usa Gradle 8.13, AGP 8.10.1, Kotlin 2.1.21, JDK 17 y Android SDK 35. La APK de prueba se instala como **Ministerium Test**.
+Compilación Android desde `recovered-v3/`. Requiere JDK 17, Android SDK Platform 35, Build Tools 35.0.0, Python 3.10 o posterior y Node.js para los validadores. El wrapper usa Gradle 8.13, AGP 8.10.1 y Kotlin 2.1.21.
 
-- [Compilación, instalación y arquitectura Hybrid](docs/HYBRID.md)
-- [Auditoría, correcciones y alcance](docs/HYBRID-AUDIT.md)
-- [Informe de pruebas](docs/HYBRID-TESTS.md)
-- [Cambios por versión](CHANGELOG.md)
+El [procedimiento de compilación](docs/HYBRID.md#compilación-e-instalación) detalla cómo generar los índices, los recursos de Horas y los rituales a partir de las fuentes autorizadas. El [flujo de CI](../.github/workflows/android-debug.yml) contiene los pasos de validación y el orden de preparación. Gradle genera el índice bíblico automáticamente. Para seleccionar otro ejecutable de Python usa `-PministeriumPython=/ruta/al/ejecutable`.
 
-## Novedades 4.0
-
-- Leccionario guiado por la Ordenación de las Lecturas de la Misa: ciclos A/B/C,
-  ferial I/II por año civil y reglas diferenciadas para domingos, solemnidades,
-  fiestas, memorias y ferias.
-- Centro diario enlazado: Liturgia de las Horas y lecturas de la Misa conservan
-  la misma fecha seleccionada.
-- Magisterio jerárquico y búsqueda local dentro del texto completo, con apertura
-  directa del fragmento encontrado.
-- Oraciones personales con modo de oración independiente del editor.
-- Intenciones privadas integradas en Laudes/Vísperas y en una sesión propia.
-- Datos espirituales excluidos de las copias automáticas de Android; respaldo
-  únicamente por acción expresa del usuario.
-- Lectores con cabecera autoocultable estable, gestos, TTS español y columna
-  editorial adaptable a teléfono y tablet.
-
-## Contenido y fuentes
-
-Ministerium no inventa perícopas ni rúbricas. La OLM orienta la selección y
-validación, mientras las lecturas en español proceden del paquete sincronizado.
-Los documentos del Magisterio incluidos se consultan sin conexión. Los PDF
-normativos visibles en la biblioteca requieren Internet.
-
-## Validación
-
-La compilación local ejecuta:
-
-```text
-node tools/validate_stabilization_31.mjs
-node tools/validate_calendar_31.mjs
-node tools/validate_lectionary_40.mjs
-node tools/validate_magisterium_40.mjs
-node tools/validate_prayer_experience_40.mjs
-node tools/validate_release_40.mjs
+```sh
+./gradlew assembleDebug testDebugUnitTest lintDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## Distribución responsable
+La APK de prueba usa `com.fabri.ministerium.test` y requiere Android 6.0 o posterior. Gradle usa la firma de depuración local por defecto. Para actualizar una instalación de **Ministerium Test** conservando sus datos, compila con el mismo certificado que la APK instalada. Proporciona el almacén externo mediante `MINISTERIUM_TEST_KEYSTORE`, `MINISTERIUM_TEST_STORE_PASSWORD`, `MINISTERIUM_TEST_KEY_ALIAS` y `MINISTERIUM_TEST_KEY_PASSWORD`. Guarda los valores fuera del repositorio. Conserva la instalación anterior si Android rechaza una actualización por diferencia de firma.
 
-No publiques material protegido sin comprobar permisos. El APK no debe contener
-tokens, credenciales de escritura ni una clave privada de producción. La firma
-de prueba incluida es pública y solo sirve para actualizar instalaciones de
-Ministerium Test.
+- [Estado del proyecto](../PROJECT_STATUS.md)
+- [Cambios por versión](CHANGELOG.md)
+- [Arquitectura y distribución de módulos](docs/HYBRID.md)
+- [Liturgia de las Horas y segunda etapa](docs/STAGE2.md)
+- [Revisión de derechos de contenido](docs/CONTENT-RIGHTS.md)

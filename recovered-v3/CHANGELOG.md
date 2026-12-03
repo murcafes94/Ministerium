@@ -1,5 +1,7 @@
 ## 5.0.16-hybrid-preview
 
+- Se documenta el estado de integración, la reproducción del paquete y la firma de prueba mediante un almacén externo.
+
 - El lector nativo de la biblioteca de Horas resuelve los himnos enlazados y permite elegir entre las alternativas de la fuente.
 
 ## 5.0.15-hybrid-preview

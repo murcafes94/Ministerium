@@ -1,0 +1,47 @@
+# Estado de Ministerium Hybrid
+
+## Versión y rama
+
+La versión actual es **5.0.16-hybrid-preview**, código 66. La variante instalable se identifica como `5.0.16-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. El código se integra en `feature/ministerium-hybrid`. Hasta la revisión `3d9d17b`, la rama de trabajo contenía 29 commits posteriores a la base remota `8b9bdc6`.
+
+## Funciones implementadas
+
+- Inicio nativo, biblioteca local y modos Automático, En línea y Sin conexión.
+- Preferencia de preparación offline de 30 días con alternativas de 2, 7 y 365 días e inventario de cobertura.
+- Catálogo de módulos en Room con migración v1 → v2, catálogo firmado RSA, verificación SHA-256 y recuperación de descargas parciales.
+- Calendario de Ecuador de 2027 descargable y conservación de la fecha al navegar por las Horas y el Leccionario.
+- Lectores de Horas con selección de himnos locales enlazados, navegación por fecha y lectura de módulos mensuales verificados.
+- Biblia con índice local de 1.328 capítulos, lector por capítulo y apertura directa de citas reconocidas. Comentarios canónicos con pantalla y búsqueda independientes.
+- Mesa de estudio con comparación de dos resultados, exportación de anotaciones e historial local borrable de veinte consultas.
+- Anotaciones PDF por página, notas y subrayados persistentes. Protección contra sobrescritura cuando el almacén de Mi estudio es ilegible.
+
+## Estado de las propuestas aprobadas
+
+| Área | Estado y alcance |
+| --- | --- |
+| MinisteriumTeX | Piloto operativo con el Gloria y seis formularios de Horas. Secciones con identificadores, control de cobertura y correspondencia con la fuente. Pendiente extenderlo a los corpus completos e integrar Room en la lectura editorial. |
+| Liturgia de las Horas | Biblioteca local y corpus fechado con partes identificadas. Laudes de san Francisco Javier y alternativas del temporal de Adviento tienen regresiones. Pendiente revisar todos los formularios, los enlaces «A elección» y por semanas, el ensamblaje temporal–propio–común y las vísperas particulares. |
+| Biblia y Leccionario | Búsqueda bíblica por capítulo, navegación por cita y ciclos del Leccionario. Quedan la indexación por versículo, las concordancias y una fuente ecuatoriana autorizada con cobertura suficiente. |
+| Rituales y devocionales | Índices y lectura local de obras existentes. Pendientes la jerarquía completa por ministro, rito y variante, y el devocionario español–latín con descargas independientes. |
+| Derecho | Texto legislativo y comentarios en accesos separados. Faltan metadatos estructurados de autoría y materias para comentarios. |
+| Búsqueda y estudio | Índice bíblico, vocabulario temático piloto, referencias directas reconocidas, paneles e historial. Pendientes el tesauro completo, lematización, concordancias, biblioteca online y vinculación por proyectos. |
+| Apuntes y editor | Conservación del almacén y exportación existente. Pendientes la unificación de almacenes, las copias e importaciones completas, y el editor visual/LaTeX con exportación. |
+| Híbrido e interfaz | Arquitectura offline-first y lector adaptable. Pendientes catálogo de producción, cobertura completa de las seis categorías y revisión de accesibilidad en dispositivos. |
+| Guayaquil | Pendiente un ordo aprobado que documente el propio y sus precedencias. |
+| Misal | El Misal completo está excluido del APK de prueba. |
+
+## Arquitectura y reproducción
+
+El código Android en Kotlin y Java vive en `recovered-v3/`. Los lectores combinan interfaces nativas y lectores heredados. El catálogo utiliza Room y SQLite. Las preferencias y anotaciones mantienen compatibilidad con los formatos existentes. Los recursos generados de Horas, rituales y Magisterio se preparan con los scripts de `tools/`. El índice bíblico se genera en Gradle. El [procedimiento de compilación](recovered-v3/README.md) enumera dependencias, fuentes y variables de firma externas.
+
+La clave de prueba previamente incluida se retiró del árbol actual. Permanece en el historial ya publicado. La compilación local utiliza la firma debug del equipo por defecto. Las actualizaciones sobre instalaciones de prueba existentes requieren la firma correspondiente al certificado de la instalación.
+
+## Compilación, pruebas y errores conocidos
+
+La APK de la revisión `3d9d17b` pasó `assembleDebug testDebugUnitTest lintDebug`, 35 pruebas y siete validadores. Lint informó 0 errores y 782 advertencias. Se verificaron el certificado de Ministerium Test, la versión del paquete y el SHA-256 de la copia en Drive. Falta la prueba visual del selector de himnos en un dispositivo. El catálogo remoto requiere URL y clave pública configuradas y la preparación offline depende de la cobertura de cada fuente.
+
+La APK contiene recursos de terceros sujetos a [revisión de derechos](recovered-v3/docs/CONTENT-RIGHTS.md). La distribución de la compilación de referencia se mantiene restringida. SHA-256 de la APK `d54b14c6542a159a2b97c738841599d9faacf162121b7c9f2c83883afba8504e`.
+
+## Entregas siguientes
+
+Cada versión funcional actualiza el changelog y este informe, se verifica, se publica con commit y push en la rama de integración y se entrega junto con el SHA-256 mediante el canal autorizado para sus contenidos.
