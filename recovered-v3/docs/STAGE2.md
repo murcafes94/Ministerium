@@ -87,3 +87,7 @@ python3 tools/compile_hours_tex.py editorial/horas.tex app/src/main/assets/hours
 ```
 
 Este piloto ensambla las secciones verificadas de un solo formulario por hora. Queda pendiente extenderlo al resto del corpus y sustituir de forma gradual la composición entre temporal, propio y común, incluidos los módulos descargados y las precedencias particulares.
+
+La 5.0.15 pasó 34 pruebas y siete validadores. El caso de regresión reconstruyó los seis formularios y comparó sus párrafos con el corpus entregado. El compilador rechazó cinco entradas inválidas. Lint reportó 0 errores y 780 advertencias. Se verificó el índice editorial dentro de la APK firmada y la coincidencia del SHA-256 en Drive. La comprobación visual en Android sigue pendiente.
+
+SHA-256 de la APK `881059d6d941f8040511a4a7174d00147ad6fe6e6504e9f86587e209b99bbf50`.
