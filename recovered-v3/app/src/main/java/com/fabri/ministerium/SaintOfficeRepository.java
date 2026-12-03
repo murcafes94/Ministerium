@@ -28,6 +28,11 @@ public final class SaintOfficeRepository {
                     + "(?:</span>)?\\s*</p>",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
 
+    private static final Pattern SEASONAL_RESPONSORIES = Pattern.compile(
+            "(?is)<p\\b[^>]*>\\s*<span\\b[^>]*>\\s*Fuera del tiempo pascual:\\s*</span>"
+                    + "((?:(?!</p>).)*)</p>\\s*<p\\b[^>]*>\\s*<span\\b[^>]*>"
+                    + "\\s*Tiempo pascual:\\s*</span>((?:(?!</p>).)*)</p>");
+
     private static final CommonCandidate[] COMMONS = {
             new CommonCandidate("COMÚN DE LA SANTÍSIMA VIRGEN MARÍA",
                     "COMUN DE LA SANTISIMA VIRGEN MARIA",
@@ -101,7 +106,8 @@ public final class SaintOfficeRepository {
 
         File temporalRoot = EpubUtils.ensureExtracted(context, temporal.volume);
         String temporalHtml = read(new File(temporalRoot, temporal.filePath));
-        String temporalBody = body(temporalHtml);
+        String temporalBody = temporal.fragment == null || temporal.fragment.isEmpty()
+                ? body(temporalHtml) : fragmentSection(temporalHtml, temporal.fragment, null);
         int shortReading = paragraphStart(temporalBody, "LECTURA BREVE");
         if (shortReading < 0) return null;
 
@@ -167,10 +173,22 @@ public final class SaintOfficeRepository {
         String sourceHour = paragraphStart(properHour, "LECTURA BREVE") >= 0
                 ? properHour : commonHour;
         int sourceReading = paragraphStart(sourceHour, "LECTURA BREVE");
+        File suffixSource = sourceHour == commonHour && common != null
+                ? new File(saintRoot, common.filePath)
+                : sourceReading >= 0 ? new File(saintRoot, saintEntry.filePath)
+                : new File(temporalRoot, temporal.filePath);
+        File suffixRoot = sourceReading >= 0 ? saintRoot : temporalRoot;
         String suffix = sourceReading >= 0
                 ? sourceHour.substring(sourceReading)
                 : temporalBody.substring(shortReading);
 
+        Matcher variants = SEASONAL_RESPONSORIES.matcher(suffix);
+        if (variants.find()) {
+            String selected = variants.group("easter".equals(temporal.volume.id) ? 2 : 1);
+            suffix = suffix.substring(0, variants.start()) + "<p>" + selected + "</p>"
+                    + suffix.substring(variants.end());
+        }
+        suffix = HoursCanticleResolver.expand(suffix, suffixSource, suffixRoot);
         String memoryHymn = hymnSection(properHour);
         String hymnSource = "propio del santo";
         if (memoryHymn.isEmpty()) {
@@ -371,8 +389,31 @@ public final class SaintOfficeRepository {
                 : "middle".equals(hourKey) ? "M" : "2V";
         String fragment = links.get(wanted);
         if (fragment == null && "2V".equals(wanted)) fragment = links.get("V");
-        if (fragment == null) return "";
-        return fragmentSection(html, fragment, nextFragment(html, fragment, links));
+        if (fragment != null) {
+            return fragmentSection(html, fragment, nextFragment(html, fragment, links));
+        }
+        // Some clean common volumes give each hour its own anchored title
+        // but omit the compact navigation bar entirely.
+        String source = common.fragment == null || common.fragment.isEmpty()
+                ? body(html) : fragmentSection(html, common.fragment, null);
+        Matcher headings = Pattern.compile("(?is)<p\\b[^>]*\\bid=[\"'][^\"']+[\"'][^>]*>"
+                + "\\s*<span\\b[^>]*>\\s*([^<]+)\\s*</span>\\s*</p>").matcher(source);
+        int start = -1;
+        while (headings.find()) {
+            String label = normalize(headings.group(1));
+            String kind = canonicalHourLabel(label);
+            if (kind.isEmpty()) continue;
+            if (start >= 0) return source.substring(start, headings.start());
+            boolean matches;
+            switch (wanted) {
+                case "L": matches = "LAUDS".equals(kind); break;
+                case "O": matches = "OFFICE".equals(kind); break;
+                case "M": matches = "MIDDLE".equals(kind); break;
+                default: matches = "VESPERS".equals(kind) && !"I VISPERAS".equals(label);
+            }
+            if (matches) start = headings.start();
+        }
+        return start < 0 ? "" : source.substring(start);
     }
 
     private static String properHourSection(File root, String sourcePath,
@@ -681,13 +722,14 @@ public final class SaintOfficeRepository {
         return html.substring(start, tagStart(html, end));
     }
 
-    private static String saintSection(String html, String fragment) {
+    static String saintSection(String html, String fragment) {
+        if (fragment == null || fragment.isEmpty()) return body(html);
         int start = idPosition(html, fragment);
-        if (start < 0) return body(html);
+        if (start < 0) return "";
         start = tagStart(html, start);
-        int next = html.indexOf("id=\"sigil_toc_id_", start + 20);
-        if (next < 0) next = html.indexOf("id='sigil_toc_id_", start + 20);
-        int end = next < 0 ? bodyEnd(html) : tagStart(html, next);
+        Matcher next = Pattern.compile("(?i)<h[1-6]\\b[^>]*\\bid=[\"']sigil_toc_id_")
+                .matcher(html);
+        int end = next.find(start + 1) ? next.start() : bodyEnd(html);
         return html.substring(start, Math.max(start, end));
     }
 
@@ -715,7 +757,9 @@ public final class SaintOfficeRepository {
     }
 
     private static int prayerHeadingStart(String html) {
-        Matcher matcher = PRAYER_HEADING.matcher(html);
+        Matcher matcher = Pattern.compile("(?is)<p\\b[^>]*>\\s*(?:<span\\b[^>]*>)?"
+                + "\\s*Oraci[oó]n\\s*:?\\s*(?:</span>)?\\s*(?:</p>|<br\\b)")
+                .matcher(html);
         return matcher.find() ? matcher.start() : -1;
     }
 

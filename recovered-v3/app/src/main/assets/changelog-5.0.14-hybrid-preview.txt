@@ -1,0 +1,4 @@
+Ministerium Hybrid · 5.0.14 de prueba
+
+• Se corrigen las Laudes de san Francisco Javier y la apertura de Laudes y Vísperas de memorias desde la biblioteca local.
+• El lector incorpora el cántico evangélico cuando el formulario enlaza a un texto local compatible.

@@ -1,3 +1,8 @@
+## 5.0.14-hybrid-preview
+
+- Se corrige la composición de las Laudes y Vísperas de memorias en la biblioteca local.
+- Los enlaces de un propio se buscan dentro de su celebración y se recupera el texto del cántico evangélico cuando la fuente lo enlaza.
+
 ## 5.0.13-hybrid-preview
 
 - La búsqueda local y la Mesa de estudio incluyen resultados bíblicos y distinguen asociaciones temáticas sugeridas.

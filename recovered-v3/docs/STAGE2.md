@@ -64,3 +64,11 @@ SHA-256 de la APK `b74894b90be237eeb70809ae8bd19958f44eaba1dce3d43791187a350be2a
 La 5.0.13 pasó 33 pruebas y siete validadores. Se comprobó que la APK contiene las 1.328 entradas del índice bíblico, usa el certificado de prueba anterior y conserva API mínima 23. Android Lint terminó sin errores y con advertencias. Queda pendiente una prueba de instalación y navegación de esta versión en un dispositivo o emulador.
 
 SHA-256 de la APK `4b19a7dea7dcf17f6876440fc4c182eee814d8d48ba1f4a617b6db2cbfe53357`.
+
+## Continuación 5.0.14
+
+La captura de las Laudes del 3 de diciembre de 2026 correspondía al lector de la biblioteca local. La navegación del santoral agrupaba los enlaces por archivo, aunque diciembre reúne varias celebraciones en el mismo archivo. El lector nativo también trataba el común entero como si fuera una sola hora. Ahora los enlaces del propio se acotan a su encabezado, y las Laudes y Vísperas de memorias usan la composición por secciones de la biblioteca. El lector resuelve las referencias locales al Benedictus y al Magníficat cuando el destino y su encabezado coinciden.
+
+Se cotejaron la salmodia, el himno y la lectura breve de las Laudes del 3 de diciembre con el formulario publicado en el repositorio de Liturgia de las Horas, revisión `898e863`. La regresión comprueba que la composición local contiene el himno, el texto del Salmo 56, el Benedictus y la oración de san Francisco Javier, y que excluye los salmos 121 y 126 observados en la captura. La comparación se hizo sobre las fuentes disponibles. La APK conserva el corpus ya empaquetado. Sigue pendiente la revisión de todos los formularios, de las variantes estacionales y de la precedencia de las vísperas particulares.
+
+[Formulario consultado](https://github.com/liturgiadelashoras/liturgiadelashoras.github.io/blob/898e863473432b0a11d4041dc52b18ba522d1e23/sync/2026/dic/03/laudes.htm)

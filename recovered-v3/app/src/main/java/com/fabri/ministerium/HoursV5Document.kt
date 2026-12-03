@@ -34,8 +34,20 @@ data class HoursNativeDocument(
 
 object HoursV5DocumentParser {
     @JvmStatic
+    fun memorial(context: android.content.Context, temporal: HourEntry, saint: HoursLink,
+                 common: CommonOfficeChoice?): HoursNativeDocument {
+        val office = SaintOfficeRepository.compose(context, temporal, saint, common, 0, "", 0)
+            ?: error("No se pudo componer la memoria.")
+        val document = parse(temporal.title, office.html, null, null)
+        check(document.blocks.isNotEmpty()) { "El oficio de la memoria está vacío." }
+        return document
+    }
+
+    @JvmStatic
     fun parse(title: String, html: String, fragment: String?, scrollText: String?): HoursNativeDocument {
-        val scoped = scopeFragment(html, fragment)
+        val body = Regex("(?is)<body\\b[^>]*>(.*?)</body\\s*>").find(html)?.groupValues?.get(1)
+            ?: html
+        val scoped = scopeFragment(body, fragment)
         val prepared = scoped
             .replace(Regex("(?i)<br\\s*/?>"), "\n")
             .replace(Regex("(?i)</p>"), "</p>\n")
@@ -125,7 +137,7 @@ object HoursV5DocumentParser {
         val escaped = Regex.escape(id)
         val start = Regex("(?is)<[^>]+(?:id|name)=[\\\"']$escaped[\\\"'][^>]*>").find(html)?.range?.first ?: return html
         val tail = html.substring(start)
-        val next = Regex("(?is)<(?:h1|h2|section|article)[^>]+(?:id|name)=[\\\"'][^\\\"']+[\\\"'][^>]*>")
+        val next = Regex("(?is)<(?:h1|h2|h3|section|article)[^>]+(?:id|name)=[\\\"'][^\\\"']+[\\\"'][^>]*>")
             .find(tail, 1)?.range?.first
         return if (next == null) tail else tail.substring(0, next)
     }
@@ -144,7 +156,7 @@ object HoursV5DocumentParser {
         val document = normalize(documentTitle)
         return when {
             isGospelAntiphon(document, n, paragraph) -> HoursBlockType.GOSPEL_ANTIPHON
-            n == "HIMNO" || n.startsWith("HIMNO ") -> HoursBlockType.HYMN
+            n == "HIMNO" || firstLine.startsWith("Himno:", ignoreCase = true) -> HoursBlockType.HYMN
             n.startsWith("ANT ") || n.startsWith("ANTIFONA") -> HoursBlockType.ANTIPHON
             n.startsWith("SALMO") || n.startsWith("CANTICO AT") || n.startsWith("CANTICO NT") -> HoursBlockType.PSALMODY
             n.startsWith("PRIMERA LECTURA") -> HoursBlockType.FIRST_READING

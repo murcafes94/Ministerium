@@ -366,6 +366,25 @@ public class HoursV5Activity extends ThemedActivity {
         if ("compline".equals(entry.key)) { Intent intent = new Intent(this, HoursV5ComplineActivity.class); intent.putExtra(HoursV5ComplineActivity.EXTRA_YEAR, selectedDate.get(Calendar.YEAR)); intent.putExtra(HoursV5ComplineActivity.EXTRA_MONTH, selectedDate.get(Calendar.MONTH)); intent.putExtra(HoursV5ComplineActivity.EXTRA_DAY, selectedDate.get(Calendar.DAY_OF_MONTH)); startActivity(intent); return; }
         Intent intent = new Intent(this, HoursV5ReaderActivity.class);
         intent.putExtra(HoursV5ReaderActivity.EXTRA_VOLUME_ID, entry.volume.id); intent.putExtra(HoursV5ReaderActivity.EXTRA_FILE_PATH, entry.filePath); intent.putExtra(HoursV5ReaderActivity.EXTRA_FRAGMENT, entry.fragment); intent.putExtra(HoursV5ReaderActivity.EXTRA_TITLE, entry.title); intent.putExtra(HoursV5ReaderActivity.EXTRA_SUBTITLE, entry.subtitle); intent.putExtra(HoursV5ReaderActivity.EXTRA_SCROLL_TEXT, entry.scrollText); intent.putExtra(HoursV5ReaderActivity.EXTRA_HOUR_KEY, entry.key);
+        if (canUseMemorialTemporalFallback() && ("lauds".equals(entry.key) || "vespers".equals(entry.key))
+                && temporalHours.containsKey(entry.key)) {
+            HoursLink saint = selectedOffice.getOffice();
+            HourEntry temporal = temporalHours.get(entry.key);
+            intent.putExtra(HoursV5ReaderActivity.EXTRA_SAINT_VOLUME, saint.volume.id);
+            intent.putExtra(HoursV5ReaderActivity.EXTRA_SAINT_INDEX, saint.tocIndex);
+            intent.putExtra(HoursV5ReaderActivity.EXTRA_SAINT_TITLE, saint.title);
+            intent.putExtra(HoursV5ReaderActivity.EXTRA_OFFICE_RANK, saint.liturgicalRank);
+            intent.putExtra(HoursV5ReaderActivity.EXTRA_TEMPORAL_VOLUME_ID, temporal.volume.id);
+            intent.putExtra(HoursV5ReaderActivity.EXTRA_TEMPORAL_FILE_PATH, temporal.filePath);
+            intent.putExtra(HoursV5ReaderActivity.EXTRA_TEMPORAL_FRAGMENT, temporal.fragment);
+            if (selectedCommon != null) {
+                intent.putExtra(HoursV5ReaderActivity.EXTRA_COMMON_FILE_PATH, selectedCommon.filePath);
+                intent.putExtra(HoursV5ReaderActivity.EXTRA_COMMON_FRAGMENT, selectedCommon.fragment);
+                intent.putExtra(HoursV5ReaderActivity.EXTRA_COMMON_TITLE, selectedCommon.title);
+            }
+            startActivity(intent);
+            return;
+        }
         if (!temporalFallback && selectedOffice != null && selectedOffice.getSource() == HoursOfficeSource.PROPER) {
             String rank = selectedOffice.getOffice().liturgicalRank == null ? "" : selectedOffice.getOffice().liturgicalRank; intent.putExtra(HoursV5ReaderActivity.EXTRA_OFFICE_RANK, rank);
             HourEntry temporal = temporalHours.get(entry.key);

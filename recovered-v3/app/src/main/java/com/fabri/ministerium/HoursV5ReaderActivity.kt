@@ -28,6 +28,9 @@ class HoursV5ReaderActivity : ThemedActivity() {
         const val EXTRA_SUBTITLE = "v5_hours_reader_subtitle"
         const val EXTRA_SCROLL_TEXT = "v5_hours_reader_scroll"
         const val EXTRA_DAILY_HOURS = "v5_reader_daily_hours"
+        const val EXTRA_SAINT_VOLUME = "v5_hours_reader_saint_volume"
+        const val EXTRA_SAINT_INDEX = "v5_hours_reader_saint_index"
+        const val EXTRA_SAINT_TITLE = "v5_hours_reader_saint_title"
         const val EXTRA_HOUR_KEY = "v5_hours_reader_hour_key"
         const val EXTRA_OFFICE_RANK = "v5_hours_reader_office_rank"
         const val EXTRA_TEMPORAL_VOLUME_ID = "v5_hours_reader_temporal_volume"
@@ -192,6 +195,25 @@ class HoursV5ReaderActivity : ThemedActivity() {
 
         executor.submit {
             try {
+                val saintVolume = HoursRepository.find(value(EXTRA_SAINT_VOLUME, ""))
+                if (saintVolume != null) {
+                    val baseVolume = HoursRepository.find(temporalVolume) ?: error("Falta el temporal.")
+                    val base = HourEntry(hourKey, title, "", baseVolume,
+                        temporalFile, temporalFragment, temporalScroll, true)
+                    val saint = HoursLink(saintVolume, intent.getIntExtra(EXTRA_SAINT_INDEX, -1),
+                        value(EXTRA_SAINT_TITLE, ""), "", "", rank)
+                    val choice = if (commonFile.isNotEmpty()) {
+                        CommonOfficeChoice(commonTitle, commonFile, commonFragment)
+                    } else null
+                    val document = HoursV5DocumentParser.memorial(this, base, saint, choice)
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        progress.visibility = View.GONE
+                        status.text = saint.title
+                        render(document)
+                    }
+                    return@submit
+                }
                 val primary = loadNativeDocument(volumeId, filePath, fragment, title, scrollText)
                 var document = primary
                 var composed = false
@@ -256,7 +278,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
         val root = EpubUtils.ensureExtracted(applicationContext, volume)
         val file = File(root, filePath)
         if (!file.isFile) throw IllegalStateException("El texto del oficio no está instalado.")
-        val html = read(file)
+        val html = HoursCanticleResolver.expand(read(file), file, root)
         return HoursV5DocumentParser.parse(title, html, fragment, scrollText)
     }
 
