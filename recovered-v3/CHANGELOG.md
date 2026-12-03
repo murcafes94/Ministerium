@@ -1,3 +1,7 @@
+## 5.0.16-hybrid-preview
+
+- El lector nativo de la biblioteca de Horas resuelve los himnos enlazados y permite elegir entre las alternativas de la fuente.
+
 ## 5.0.15-hybrid-preview
 
 - MinisteriumTeX organiza seis formularios fechados de la Liturgia de las Horas por secciones verificadas.

@@ -1,0 +1,4 @@
+Ministerium Hybrid · 5.0.16 de prueba
+
+• La biblioteca de Horas muestra los textos completos de los himnos locales enlazados.
+• Cuando la fuente ofrece alternativas, el lector permite elegir cuál rezar.

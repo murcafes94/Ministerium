@@ -25,7 +25,8 @@ data class HoursBlock @JvmOverloads constructor(
     val type: HoursBlockType,
     val title: String,
     val body: String,
-    val sectionId: String = ""
+    val sectionId: String = "",
+    val hymns: List<HoursHymn> = emptyList()
 )
 
 data class HoursNativeDocument(
@@ -45,10 +46,16 @@ object HoursV5DocumentParser {
     }
 
     @JvmStatic
-    fun parse(title: String, html: String, fragment: String?, scrollText: String?): HoursNativeDocument {
+    @JvmOverloads
+    fun parse(title: String, html: String, fragment: String?, scrollText: String?,
+              source: java.io.File? = null, root: java.io.File? = null): HoursNativeDocument {
         val body = Regex("(?is)<body\\b[^>]*>(.*?)</body\\s*>").find(html)?.groupValues?.get(1)
             ?: html
-        val scoped = scopeFragment(body, fragment)
+        val hymnBlocks = mutableMapOf<String, HoursBlock>()
+        val scoped = scopeFragment(body, fragment).let {
+            if (source != null && root != null) HoursHymnLinks.replaceLinks(it, source, root, hymnBlocks)
+            else it
+        }
         val prepared = scoped
             .replace(Regex("(?i)<br\\s*/?>"), "\n")
             .replace(Regex("(?i)</p>"), "</p>\n")
@@ -72,6 +79,10 @@ object HoursV5DocumentParser {
             .filter { it.isNotBlank() }
 
         paragraphs.forEach { paragraph ->
+            hymnBlocks[paragraph]?.let {
+                blocks += it
+                return@forEach
+            }
             val firstLine = paragraph.lineSequence().firstOrNull()?.trim().orEmpty()
             val type = classify(title, firstLine, paragraph)
             val titlePart = when (type) {
@@ -166,7 +177,7 @@ object HoursV5DocumentParser {
             n.startsWith("RESPONSORIO") || n.startsWith("RESP BREVE") -> HoursBlockType.RESPONSORY
             n.contains("BENEDICTUS") || n.contains("MAGNIFICAT") || n.contains("NUNC DIMITTIS") -> HoursBlockType.CANTICLE
             n == "PRECES" || n.startsWith("PRECES ") -> HoursBlockType.INTERCESSIONS
-            n.startsWith("ORACION") || n == "PADRE NUESTRO" || n.startsWith("ORACION CONCLUSIVA") -> HoursBlockType.PRAYER
+            n in setOf("ORACION", "ORACION CONCLUSIVA", "ORACION COLECTA", "PADRE NUESTRO") -> HoursBlockType.PRAYER
             looksLikeHeading(firstLine, paragraph) -> HoursBlockType.HEADING
             else -> HoursBlockType.TEXT
         }

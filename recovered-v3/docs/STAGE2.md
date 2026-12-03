@@ -91,3 +91,9 @@ Este piloto ensambla las secciones verificadas de un solo formulario por hora. Q
 La 5.0.15 pasó 34 pruebas y siete validadores. El caso de regresión reconstruyó los seis formularios y comparó sus párrafos con el corpus entregado. El compilador rechazó cinco entradas inválidas. Lint reportó 0 errores y 780 advertencias. Se verificó el índice editorial dentro de la APK firmada y la coincidencia del SHA-256 en Drive. La comprobación visual en Android sigue pendiente.
 
 SHA-256 de la APK `881059d6d941f8040511a4a7174d00147ad6fe6e6504e9f86587e209b99bbf50`.
+
+## Continuación 5.0.16
+
+El lector de la biblioteca local resuelve los enlaces inmediatamente posteriores a un encabezado de himno. Comprueba que los destinos estén dentro del volumen y que el primer verso corresponda al título enlazado. Cada alternativa queda separada por los límites del texto original. Cuando todas se pueden resolver, el lector muestra una a la vez y la selección se conserva al recrear la pantalla. Si un enlace no se puede comprobar, se conserva la presentación previa.
+
+La regresión recorre Laudes y Vísperas del temporal de Adviento en dos fechas, el 3 y el 4 de diciembre de 2026. Comprueba los títulos, los versos y la separación de ambas alternativas. También comprueba que el subtítulo del Salmo 40 no se clasifica como oración conclusiva. Queda pendiente incorporar las alternativas que se presentan con otra estructura editorial y extender la revisión a todos los volúmenes y módulos fechados.

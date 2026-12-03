@@ -46,6 +46,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
     private val executor: ExecutorService = Executors.newSingleThreadExecutor()
     private lateinit var readerScroll: ScrollView
     private var restoredScroll = 0
+    private val hymnSelection = Bundle()
     private lateinit var content: LinearLayout
     private lateinit var progress: ProgressBar
     private lateinit var status: TextView
@@ -53,6 +54,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeUtils.apply(this)
         super.onCreate(savedInstanceState)
+        savedInstanceState?.getBundle("hymn-selection")?.let(hymnSelection::putAll)
         restoredScroll = savedInstanceState?.getInt("reader-scroll") ?: intent.getIntExtra("restore_scroll_y", 0)
         setContentView(buildScreen())
         loadDocument()
@@ -65,6 +67,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt("reader-scroll", readerScroll.scrollY)
+        outState.putBundle("hymn-selection", hymnSelection)
         super.onSaveInstanceState(outState)
     }
 
@@ -279,19 +282,57 @@ class HoursV5ReaderActivity : ThemedActivity() {
         val file = File(root, filePath)
         if (!file.isFile) throw IllegalStateException("El texto del oficio no está instalado.")
         val html = HoursCanticleResolver.expand(read(file), file, root)
-        return HoursV5DocumentParser.parse(title, html, fragment, scrollText)
+        return HoursV5DocumentParser.parse(title, html, fragment, scrollText, file, root)
     }
 
     private fun render(document: HoursNativeDocument) {
         content.removeAllViews()
-        document.blocks.forEach { block ->
+        document.blocks.forEachIndexed { position, block ->
+            if (block.hymns.isNotEmpty()) {
+                hymnBlock(position.toString(), block.hymns)
+                return@forEachIndexed
+            }
             val role = role(block.type)
-            if (block.title.isEmpty() && block.body.isEmpty()) return@forEach
+            if (block.title.isEmpty() && block.body.isEmpty()) return@forEachIndexed
             if (block.type == HoursBlockType.HEADING && block.body.isBlank() &&
-                block.title.trim().equals(value(EXTRA_TITLE, ""), ignoreCase = true)) return@forEach
+                block.title.trim().equals(value(EXTRA_TITLE, ""), ignoreCase = true)) return@forEachIndexed
             roleBlock(role, block.title, block.body)
         }
         readerScroll.post { readerScroll.scrollTo(0, restoredScroll) }
+    }
+
+    private fun hymnBlock(slot: String, hymns: List<HoursHymn>) {
+        val card = column().apply { NativeUi.readerPanel(this) }
+        val body = text("", 16, R.color.ink, false).apply {
+            NativeUi.readerBody(this@HoursV5ReaderActivity, this)
+        }
+        card.addView(text("Himno", 18, R.color.wine, true))
+        if (hymns.size > 1) {
+            val choice = android.widget.Button(this).apply { isAllCaps = false }
+            var selected = hymnSelection.getInt(slot).coerceIn(hymns.indices)
+            fun select(index: Int) {
+                selected = index
+                hymnSelection.putInt(slot, index)
+                choice.text = "Elegir himno · ${hymns[index].title}"
+                body.text = hymns[index].text
+            }
+            select(selected)
+            choice.setOnClickListener {
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("Elegir himno")
+                    .setSingleChoiceItems(hymns.map { it.title }.toTypedArray(), selected) { dialog, index ->
+                        select(index)
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton("Cerrar", null)
+                    .show()
+            }
+            card.addView(choice)
+        } else {
+            body.text = hymns.first().text
+        }
+        card.addView(body)
+        content.addView(card)
     }
 
     private fun role(type: HoursBlockType): String = when (type) {
