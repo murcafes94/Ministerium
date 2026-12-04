@@ -72,6 +72,13 @@ object HoursConclusion {
         if (already != null) {
             var start = already
             if (start > index + 1 && canonical(result[start - 1].title) in setOf("conclusion", "bendicion")) start--
+            // Refuse to replace part of an editorial ending with an unknown rubric or variant.
+            if (result.subList(index + 1, start).any { block ->
+                val heading = canonical(block.title)
+                val text = canonical(block.body)
+                heading in setOf("conclusion", "bendicion", "despedida") ||
+                    text.startsWith("el senor este con") || text.startsWith("la bendicion de dios")
+            }) return document
             var end = already
             while (end < result.size && known.any { canonical(it.body) == canonical(result[end].body) }) end++
             if (hour != "compline" && end != result.size) return document

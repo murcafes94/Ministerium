@@ -1,6 +1,7 @@
-## En desarrollo después de 5.0.18
+## 5.0.19-hybrid-preview
 
 - LH-11 incorpora modalidades de celebración y fórmulas conclusivas en Horas V5.
+- Se conservan íntegros los cierres editoriales que contienen una fórmula sin identificar.
 
 ## 5.0.18-hybrid-preview
 

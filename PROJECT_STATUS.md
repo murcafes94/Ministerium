@@ -2,7 +2,7 @@
 
 ## Versión y rama
 
-La versión actual es **5.0.18-hybrid-preview**, código 68. La variante instalable se identifica como `5.0.18-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. El código se integra en `feature/ministerium-hybrid`. Hasta la revisión `3d9d17b`, la rama de trabajo contenía 29 commits posteriores a la base remota `8b9bdc6`.
+La versión actual es **5.0.19-hybrid-preview**, código 69. La variante instalable se identifica como `5.0.19-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. El código se integra en `feature/ministerium-hybrid`. Hasta la revisión `3d9d17b`, la rama de trabajo contenía 29 commits posteriores a la base remota `8b9bdc6`.
 
 ## Funciones implementadas
 
@@ -23,7 +23,7 @@ La segunda auditoría registra los avances observados en las grabaciones y docum
 
 La 5.0.18 mejora el renderizador de Horas V5 y comparte sus herramientas de estudio con los lectores nativos. Mantiene el corpus y la composición litúrgica de la 5.0.17. [Cambios y guía de validación en dispositivos](recovered-v3/docs/HOURS_5_0_18_TEST.md).
 
-La corrección LH-11 incorpora tres modalidades y conclusiones diferenciadas en Horas V5. El cotejo físico y las bendiciones alternativas siguen pendientes. [Reglas, fuentes y alcance](recovered-v3/docs/HOURS_LH11.md).
+La 5.0.19 incorpora tres modalidades y conclusiones diferenciadas en Horas V5. El cotejo físico y las bendiciones alternativas siguen pendientes. [Reglas, fuentes y alcance](recovered-v3/docs/HOURS_LH11.md).
 
 ## Estado de las propuestas aprobadas
 
@@ -47,6 +47,8 @@ El código Android en Kotlin y Java vive en `recovered-v3/`. Los lectores combin
 La clave de prueba previamente incluida se retiró del árbol actual. Permanece en el historial ya publicado. La compilación local utiliza la firma debug del equipo por defecto. Las actualizaciones sobre instalaciones de prueba existentes requieren la firma correspondiente al certificado de la instalación.
 
 ## Compilación, pruebas y errores conocidos
+
+La 5.0.19 pasó 44 pruebas y siete validadores, incluida la prueba de 1.223 formularios fechados de Laudes, Vísperas y Completas. Lint registró 0 errores y 784 advertencias. La APK usa el certificado de la 5.0.18 y su SHA-256 es `ae378e97b408685c412745c5cee48fc6e2036cf5a149d13c4dc2389366e1729e`.
 
 La 5.0.18 pasó 39 pruebas Android, siete validadores y las tres pruebas del auditor de la fuente. Lint registró 0 errores y 782 advertencias. Se verificaron las firmas v1 y v2 con el certificado anterior. Falta validar la instalación, la conservación de los datos y los menús en teléfono y tableta.
 

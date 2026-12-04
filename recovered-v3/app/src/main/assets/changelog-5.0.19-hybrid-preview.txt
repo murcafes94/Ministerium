@@ -1,0 +1,5 @@
+Ministerium Hybrid · 5.0.19 de prueba
+
+• Laudes, Vísperas y Completas permiten elegir la modalidad desde el lector o Ajustes.
+• Se diferencian oración, saludo, bendición y despedida.
+• Completas conserva su bendición propia y el formulario local presenta el Regina caeli en Pascua.
