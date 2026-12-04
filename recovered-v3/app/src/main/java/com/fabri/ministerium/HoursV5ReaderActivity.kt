@@ -64,9 +64,14 @@ class HoursV5ReaderActivity : ThemedActivity() {
         loadDocument()
     }
 
+    private lateinit var readerRoot: LinearLayout
+
     override fun onResume() {
         super.onResume()
-        if (::content.isInitialized) NativeUi.refreshReader(findViewById(android.R.id.content))
+        if (::content.isInitialized) {
+            NativeUi.refreshReader(findViewById(android.R.id.content))
+            applyReaderWidth()
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -92,6 +97,16 @@ class HoursV5ReaderActivity : ThemedActivity() {
         super.onDestroy()
     }
 
+    private fun applyReaderWidth() {
+        val maximum = dp(ReaderPreferences.maximumColumnWidthCss(this))
+        val width = minOf(resources.displayMetrics.widthPixels, maximum)
+        val margin = minOf(dp(ReaderPreferences.horizontalPaddingPx(this)), width / 8)
+        readerRoot.setPadding(margin, readerRoot.paddingTop, margin, readerRoot.paddingBottom)
+        if (readerRoot.layoutParams.width != width) {
+            readerRoot.layoutParams = readerRoot.layoutParams.apply { this.width = width }
+        }
+    }
+
     private fun buildScreen(): View {
         val scroll = ScrollView(this).apply {
             isFillViewport = true
@@ -100,9 +115,11 @@ class HoursV5ReaderActivity : ThemedActivity() {
 
         readerScroll = scroll
         val root = column().apply {
-            setPadding(dp(22), dp(18), dp(22), dp(34))
+            setPadding(0, dp(18), 0, dp(34))
         }
-        NativeUi.addCenteredRoot(scroll, root, 820)
+        readerRoot = root
+        NativeUi.addCenteredRoot(scroll, root, ReaderPreferences.maximumColumnWidthCss(this))
+        applyReaderWidth()
 
         val title = value(EXTRA_TITLE, "Liturgia de las Horas")
         root.addView(NativeUi.header(this, title, true))
@@ -367,7 +384,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
     }
 
     private fun hymnBlock(slot: String, studySlot: String, hymns: List<HoursHymn>) {
-        val card = column().apply { NativeUi.readerPanel(this) }
+        val card = column().apply { setPadding(0, dp(6), 0, dp(8)) }
         val body = text("", 16, R.color.ink, false).apply {
             NativeUi.readerBody(this@HoursV5ReaderActivity, this)
         }
@@ -476,7 +493,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
             android.graphics.Color.parseColor(ReaderVisualPalette.from(this).muted))
 
     private fun roleBlock(type: HoursBlockType, title: String, body: String, studySlot: String? = null) {
-        val card = column().apply { NativeUi.readerPanel(this) }
+        val card = column().apply { setPadding(0, dp(6), 0, dp(8)) }
         if (title.isNotBlank()) {
             val size = if (type == HoursBlockType.HEADING) 17 else 19
             card.addView(text(title, size, R.color.wine, true))

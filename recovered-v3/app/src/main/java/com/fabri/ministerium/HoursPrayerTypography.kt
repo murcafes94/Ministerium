@@ -8,7 +8,8 @@ import android.text.style.StyleSpan
 
 /** Presentation rules for liturgical text, preserving all source characters. */
 internal object HoursPrayerTypography {
-    private val rubricMarks = Regex("(?m)^[ \\t]*(?:[℣℟†‡]|[VR]\\.|Ant\\.)(?=[.\\s]|$)")
+    private val rubricMarks = Regex("(?m)^[ \\t]*(?:[℣℟]\\.?|[†‡]|[VR]\\.|Ant\\.)(?=[.\\s]|$)")
+    private val responses = Regex("(?m)^[ \\t]*(?:℟\\.?|R\\.)[ \\t]+([^\\n]+)")
     private val citations = Regex(
         "(?m)^[ \\t]*\\((?:(?:Cf|Cfr)\\.\\s+)?(?:[1-3]\\s*)?[\\p{L}]{1,4}\\s+\\d+[, :]\\s*\\d[\\d ,.;\\p{L}–-]*\\)[ \\t]*$"
     )
@@ -34,6 +35,12 @@ internal object HoursPrayerTypography {
             HoursBlockType.REFERENCE -> style(0, body.length, muted, Typeface.ITALIC)
             else -> {
                 rubricMarks.findAll(body).forEach { style(it.range.first, it.range.last + 1, rubric, Typeface.BOLD) }
+                responses.findAll(body).forEach { match ->
+                    match.groups[1]?.range?.let { range ->
+                        result.setSpan(StyleSpan(Typeface.BOLD), range.first, range.last + 1,
+                            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    }
+                }
                 citations.findAll(body).forEach { style(it.range.first, it.range.last + 1, muted, Typeface.ITALIC) }
             }
         }
