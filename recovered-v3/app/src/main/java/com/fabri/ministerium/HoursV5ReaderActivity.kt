@@ -27,6 +27,9 @@ class HoursV5ReaderActivity : ThemedActivity() {
         const val EXTRA_TITLE = "v5_hours_reader_title"
         const val EXTRA_SUBTITLE = "v5_hours_reader_subtitle"
         const val EXTRA_SCROLL_TEXT = "v5_hours_reader_scroll"
+        const val EXTRA_LITURGICAL_DATE = "v5_reader_liturgical_date"
+        const val EXTRA_INVITATORY = "v5_reader_invitatory"
+        const val EXTRA_INVITATORY_LAUDS = "v5_reader_invitatory_lauds"
         const val EXTRA_DAILY_HOURS = "v5_reader_daily_hours"
         const val EXTRA_SAINT_VOLUME = "v5_hours_reader_saint_volume"
         const val EXTRA_SAINT_INDEX = "v5_hours_reader_saint_index"
@@ -55,10 +58,23 @@ class HoursV5ReaderActivity : ThemedActivity() {
     private var originalOffice: HoursNativeDocument? = null
     private var modeButton: android.widget.Button? = null
 
+    private var invitatory: HoursInvitatory.Form? = null
+    private var invitatoryLauds: HoursNativeDocument? = null
+    private var ordinaryOpening = emptyList<HoursBlock>()
+    private data class Invitation(val form: HoursInvitatory.Form? = null,
+                                  val lauds: HoursNativeDocument? = null,
+                                  val opening: List<HoursBlock> = emptyList())
+    private var selectedInvitatoryPsalm = 94
+    private var firstHour = false
+    private var repeatIndividualAntiphon = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeUtils.apply(this)
         super.onCreate(savedInstanceState)
         savedInstanceState?.getBundle("hymn-selection")?.let(hymnSelection::putAll)
+        selectedInvitatoryPsalm = savedInstanceState?.getInt("invitatory-psalm", 94) ?: 94
+        firstHour = savedInstanceState?.getBoolean("invitatory-first") ?: false
+        repeatIndividualAntiphon = savedInstanceState?.getBoolean("invitatory-repeat") ?: false
         restoredScroll = savedInstanceState?.getInt("reader-scroll") ?: intent.getIntExtra("restore_scroll_y", 0)
         setContentView(buildScreen())
         loadDocument()
@@ -77,6 +93,9 @@ class HoursV5ReaderActivity : ThemedActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt("reader-scroll", readerScroll.scrollY)
         outState.putBundle("hymn-selection", hymnSelection)
+        outState.putInt("invitatory-psalm", selectedInvitatoryPsalm)
+        outState.putBoolean("invitatory-first", firstHour)
+        outState.putBoolean("invitatory-repeat", repeatIndividualAntiphon)
         super.onSaveInstanceState(outState)
     }
 
@@ -136,7 +155,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
             val current = value(HoursDailyRepository.EXTRA_ASSET, "")
             val choices = HoursV5Semantic.items().mapNotNull { hour ->
                 alternatives.optString(hour.key).takeIf { it.isNotEmpty() && it != current }
-                    ?.let { hour.title to it }
+                    ?.let { Triple(hour.title, it, hour.key) }
             }
             if (choices.isNotEmpty()) {
                 root.addView(android.widget.Button(this).apply {
@@ -146,9 +165,10 @@ class HoursV5ReaderActivity : ThemedActivity() {
                         android.app.AlertDialog.Builder(this@HoursV5ReaderActivity)
                             .setTitle("Horas de esta celebración")
                             .setItems(choices.map { it.first }.toTypedArray()) { _, index ->
-                                val (name, asset) = choices[index]
+                                val (name, asset, key) = choices[index]
                                 val next = android.content.Intent(intent).apply {
                                     putExtra(EXTRA_TITLE, name)
+                                    putExtra(EXTRA_HOUR_KEY, key)
                                     putExtra(HoursDailyRepository.EXTRA_ASSET, asset)
                                     removeExtra("restore_scroll_y")
                                 }
@@ -178,7 +198,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
             visibility = View.GONE
         }
         root.addView(sectionButton)
-        if (supportsConclusion()) {
+        if (supportsConclusion() || conclusionHour() in setOf("invitatory", "office")) {
             modeButton = android.widget.Button(this).apply {
                 isAllCaps = false
                 text = LiturgyPreferences.mode(this@HoursV5ReaderActivity).label
@@ -195,18 +215,101 @@ class HoursV5ReaderActivity : ThemedActivity() {
         return scroll
     }
 
+    private fun inviteContext(document: HoursNativeDocument?): Invitation {
+        val hour = conclusionHour()
+        if (hour !in setOf("invitatory", "lauds", "office")) return Invitation()
+        val dailyAsset = value(HoursDailyRepository.EXTRA_ASSET, "")
+        if (dailyAsset.isNotEmpty()) {
+            val date = value(HoursDailyRepository.EXTRA_DATE, "")
+            val hours = JSONObject(value(EXTRA_DAILY_HOURS, "{}"))
+            fun daily(key: String): HoursNativeDocument? = hours.optString(key).takeIf(String::isNotEmpty)
+                ?.let { HoursDailyRepository.document(this, it, date, "Liturgia de las Horas") }
+            val invitation = if (hour == "invitatory") document else daily("invitatory")
+            return Invitation(
+                invitation?.let(HoursInvitatory::datedAntiphon)?.let { HoursInvitatory.form(this, it) },
+                if (hour == "lauds") document else runCatching { daily("lauds") }.getOrNull(),
+                if (hour == "lauds") runCatching { daily("office")?.let(HoursInvitatory::ordinaryOpeningFrom) }
+                    .getOrNull().orEmpty() else emptyList()
+            )
+        }
+        val extras = JSONObject(value(EXTRA_INVITATORY, "{}"))
+        if (hour == "invitatory" && extras.length() == 0) {
+            listOf(EXTRA_VOLUME_ID, EXTRA_FILE_PATH, EXTRA_FRAGMENT, EXTRA_LITURGICAL_DATE,
+                EXTRA_OFFICE_RANK, EXTRA_TEMPORAL_VOLUME_ID, EXTRA_TEMPORAL_FILE_PATH,
+                EXTRA_TEMPORAL_FRAGMENT, EXTRA_COMMON_VOLUME_ID, EXTRA_COMMON_FILE_PATH,
+                EXTRA_COMMON_FRAGMENT).forEach { extras.put(it, value(it, "")) }
+        }
+        fun from(volumeKey: String, fileKey: String, fragmentKey: String): String? {
+            val volume = HoursRepository.find(extras.optString(volumeKey)) ?: return null
+            val path = extras.optString(fileKey)
+            if (path.isEmpty()) return null
+            val root = EpubUtils.ensureExtracted(applicationContext, volume)
+            val file = File(root, path)
+            if (!file.isFile) return null
+            return HoursInvitatory.localAntiphon(read(file), extras.optString(fragmentKey))
+        }
+        val temporalVolume = extras.optString(EXTRA_TEMPORAL_VOLUME_ID)
+            .ifEmpty { extras.optString(EXTRA_VOLUME_ID) }
+        val date = extras.optString(EXTRA_LITURGICAL_DATE)
+        val rank = extras.optString(EXTRA_OFFICE_RANK)
+        val proper = from(EXTRA_VOLUME_ID, EXTRA_FILE_PATH, EXTRA_FRAGMENT)
+        val common = if (rank.isNotEmpty()) from(EXTRA_COMMON_VOLUME_ID, EXTRA_COMMON_FILE_PATH,
+            EXTRA_COMMON_FRAGMENT) else null
+        val form = when {
+            rank.isNotEmpty() && !proper.isNullOrBlank() && extras.optString(EXTRA_VOLUME_ID) != temporalVolume ->
+                HoursInvitatory.form(this, proper)
+            common != null -> HoursInvitatory.form(this, common)
+            temporalVolume == "advent" && rank !in setOf("F", "S") && date.isNotEmpty() ->
+                HoursInvitatory.advent(this, date)
+            else -> (proper ?: if (rank in setOf("F", "S")) null else
+                from(EXTRA_TEMPORAL_VOLUME_ID, EXTRA_TEMPORAL_FILE_PATH, EXTRA_TEMPORAL_FRAGMENT))
+                ?.let { HoursInvitatory.form(this, it) }
+        }
+        val lauds = if (hour == "lauds") document else runCatching {
+            val source = JSONObject(value(EXTRA_INVITATORY_LAUDS, "{}"))
+            loadNativeDocument(source.optString(EXTRA_VOLUME_ID), source.optString(EXTRA_FILE_PATH),
+                source.optString(EXTRA_FRAGMENT), "Laudes", source.optString(EXTRA_SCROLL_TEXT))
+        }.getOrNull()
+        return Invitation(form, lauds)
+    }
+
+    private fun prepareReader(document: HoursNativeDocument): Invitation =
+        runCatching { inviteContext(document) }.getOrDefault(Invitation())
+
+    private fun renderPrepared(document: HoursNativeDocument,
+                               prepared: Invitation) {
+        invitatory = prepared.form
+        invitatoryLauds = prepared.lauds
+        ordinaryOpening = prepared.opening
+        render(document)
+    }
+
     private fun loadDocument() {
+        if (conclusionHour() == "invitatory" && value(HoursDailyRepository.EXTRA_ASSET, "").isEmpty()) {
+            executor.submit {
+                val placeholder = HoursNativeDocument(value(EXTRA_TITLE, "Invitatorio"), emptyList())
+                val prepared = prepareReader(placeholder)
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    progress.visibility = View.GONE
+                    status.text = "Biblioteca local · sin conexión"
+                    renderPrepared(placeholder, prepared)
+                }
+            }
+            return
+        }
         val dailyAsset = value(HoursDailyRepository.EXTRA_ASSET, "")
         if (dailyAsset.isNotEmpty()) {
             executor.submit {
                 try {
                     val document = HoursDailyRepository.document(this, dailyAsset,
                         value(HoursDailyRepository.EXTRA_DATE, ""), value(EXTRA_TITLE, "Liturgia de las Horas"))
+                    val prepared = prepareReader(document)
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
                         progress.visibility = View.GONE
                         status.text = "Repositorio de Liturgia de las Horas · guardado sin conexión"
-                        render(document)
+                        renderPrepared(document, prepared)
                     }
                 } catch (_: Exception) {
                     runOnUiThread {
@@ -248,11 +351,12 @@ class HoursV5ReaderActivity : ThemedActivity() {
                         CommonOfficeChoice(commonTitle, commonFile, commonFragment)
                     } else null
                     val document = HoursV5DocumentParser.memorial(this, base, saint, choice)
+                    val prepared = prepareReader(document)
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
                         progress.visibility = View.GONE
                         status.text = saint.title
-                        render(document)
+                        renderPrepared(document, prepared)
                     }
                     return@submit
                 }
@@ -274,6 +378,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
                 }
 
                 val finalDocument = document
+                val prepared = prepareReader(finalDocument)
                 val finalComposed = composed
                 val usedCommon = common != null
                 runOnUiThread {
@@ -289,7 +394,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
                         finalComposed -> "Texto del oficio · temporal y propio"
                         else -> "Texto del oficio · sin conexión"
                     }
-                    render(finalDocument)
+                    renderPrepared(finalDocument, prepared)
                 }
             } catch (_: Exception) {
                 runOnUiThread {
@@ -336,12 +441,70 @@ class HoursV5ReaderActivity : ThemedActivity() {
         originalOffice = original
         val mode = LiturgyPreferences.mode(this)
         modeButton?.text = mode.label
-        val document = if (supportsConclusion()) {
+        var document = if (supportsConclusion()) {
             runCatching { HoursConclusion.apply(this, original, conclusionHour(), mode) }
                 .getOrDefault(original)
         } else original
         content.removeAllViews()
         studyEntries = StudyStore.all(this).filter { StudyEntry.HIGHLIGHT == it.type }.groupBy { it.sourceKey }
+        val hour = conclusionHour()
+        val form = invitatory
+        if (hour == "invitatory" && form == null) {
+            status.text = "No se pudo verificar la antífona del Invitatorio de esta celebración."
+            addEmptyState()
+            return
+        }
+        if (form != null && hour != "invitatory") {
+            content.addView(android.widget.CheckBox(this).apply {
+                text = "Rezar con el Invitatorio como primera hora"
+                isChecked = firstHour
+                setOnCheckedChangeListener { _, checked ->
+                    firstHour = checked
+                    render(original)
+                }
+            })
+        }
+        if (form != null && (hour == "invitatory" || firstHour)) {
+            val choices = form.choices(invitatoryLauds)
+            if (selectedInvitatoryPsalm !in choices) selectedInvitatoryPsalm = choices.first()
+            content.addView(android.widget.Button(this).apply {
+                isAllCaps = false
+                text = "Elegir salmo"
+                contentDescription = "Elegir salmo. Seleccionado: $selectedInvitatoryPsalm"
+                setOnClickListener {
+                    android.app.AlertDialog.Builder(this@HoursV5ReaderActivity)
+                        .setTitle("Salmo del Invitatorio")
+                        .setSingleChoiceItems(choices.map { "Salmo $it" }.toTypedArray(),
+                            choices.indexOf(selectedInvitatoryPsalm)) { dialog, which ->
+                            selectedInvitatoryPsalm = choices[which]
+                            dialog.dismiss()
+                            render(original)
+                        }.setNegativeButton("Cancelar", null).show()
+                }
+            })
+            if (choices.size < 4) roleBlock(HoursBlockType.RUBRIC, "",
+                "Algunas alternativas coinciden con la salmodia de Laudes.")
+            if (mode == LiturgyPreferences.Mode.INDIVIDUAL) {
+                content.addView(android.widget.CheckBox(this).apply {
+                    text = "Repetir la antífona entre estrofas"
+                    isChecked = repeatIndividualAntiphon
+                    setOnCheckedChangeListener { _, checked ->
+                        repeatIndividualAntiphon = checked
+                        render(original)
+                    }
+                })
+            }
+            val blocks = form.blocks(selectedInvitatoryPsalm,
+                mode != LiturgyPreferences.Mode.INDIVIDUAL || repeatIndividualAntiphon)
+            blocks.forEach { block -> roleBlock(block.type, block.title, block.body, block.sectionId) }
+            if (hour == "invitatory") {
+                readerScroll.post { readerScroll.scrollTo(0, restoredScroll) }
+                return
+            }
+        }
+        if (form != null && hour in setOf("lauds", "office")) {
+            document = HoursInvitatory.selectOpening(document, firstHour, ordinaryOpening)
+        }
         val sections = linkedMapOf<HoursBlockType, View>()
         val occurrences = mutableMapOf<String, Int>()
         val navigable = setOf(HoursBlockType.HYMN, HoursBlockType.PSALMODY, HoursBlockType.READING,

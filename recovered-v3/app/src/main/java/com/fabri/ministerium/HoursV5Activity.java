@@ -340,6 +340,7 @@ public class HoursV5Activity extends ThemedActivity {
                 if (!asset.isEmpty()) card.setOnClickListener(v -> {
                     Intent intent = new Intent(this, HoursV5ReaderActivity.class);
                     intent.putExtra(HoursDailyRepository.EXTRA_ASSET, asset);
+                    intent.putExtra(HoursV5ReaderActivity.EXTRA_HOUR_KEY, item.getKey());
                     intent.putExtra(HoursDailyRepository.EXTRA_DATE, dailyDay.optString("date"));
                     intent.putExtra(HoursV5ReaderActivity.EXTRA_DAILY_HOURS, published.toString());
                     intent.putExtra(HoursV5ReaderActivity.EXTRA_TITLE, item.getTitle()); intent.putExtra(HoursV5ReaderActivity.EXTRA_SUBTITLE, dateView.getText().toString());
@@ -364,7 +365,33 @@ public class HoursV5Activity extends ThemedActivity {
     private void openHour(HourEntry entry, boolean temporalFallback) {
         if (entry == null) return;
         if ("compline".equals(entry.key)) { Intent intent = new Intent(this, HoursV5ComplineActivity.class); intent.putExtra(HoursV5ComplineActivity.EXTRA_YEAR, selectedDate.get(Calendar.YEAR)); intent.putExtra(HoursV5ComplineActivity.EXTRA_MONTH, selectedDate.get(Calendar.MONTH)); intent.putExtra(HoursV5ComplineActivity.EXTRA_DAY, selectedDate.get(Calendar.DAY_OF_MONTH)); startActivity(intent); return; }
+        Intent intent = localHourIntent(entry, temporalFallback);
+        if ("lauds".equals(entry.key) || "office".equals(entry.key) || "invitatory".equals(entry.key)) {
+            HourEntry invitatory = hours.get("invitatory");
+            if (invitatory == null) invitatory = temporalHours.get("invitatory");
+            if (invitatory != null) intent.putExtra(HoursV5ReaderActivity.EXTRA_INVITATORY,
+                    hourExtras(localHourIntent(invitatory, false)));
+            HourEntry lauds = hours.get("lauds");
+            if (lauds == null) lauds = temporalHours.get("lauds");
+            if (lauds != null) intent.putExtra(HoursV5ReaderActivity.EXTRA_INVITATORY_LAUDS,
+                    hourExtras(localHourIntent(lauds, false)));
+        }
+        startActivity(intent);
+    }
+    private String hourExtras(Intent intent) {
+        JSONObject options = new JSONObject();
+        android.os.Bundle extras = intent.getExtras();
+        if (extras == null) return options.toString();
+        for (String key : extras.keySet()) {
+            String value = extras.getString(key);
+            if (value != null) try { options.put(key, value); }
+            catch (org.json.JSONException invalid) { throw new IllegalStateException(invalid); }
+        }
+        return options.toString();
+    }
+    private Intent localHourIntent(HourEntry entry, boolean temporalFallback) {
         Intent intent = new Intent(this, HoursV5ReaderActivity.class);
+        intent.putExtra(HoursV5ReaderActivity.EXTRA_LITURGICAL_DATE, key(selectedDate));
         intent.putExtra(HoursV5ReaderActivity.EXTRA_VOLUME_ID, entry.volume.id); intent.putExtra(HoursV5ReaderActivity.EXTRA_FILE_PATH, entry.filePath); intent.putExtra(HoursV5ReaderActivity.EXTRA_FRAGMENT, entry.fragment); intent.putExtra(HoursV5ReaderActivity.EXTRA_TITLE, entry.title); intent.putExtra(HoursV5ReaderActivity.EXTRA_SUBTITLE, entry.subtitle); intent.putExtra(HoursV5ReaderActivity.EXTRA_SCROLL_TEXT, entry.scrollText); intent.putExtra(HoursV5ReaderActivity.EXTRA_HOUR_KEY, entry.key);
         if (canUseMemorialTemporalFallback() && ("lauds".equals(entry.key) || "vespers".equals(entry.key))
                 && temporalHours.containsKey(entry.key)) {
@@ -382,8 +409,7 @@ public class HoursV5Activity extends ThemedActivity {
                 intent.putExtra(HoursV5ReaderActivity.EXTRA_COMMON_FRAGMENT, selectedCommon.fragment);
                 intent.putExtra(HoursV5ReaderActivity.EXTRA_COMMON_TITLE, selectedCommon.title);
             }
-            startActivity(intent);
-            return;
+            return intent;
         }
         if (!temporalFallback && selectedOffice != null && selectedOffice.getSource() == HoursOfficeSource.PROPER) {
             String rank = selectedOffice.getOffice().liturgicalRank == null ? "" : selectedOffice.getOffice().liturgicalRank; intent.putExtra(HoursV5ReaderActivity.EXTRA_OFFICE_RANK, rank);
@@ -391,7 +417,7 @@ public class HoursV5Activity extends ThemedActivity {
             if (temporal != null && temporal.volume != null) { intent.putExtra(HoursV5ReaderActivity.EXTRA_TEMPORAL_VOLUME_ID, temporal.volume.id); intent.putExtra(HoursV5ReaderActivity.EXTRA_TEMPORAL_FILE_PATH, temporal.filePath); intent.putExtra(HoursV5ReaderActivity.EXTRA_TEMPORAL_FRAGMENT, temporal.fragment); intent.putExtra(HoursV5ReaderActivity.EXTRA_TEMPORAL_SCROLL_TEXT, temporal.scrollText); }
             if (selectedCommon != null) { intent.putExtra(HoursV5ReaderActivity.EXTRA_COMMON_VOLUME_ID, selectedOffice.getOffice().volume.id); intent.putExtra(HoursV5ReaderActivity.EXTRA_COMMON_FILE_PATH, selectedCommon.filePath); intent.putExtra(HoursV5ReaderActivity.EXTRA_COMMON_FRAGMENT, selectedCommon.fragment); intent.putExtra(HoursV5ReaderActivity.EXTRA_COMMON_TITLE, selectedCommon.title); }
         }
-        startActivity(intent);
+        return intent;
     }
     private void openMassWord() {
         Intent intent = new Intent(this, MassReadingsActivity.class);
