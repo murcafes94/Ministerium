@@ -280,16 +280,12 @@ public final class SaintOfficeRepository {
         String commonOffice = commonHourSection(saintRoot, common, "office");
         String properReadingSource = paragraphStart(properOffice, "SEGUNDA LECTURA") >= 0
                 ? properOffice : saintSection;
-        int properReading = paragraphStart(properReadingSource, "SEGUNDA LECTURA");
-        if (properReading < 0) return null;
-        int gospelAntiphons = paragraphStart(properReadingSource,
-                "ANTÍFONAS DEL CÁNTICO EVANGÉLICO");
-        int saintPrayer = prayerHeadingStart(properReadingSource);
-        int properReadingEnd = gospelAntiphons > properReading
-                ? gospelAntiphons : saintPrayer > properReading
-                ? saintPrayer : properReadingSource.length();
-        String properSecondReading = properReadingSource.substring(
-                properReading, properReadingEnd);
+        String properSecondReading = secondReadingWithResponsory(properReadingSource);
+        if (properSecondReading.isEmpty()) {
+            properSecondReading = secondReadingWithResponsory(
+                    saint.isFeastOrSolemnity() ? commonOffice : temporalBody);
+        }
+        if (properSecondReading.isEmpty()) return null;
         String prayer = properPrayer(saintSection);
         if (prayer.isEmpty()) prayer = properPrayer(properOffice);
         if (!prayer.isEmpty()) properSecondReading += prayer;
@@ -301,7 +297,7 @@ public final class SaintOfficeRepository {
                 : saint.isFeastOrSolemnity() && !commonOffice.isEmpty()
                 ? commonOffice : temporalBody;
         int baseSecondReading = paragraphStart(baseBody, "SEGUNDA LECTURA");
-        if (baseSecondReading < 0) baseSecondReading = secondReading;
+        if (baseSecondReading < 0) return null;
         String prefix = baseBody.substring(0, baseSecondReading);
 
         String memoryHymn = hymnSection(properOffice);
@@ -312,12 +308,9 @@ public final class SaintOfficeRepository {
         }
         if (!memoryHymn.isEmpty()) prefix = replaceHymn(prefix, memoryHymn);
 
-        String description = saint.isFeastOrSolemnity()
-                ? "Himno: " + hymnSource + " · salmodia y primera lectura "
-                + (fullProperOffice ? "propias · " : "del común · ")
-                + "segunda lectura y oración propias"
-                : "Himno: " + hymnSource + " · salmodia y primera lectura de la feria · "
-                + "segunda lectura y oración propias";
+        String description = "Himno: " + hymnSource + " · "
+                + (fullProperOffice ? "Salmodia propia" : saint.isFeastOrSolemnity()
+                && !commonOffice.isEmpty() ? "Salmodia del común" : "Salmodia de la feria");
         String note = celebrationNote(saint, description);
         File baseFile = fullProperOffice
                 ? new File(saintRoot, saintEntry.filePath)
@@ -761,6 +754,26 @@ public final class SaintOfficeRepository {
                 + "\\s*Oraci[oó]n\\s*:?\\s*(?:</span>)?\\s*(?:</p>|<br\\b)")
                 .matcher(html);
         return matcher.find() ? matcher.start() : -1;
+    }
+
+    static String secondReadingWithResponsory(String html) {
+        int reading = paragraphStart(html, "SEGUNDA LECTURA");
+        if (reading < 0) return "";
+        int end = html.length();
+        for (String marker : new String[]{"ANTÍFONAS DEL CÁNTICO EVANGÉLICO", "ORACIÓN"}) {
+            int boundary = officeHeading(html, marker, reading + 1);
+            if (boundary >= 0) end = Math.min(end, boundary);
+        }
+        String pair = html.substring(reading, end);
+        return officeHeading(pair, "RESPONSORIO", 1) > 0 ? pair : "";
+    }
+
+    private static int officeHeading(String html, String title, int from) {
+        Pattern heading = Pattern.compile(
+                "(?iu)<p(?:\\s[^>]*)?>\\s*(?:<[^/!][^>]*>\\s*)*" + Pattern.quote(title)
+                        + "(?=\\s|<|[.,:])");
+        Matcher matcher = heading.matcher(html);
+        return matcher.find(from) ? matcher.start() : -1;
     }
 
     private static int paragraphStart(String html, String marker) {

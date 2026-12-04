@@ -25,7 +25,7 @@ object HoursV5Composition {
             return composeOfficeOfReadings(normalizedRank, temporal, proper, common)
         }
         if (key == "invitatory") {
-            return composeInvitatory(normalizedRank, temporal, proper, common)
+            return composeInvitatory(temporal, proper, common)
         }
         if (key == "terce" || key == "sext" || key == "none") {
             return composeIntermediateHour(key, normalizedRank, temporal, proper, common)
@@ -74,7 +74,6 @@ object HoursV5Composition {
      * celebration into the beginning of the office.
      */
     private fun composeInvitatory(
-        rank: String,
         temporal: HoursNativeDocument?,
         proper: HoursNativeDocument?,
         common: HoursNativeDocument?
@@ -92,9 +91,10 @@ object HoursV5Composition {
         }
         if (!hasProper && !hasCommon) return temporal!!
 
-        val source = proper ?: common
-        val antiphon = source?.blocks?.firstOrNull { it.type == HoursBlockType.ANTIPHON }
-        if (antiphon == null) return temporal!!
+        val source = listOfNotNull(proper, common).firstOrNull { document ->
+            document.blocks.any { it.type == HoursBlockType.ANTIPHON && it.body.isNotBlank() }
+        } ?: return temporal!!
+        val antiphon = source.blocks.first { it.type == HoursBlockType.ANTIPHON && it.body.isNotBlank() }
 
         val result = temporal!!.blocks.toMutableList()
         val index = result.indexOfFirst { it.type == HoursBlockType.ANTIPHON }
@@ -211,27 +211,9 @@ object HoursV5Composition {
         }
 
         val temporalBlocks = temporal!!.blocks.toMutableList()
-        val properSecond = proper?.blocks?.firstOrNull { it.type == HoursBlockType.SECOND_READING }
-            ?: proper?.blocks?.lastOrNull { it.type == HoursBlockType.READING }
-        val commonSecond = common?.blocks?.firstOrNull { it.type == HoursBlockType.SECOND_READING }
-            ?: common?.blocks?.lastOrNull { it.type == HoursBlockType.READING }
-        val secondReading = properSecond ?: commonSecond
-
-        val secondIndex = temporalBlocks.indexOfFirst { it.type == HoursBlockType.SECOND_READING }
-            .takeIf { it >= 0 }
-            ?: temporalBlocks.indexOfLast { it.type == HoursBlockType.READING }
-        if (secondReading != null && secondIndex >= 0) {
-            temporalBlocks[secondIndex] = secondReading.copy(type = HoursBlockType.SECOND_READING)
-
-            val replacementResponsory = responsoryAfterSecondReading(proper)
-                ?: responsoryAfterSecondReading(common)
-            val temporalResponsory = temporalBlocks.indices.firstOrNull { index ->
-                index > secondIndex && temporalBlocks[index].type == HoursBlockType.RESPONSORY
-            }
-            if (replacementResponsory != null && temporalResponsory != null) {
-                temporalBlocks[temporalResponsory] = replacementResponsory
-            }
-        }
+        val second = HoursBlockType.SECOND_READING
+        val pair = readingPair(proper, second) ?: readingPair(common, second)
+        replaceReadingPair(temporalBlocks, second, pair)
 
         replaceFirst(temporalBlocks, HoursBlockType.HYMN,
             proper?.blocks?.firstOrNull { it.type == HoursBlockType.HYMN }
@@ -247,19 +229,51 @@ object HoursV5Composition {
     }
 
     private fun completeOfficeCycle(document: HoursNativeDocument): Boolean {
-        val first = document.blocks.any { it.type == HoursBlockType.FIRST_READING }
-        val second = document.blocks.any { it.type == HoursBlockType.SECOND_READING }
-        val responsories = document.blocks.count { it.type == HoursBlockType.RESPONSORY }
-        return first && second && responsories >= 2
+        return readingPair(document, HoursBlockType.FIRST_READING) != null &&
+            readingPair(document, HoursBlockType.SECOND_READING) != null
     }
 
-    private fun responsoryAfterSecondReading(document: HoursNativeDocument?): HoursBlock? {
-        if (document == null) return null
-        val blocks = document.blocks
-        var second = blocks.indexOfFirst { it.type == HoursBlockType.SECOND_READING }
-        if (second < 0) second = blocks.indexOfLast { it.type == HoursBlockType.READING }
-        if (second < 0) return null
-        return blocks.drop(second + 1).firstOrNull { it.type == HoursBlockType.RESPONSORY }
+    private fun readingIndex(blocks: List<HoursBlock>, type: HoursBlockType): Int {
+        val explicit = blocks.indexOfFirst { it.type == type }
+        if (explicit >= 0) return explicit
+        if (type != HoursBlockType.SECOND_READING) return -1
+        val generic = blocks.indices.filter { blocks[it].type == HoursBlockType.READING }
+        return generic.lastOrNull()?.takeIf {
+            generic.size >= 2 || blocks.any { block -> block.type == HoursBlockType.FIRST_READING }
+        } ?: -1
+    }
+
+    private fun responsoryIndex(blocks: List<HoursBlock>, reading: Int): Int {
+        for (index in reading + 1 until blocks.size) {
+            when (blocks[index].type) {
+                HoursBlockType.RESPONSORY -> return index
+                HoursBlockType.FIRST_READING, HoursBlockType.SECOND_READING,
+                HoursBlockType.READING, HoursBlockType.PRAYER -> return -1
+                else -> Unit
+            }
+        }
+        return -1
+    }
+
+    private fun readingPair(document: HoursNativeDocument?, type: HoursBlockType): Pair<HoursBlock, HoursBlock>? {
+        val blocks = document?.blocks ?: return null
+        val reading = readingIndex(blocks, type)
+        if (reading < 0 || blocks[reading].body.isBlank()) return null
+        val response = responsoryIndex(blocks, reading)
+        if (response < 0 || blocks[response].body.isBlank()) return null
+        return blocks[reading] to blocks[response]
+    }
+
+    private fun replaceReadingPair(
+        blocks: MutableList<HoursBlock>, type: HoursBlockType, pair: Pair<HoursBlock, HoursBlock>?
+    ) {
+        if (pair == null) return
+        val reading = readingIndex(blocks, type)
+        if (reading < 0) return
+        val response = responsoryIndex(blocks, reading)
+        blocks[reading] = pair.first.copy(type = type)
+        if (response >= 0) blocks[response] = pair.second
+        else blocks.add(reading + 1, pair.second)
     }
 
     private fun overlayOfficeCommon(
@@ -269,21 +283,11 @@ object HoursV5Composition {
         val result = common.blocks.toMutableList()
         replaceFirst(result, HoursBlockType.HYMN,
             proper.blocks.firstOrNull { it.type == HoursBlockType.HYMN })
-        replaceFirst(result, HoursBlockType.FIRST_READING,
-            proper.blocks.firstOrNull { it.type == HoursBlockType.FIRST_READING })
-        replaceFirst(result, HoursBlockType.SECOND_READING,
-            proper.blocks.firstOrNull { it.type == HoursBlockType.SECOND_READING })
+        for (type in listOf(HoursBlockType.FIRST_READING, HoursBlockType.SECOND_READING)) {
+            replaceReadingPair(result, type, readingPair(proper, type))
+        }
         replaceFirst(result, HoursBlockType.PRAYER,
             proper.blocks.lastOrNull { it.type == HoursBlockType.PRAYER })
-
-        val properSecondResponsory = responsoryAfterSecondReading(proper)
-        val secondIndex = result.indexOfFirst { it.type == HoursBlockType.SECOND_READING }
-        if (properSecondResponsory != null && secondIndex >= 0) {
-            val responsoryIndex = result.indices.firstOrNull { index ->
-                index > secondIndex && result[index].type == HoursBlockType.RESPONSORY
-            }
-            if (responsoryIndex != null) result[responsoryIndex] = properSecondResponsory
-        }
         return HoursNativeDocument(proper.title.ifBlank { common.title }, result)
     }
 
