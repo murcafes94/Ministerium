@@ -82,11 +82,10 @@ public final class ComplineContentRepository {
     }
 
     public static JSONArray marianAntiphons(JSONObject data, boolean easterSeason) {
-        JSONArray result = array(data.optJSONArray("marianAntiphons"));
-        if (easterSeason) {
-            JSONObject easter = data.optJSONObject("easterMarianAntiphon");
-            if (easter != null) result.put(easter);
-        }
+        if (!easterSeason) return array(data.optJSONArray("marianAntiphons"));
+        JSONArray result = new JSONArray();
+        JSONObject easter = data.optJSONObject("easterMarianAntiphon");
+        if (easter != null) result.put(easter);
         return result;
     }
 

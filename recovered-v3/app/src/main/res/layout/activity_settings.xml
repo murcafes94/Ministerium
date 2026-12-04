@@ -251,16 +251,19 @@
                 android:textSize="18sp" android:textStyle="bold" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Ajusta la conclusión de Completas a quien preside la oración."
+                android:text="Selecciona cómo se celebra cada hora del oficio."
                 android:textColor="@color/muted" android:textSize="13sp" />
             <RadioGroup android:id="@+id/ministryRoleGroup" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="8dp"
                 android:orientation="vertical">
+                <RadioButton android:id="@+id/roleIndividual" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minHeight="48dp"
+                    android:text="Recitación individual" android:textColor="@color/ink" />
                 <RadioButton android:id="@+id/roleLay" android:layout_width="match_parent"
-                    android:layout_height="44dp" android:text="Fiel laico"
+                    android:layout_height="wrap_content" android:minHeight="48dp" android:text="Comunidad presidida por un laico"
                     android:textColor="@color/ink" />
                 <RadioButton android:id="@+id/roleOrdained" android:layout_width="match_parent"
-                    android:layout_height="44dp" android:text="Ministro ordenado"
+                    android:layout_height="wrap_content" android:minHeight="48dp" android:text="Comunidad presidida por un sacerdote o diácono"
                     android:textColor="@color/ink" />
             </RadioGroup>
         </LinearLayout>

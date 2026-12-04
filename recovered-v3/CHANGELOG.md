@@ -1,3 +1,7 @@
+## En desarrollo después de 5.0.18
+
+- LH-11 incorpora modalidades de celebración y fórmulas conclusivas en Horas V5.
+
 ## 5.0.18-hybrid-preview
 
 - Horas V5 presenta el oficio con menos rótulos, rúbricas diferenciadas y un selector de himnos discreto.

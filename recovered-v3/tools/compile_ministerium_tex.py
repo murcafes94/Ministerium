@@ -9,7 +9,7 @@ import tempfile
 
 COMMAND = re.compile(r"\\([a-z]+)((?:\{[^{}\\]*\})+)")
 IDENTIFIER = re.compile(r"[a-z0-9][a-z0-9._-]{0,95}")
-KINDS = {"biblia", "liturgia", "canon", "doctrina", "devocional", "rubrica"}
+KINDS = {"biblia", "liturgia", "canon", "doctrina", "devocional", "rubrica", "saludo", "bendicion", "despedida"}
 
 
 def parse(source):

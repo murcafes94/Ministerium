@@ -49,6 +49,12 @@ public class HoursV5ComplineActivity extends ThemedActivity {
         TextView date = text(dateLabel(), 13, R.color.muted, false);
         date.setPadding(0, 0, 0, dp(14));
         content.addView(date);
+        android.widget.Button mode = new android.widget.Button(this);
+        mode.setAllCaps(false);
+        mode.setText(LiturgyPreferences.mode(this).label);
+        mode.setOnClickListener(v -> LiturgyPreferences.choose(this, () ->
+                mode.setText(LiturgyPreferences.mode(this).label)));
+        content.addView(mode);
         return scroll;
     }
 
@@ -98,19 +104,41 @@ public class HoursV5ComplineActivity extends ThemedActivity {
             renderStringArray("RESPONSORIO", "Responsorio breve", form.optJSONArray("responsory"));
             renderKindArray("CÁNTICO", "Cántico evangélico", form.optJSONArray("gospelCanticle"));
             roleBlock("ORACIÓN", "Oración conclusiva", form.optString("prayer", ""));
-            renderStringArray("CONCLUSIÓN", "Bendición", form.optJSONArray("conclusion"));
-
-            JSONArray marian = ComplineContentRepository.marianAntiphons(data,
-                    "easter".equals(ComplineContentRepository.normalizeSeason(season)));
+            for (HoursBlock blessing : HoursConclusion.formulas(this, "compline", LiturgyPreferences.mode(this))) {
+                roleBlock("CONCLUSIÓN", "Bendición", blessing.getBody());
+            }
+            boolean easter = "easter".equals(ComplineContentRepository.normalizeSeason(season));
+            JSONArray marian = ComplineContentRepository.marianAntiphons(data, easter);
             if (marian.length() > 0) {
-                JSONObject item = marian.optJSONObject(0);
-                if (item != null) roleBlock("ANTÍFONA MARIANA",
-                        item.optString("title", "Antífona final"), item.optString("text", ""));
+                LinearLayout antiphon = column();
+                if (marian.length() > 1) {
+                    android.widget.Button select = new android.widget.Button(this);
+                    select.setAllCaps(false);
+                    select.setText("Elegir antífona mariana");
+                    String[] titles = new String[marian.length()];
+                    for (int i = 0; i < titles.length; i++) {
+                        titles[i] = marian.getJSONObject(i).getString("title");
+                    }
+                    select.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                            .setTitle("Antífona mariana")
+                            .setItems(titles, (dialog, index) -> showMarian(antiphon, marian.optJSONObject(index)))
+                            .setNegativeButton("Cerrar", null).show());
+                    content.addView(select);
+                }
+                content.addView(antiphon);
+                showMarian(antiphon, marian.optJSONObject(0));
             }
         } catch (Exception error) {
             roleBlock("ESTADO", "Completas no disponibles",
                     "El paquete semántico local no pudo resolverse. No se cargará contenido de otro día como sustitución.");
         }
+    }
+
+    private void showMarian(LinearLayout container, JSONObject item) {
+        if (item == null) return;
+        container.removeAllViews();
+        addRoleBlock(container, "ANTÍFONA MARIANA", item.optString("title"),
+                item.optString("text"));
     }
 
     private void renderPenance(JSONObject data) {

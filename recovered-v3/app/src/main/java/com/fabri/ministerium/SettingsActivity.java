@@ -78,10 +78,13 @@ public class SettingsActivity extends ThemedActivity {
 
     private void configureLiturgicalRole() {
         RadioGroup group = findViewById(R.id.ministryRoleGroup);
-        group.check(LiturgyPreferences.isOrdained(this)
-                ? R.id.roleOrdained : R.id.roleLay);
-        group.setOnCheckedChangeListener((radioGroup, checkedId) ->
-                LiturgyPreferences.setOrdained(this, checkedId == R.id.roleOrdained));
+        int[] modes = {R.id.roleIndividual, R.id.roleLay, R.id.roleOrdained};
+        group.check(modes[LiturgyPreferences.mode(this).ordinal()]);
+        group.setOnCheckedChangeListener((radioGroup, selected) -> {
+            for (int i = 0; i < modes.length; i++) {
+                if (selected == modes[i]) LiturgyPreferences.setMode(this, LiturgyPreferences.Mode.values()[i]);
+            }
+        });
     }
 
     private void configureReminders() {

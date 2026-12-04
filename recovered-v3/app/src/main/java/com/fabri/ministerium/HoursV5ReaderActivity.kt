@@ -52,6 +52,8 @@ class HoursV5ReaderActivity : ThemedActivity() {
     private lateinit var progress: ProgressBar
     private lateinit var status: TextView
     private lateinit var sectionButton: android.widget.Button
+    private var originalOffice: HoursNativeDocument? = null
+    private var modeButton: android.widget.Button? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeUtils.apply(this)
@@ -159,6 +161,18 @@ class HoursV5ReaderActivity : ThemedActivity() {
             visibility = View.GONE
         }
         root.addView(sectionButton)
+        if (supportsConclusion()) {
+            modeButton = android.widget.Button(this).apply {
+                isAllCaps = false
+                text = LiturgyPreferences.mode(this@HoursV5ReaderActivity).label
+                setOnClickListener {
+                    LiturgyPreferences.choose(this@HoursV5ReaderActivity) {
+                        restoredScroll = readerScroll.scrollY
+                        originalOffice?.let(::render)
+                    }
+                }
+            }.also(root::addView)
+        }
         content = column()
         root.addView(content)
         return scroll
@@ -293,14 +307,29 @@ class HoursV5ReaderActivity : ThemedActivity() {
         return HoursV5DocumentParser.parse(title, html, fragment, scrollText, file, root)
     }
 
-    private fun render(document: HoursNativeDocument) {
+    // The current signed-module schema does not identify the liturgical edition.
+    private fun supportsConclusion(): Boolean = HoursConclusion.supports(conclusionHour()) &&
+        !value(HoursDailyRepository.EXTRA_ASSET, "").startsWith(HoursDailyRepository.MODULE_PREFIX)
+
+    private fun conclusionHour(): String =
+        value(HoursDailyRepository.EXTRA_ASSET, "").substringAfterLast('/').substringBefore('.')
+            .ifEmpty { value(EXTRA_HOUR_KEY, "") }
+
+    private fun render(original: HoursNativeDocument) {
+        originalOffice = original
+        val mode = LiturgyPreferences.mode(this)
+        modeButton?.text = mode.label
+        val document = if (supportsConclusion()) {
+            runCatching { HoursConclusion.apply(this, original, conclusionHour(), mode) }
+                .getOrDefault(original)
+        } else original
         content.removeAllViews()
         studyEntries = StudyStore.all(this).filter { StudyEntry.HIGHLIGHT == it.type }.groupBy { it.sourceKey }
         val sections = linkedMapOf<HoursBlockType, View>()
         val occurrences = mutableMapOf<String, Int>()
         val navigable = setOf(HoursBlockType.HYMN, HoursBlockType.PSALMODY, HoursBlockType.READING,
             HoursBlockType.FIRST_READING, HoursBlockType.SECOND_READING, HoursBlockType.CANTICLE,
-            HoursBlockType.INTERCESSIONS, HoursBlockType.PRAYER)
+            HoursBlockType.INTERCESSIONS, HoursBlockType.PRAYER, HoursBlockType.BLESSING)
         document.blocks.forEachIndexed { position, block ->
             if (block.hymns.isNotEmpty()) {
                 val studySlot = uniqueStudySlot(block.hymns.joinToString("\n") { it.title }, occurrences)
@@ -314,7 +343,9 @@ class HoursV5ReaderActivity : ThemedActivity() {
             val studySlot = block.sectionId.ifBlank {
                 uniqueStudySlot("${block.type}\n${block.title}\n${block.body}", occurrences)
             }
-            roleBlock(block.type, HoursPrayerTypography.title(block), block.body, studySlot)
+            val title = if (block.type in setOf(HoursBlockType.GREETING, HoursBlockType.BLESSING,
+                    HoursBlockType.DISMISSAL)) role(block.type) else HoursPrayerTypography.title(block)
+            roleBlock(block.type, title, block.body, studySlot)
             if (block.type in navigable && block.type !in sections) {
                 sections[block.type] = content.getChildAt(content.childCount - 1)
             }
@@ -431,6 +462,9 @@ class HoursV5ReaderActivity : ThemedActivity() {
         HoursBlockType.CANTICLE -> "CÁNTICO"
         HoursBlockType.INTERCESSIONS -> "PRECES"
         HoursBlockType.PRAYER -> "ORACIÓN"
+        HoursBlockType.GREETING -> "Saludo"
+        HoursBlockType.BLESSING -> "Bendición"
+        HoursBlockType.DISMISSAL -> "Despedida"
         HoursBlockType.HEADING -> "SECCIÓN"
         HoursBlockType.RUBRIC -> "RÚBRICA"
         HoursBlockType.REFERENCE -> "REFERENCIA BÍBLICA"

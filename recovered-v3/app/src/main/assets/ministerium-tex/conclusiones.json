@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "horas.conclusiones",
+  "title": "Conclusiones de las Horas",
+  "language": "es",
+  "source": "Corpus castellano y OGLH",
+  "edition": "Ordinario castellano con vosotros",
+  "sourcePath": "ministerium-tex/conclusiones-fuente.txt",
+  "units": [
+    {
+      "id": "horas.conclusiones.laudes-visperas",
+      "kind": "bendicion",
+      "reference": "OGLH 54",
+      "body": "V. El Señor nos bendiga, nos guarde de todo mal y nos lleve a la vida eterna.\nR. Amén."
+    },
+    {
+      "id": "horas.conclusiones.saludo-ministro",
+      "kind": "saludo",
+      "reference": "OGLH 54",
+      "body": "V. El Señor esté con vosotros.\nR. Y con tu espíritu."
+    },
+    {
+      "id": "horas.conclusiones.bendicion-ministro",
+      "kind": "bendicion",
+      "reference": "OGLH 54",
+      "body": "V. La bendición de Dios todopoderoso, Padre, Hijo y Espíritu Santo, descienda sobre vosotros.\nR. Amén."
+    },
+    {
+      "id": "horas.conclusiones.despedida-ministro",
+      "kind": "despedida",
+      "reference": "OGLH 54",
+      "body": "V. Podéis ir en paz.\nR. Demos gracias a Dios."
+    },
+    {
+      "id": "horas.conclusiones.completas",
+      "kind": "bendicion",
+      "reference": "OGLH 91",
+      "body": "V. El Señor todopoderoso nos conceda una noche tranquila y una santa muerte.\nR. Amén."
+    }
+  ]
+}

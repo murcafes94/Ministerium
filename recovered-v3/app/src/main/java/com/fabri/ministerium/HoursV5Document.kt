@@ -18,6 +18,9 @@ enum class HoursBlockType {
     CANTICLE,
     INTERCESSIONS,
     PRAYER,
+    GREETING,
+    BLESSING,
+    DISMISSAL,
     TEXT
 }
 
@@ -98,7 +101,8 @@ object HoursV5DocumentParser {
                 HoursBlockType.INTERCESSIONS -> "Preces"
                 HoursBlockType.PRAYER -> prayerTitle(firstLine)
                 HoursBlockType.HEADING -> firstLine
-                HoursBlockType.RUBRIC, HoursBlockType.REFERENCE, HoursBlockType.TEXT -> ""
+                HoursBlockType.RUBRIC, HoursBlockType.REFERENCE, HoursBlockType.GREETING,
+                HoursBlockType.BLESSING, HoursBlockType.DISMISSAL, HoursBlockType.TEXT -> ""
             }
             val body = if (type == HoursBlockType.GOSPEL_ANTIPHON) {
                 stripHourPrefix(paragraph)

@@ -75,6 +75,8 @@ jobs:
         run: |
           python tools/compile_ministerium_tex.py editorial/gloria.tex /tmp/ministerium-gloria.json /tmp/ministerium-gloria.sqlite --assets app/src/main/assets
           cmp /tmp/ministerium-gloria.json app/src/main/assets/ministerium-tex/gloria.json
+          python tools/compile_ministerium_tex.py editorial/conclusiones.tex /tmp/ministerium-conclusiones.json /tmp/ministerium-conclusiones.sqlite --assets app/src/main/assets
+          cmp /tmp/ministerium-conclusiones.json app/src/main/assets/ministerium-tex/conclusiones.json
           python tools/compile_hours_tex.py editorial/horas.tex app/src/main/assets/hours-daily /tmp/ministerium-horas.json
           cmp /tmp/ministerium-horas.json app/src/main/assets/ministerium-tex/horas.json
 

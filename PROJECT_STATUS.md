@@ -23,6 +23,8 @@ La segunda auditoría registra los avances observados en las grabaciones y docum
 
 La 5.0.18 mejora el renderizador de Horas V5 y comparte sus herramientas de estudio con los lectores nativos. Mantiene el corpus y la composición litúrgica de la 5.0.17. [Cambios y guía de validación en dispositivos](recovered-v3/docs/HOURS_5_0_18_TEST.md).
 
+La corrección LH-11 incorpora tres modalidades y conclusiones diferenciadas en Horas V5. El cotejo físico y las bendiciones alternativas siguen pendientes. [Reglas, fuentes y alcance](recovered-v3/docs/HOURS_LH11.md).
+
 ## Estado de las propuestas aprobadas
 
 | Área | Estado y alcance |
