@@ -15,3 +15,9 @@
 3. Repite en **Claro**, **Oscuro** y **Sepia**. Usa tamaño de letra normal y ampliado. Revisa títulos, rúbricas, sentencias, símbolos de respuesta, resaltados y el diálogo de himnos. En tableta, prueba horizontal y vertical.
 4. Selecciona un fragmento al comienzo y al final de la ventana en Horas, Biblia, Derecho Canónico y Leccionario. Comprueba que el menú se mantiene visible, que «Más» aparece una sola vez y que Biblia y Derecho abren las acciones sobre el capítulo o canon actual después de navegar. En Horas, crea una nota y un resaltado y vuelve a abrir la sección para comprobar su restauración. Repite la navegación de Horas en modo avión con la biblioteca local.
 5. Si hay una discrepancia, registra fecha, hora, fuente, tema, orientación y acción. Una captura o vídeo corto permite ubicar el punto de la lectura y el menú exacto.
+
+## Resultado registrado
+
+El incremento A pasó sus pruebas antes de comenzar B. La compilación final completó `testDebugUnitTest assembleDebug lintDebug`: 39 pruebas sin fallos y Lint con 0 errores y 782 advertencias. También pasaron siete validadores y las tres pruebas del auditor de la fuente. El dispositivo de ejecución carecía de un emulador con imagen Android disponible. Esta entrega no certifica instalación ni comportamiento visual en hardware.
+
+La APK tiene 98.448.670 bytes, paquete `com.fabri.ministerium.test` y código de versión 68. Se verificaron las firmas v1 y v2, el certificado compartido con la 5.0.17, la alineación y el contenido del ZIP. SHA-256 `6fffa13cf998e62d9643d8d75220b327a444d10efca158955c51dff47af549da`.

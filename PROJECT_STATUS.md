@@ -46,6 +46,8 @@ La clave de prueba previamente incluida se retiró del árbol actual. Permanece 
 
 ## Compilación, pruebas y errores conocidos
 
+La 5.0.18 pasó 39 pruebas Android, siete validadores y las tres pruebas del auditor de la fuente. Lint registró 0 errores y 782 advertencias. Se verificaron las firmas v1 y v2 con el certificado anterior. Falta validar la instalación, la conservación de los datos y los menús en teléfono y tableta.
+
 La 5.0.17 pasó `assembleDebug testDebugUnitTest lintDebug`, 35 pruebas y siete validadores. Se verificaron la firma de Ministerium Test, el código de versión 67 y el SHA-256 de la copia privada. Queda pendiente la prueba visual en un dispositivo. SHA-256 de la 5.0.17 `49b3a91a8d46e3969c5c87249b6480e0239620c1d9c6f2512b1982ad71cc8b2b`.
 
 La APK de la revisión `3d9d17b` pasó `assembleDebug testDebugUnitTest lintDebug`, 35 pruebas y siete validadores. Lint informó 0 errores y 782 advertencias. Se verificaron el certificado de Ministerium Test, la versión del paquete y el SHA-256 de la copia en Drive. Falta la prueba visual del selector de himnos en un dispositivo. El catálogo remoto requiere URL y clave pública configuradas y la preparación offline depende de la cobertura de cada fuente.
