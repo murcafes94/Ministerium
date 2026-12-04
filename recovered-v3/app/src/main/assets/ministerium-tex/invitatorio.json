@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "horas.invitatorio",
+  "language": "es",
+  "sourcePath": "hours-clean/advent/OEBPS/Text/Section0003.html",
+  "sha256": "fde64d2df4269b238cd97bc04c1c1e18cc33d43e77decb26b54010c242e6d8dc",
+  "psalms": {
+    "94": {
+      "id": "horas.invitatorio.salmo.94",
+      "anchor": "filepos1477954",
+      "title": "Salmo 94",
+      "subtitle": "INVITACIÓN A LA ALABANZA DIVINA",
+      "reference": "Animaos unos a otros, día tras día,\nmientras perdura el «hoy». (Hb 3, 13)",
+      "stanzas": [
+        "Venid, aclamemos al Señor,\ndemos vítores a la Roca que nos salva;\nentremos a su presencia dándole gracias,\naclamándolo con cantos.",
+        "Porque el Señor es un Dios grande,\nsoberano de todos los dioses,\ntiene en su mano las simas de la tierra,\nson suyas las cumbres de los montes.\nSuyo es el mar, porque él lo hizo,\nla tierra firme que modelaron sus manos.",
+        "Venid, postrémonos por tierra,\nbendiciendo al Señor, creador nuestro.\nPorque él es nuestro Dios,\ny nosotros su pueblo, el rebaño que él guía.",
+        "Ojalá escuchéis hoy su voz:\n«No endurezcáis el corazón como en Meribá,\ncomo el día de Masá en el desierto:\ncuando vuestros padres me pusieron a prueba,\ny dudaron de mí, aunque habían visto mis obras.",
+        "Durante cuarenta años\naquella generación me repugnó, y dije:\n\"Es un pueblo de corazón extraviado,\nque no reconoce mi camino;\npor eso he jurado en mi cólera\nque no entrarán en mi descanso.»"
+      ]
+    },
+    "99": {
+      "id": "horas.invitatorio.salmo.99",
+      "anchor": "filepos1480030",
+      "title": "Salmo 99",
+      "subtitle": "ALEGRÍA DE LOS QUE ENTRAN EN EL TEMPLO",
+      "reference": "Los redimidos deben entonar un canto de victoria.\n(S. Atanasio)",
+      "stanzas": [
+        "Aclama al Señor, tierra entera,\nservid al Señor con alegría,\nentrad en su presencia con aclamaciones.",
+        "Sabed que el Señor es Dios:\nque él nos hizo y somos suyos,\nsu pueblo y ovejas de su rebaño.",
+        "Entrad por sus puertas con acción de gracias,\npor sus atrios con himnos,\ndándole gracias y bendiciendo su nombre:",
+        "«El Señor es bueno, su misericordia es eterna,\nsu fidelidad por todas las edades.»"
+      ]
+    },
+    "66": {
+      "id": "horas.invitatorio.salmo.66",
+      "anchor": "filepos1481123",
+      "title": "Salmo 66",
+      "subtitle": "QUE TODOS LOS PUEBLOS ALABEN AL SEÑOR",
+      "reference": "Sabed que esta salvación de Dios ha sido enviada\na los gentiles. (Hch 28, 28)",
+      "stanzas": [
+        "El Señor tenga piedad y nos bendiga,\nilumine su rostro sobre nosotros;\nconozca la tierra tus caminos,\ntodos los pueblos tu salvación.",
+        "¡Oh Dios!, que te alaben los pueblos,\nque todos los pueblos te alaben.",
+        "Que canten de alegría las naciones,\nporque riges el mundo con justicia,\nriges los pueblos con rectitud\ny gobiernas las naciones de la tierra.",
+        "¡Oh Dios!, que te alaben los pueblos,\nque todos los pueblos te alaben.",
+        "La tierra ha dado su fruto,\nnos bendice el Señor, nuestro Dios.\nQue Dios nos bendiga;\nque le teman hasta los confines del orbe."
+      ]
+    },
+    "23": {
+      "id": "horas.invitatorio.salmo.23",
+      "anchor": "filepos1482522",
+      "title": "Salmo 23",
+      "subtitle": "ENTRADA SOLEMNE DE DIOS EN SU TEMPLO",
+      "reference": "Las puertas del cielo se abren ante Cristo\nque como hombre sube al cielo. (S. Ireneo).",
+      "stanzas": [
+        "Del Señor es la tierra y cuanto la llena,\nel orbe y todos sus habitantes:\nél la fundó sobre los mares,\nél la afianzó sobre los ríos.",
+        "¿Quién puede subir al monte del Señor?\n¿Quién puede estar en el recinto sacro?",
+        "El hombre de manos inocentes y puro corazón,\nque no confía en los ídolos\nni jura contra el prójimo en falso.Ése recibirá la bendición del Señor,\nle hará justicia el Dios de salvación.",
+        "Éste es el grupo que busca al Señor,\nque viene a tu presencia, Dios de Jacob.",
+        "¡Portones!, alzad los dinteles,\nlevantaos, puertas antiguas:\nva a entrar el Rey de la gloria.",
+        "¿Quién es ese Rey de la gloria?\nEl Señor, héroe valeroso;\nel Señor, héroe de la guerra.",
+        "¡Portones!, alzad los dinteles,\nlevantaos, puertas antiguas:\nva a entrar el Rey de la gloria.",
+        "¿Quién es ese Rey de la gloria?\nEl Señor, Dios de los ejércitos.\nÉl es el Rey de la gloria."
+      ]
+    }
+  },
+  "forms": {
+    "adviento-antes-del-17": {
+      "id": "horas.invitatorio.adviento-antes-del-17",
+      "anchor": "filepos1477098",
+      "invocation": "V. Señor, abre mis labios.\nR. Y mi boca proclamará tu alabanza.",
+      "antiphon": "Al Rey que viene, al Señor que se acerca, venid, adorémosle.",
+      "rubric": "A continuación se dice el salmo Invitatorio con la antífona:"
+    },
+    "adviento-desde-el-17": {
+      "id": "horas.invitatorio.adviento-desde-el-17",
+      "anchor": "filepos1484400",
+      "invocation": "V. Señor, abre mis labios.\nR. Y mi boca proclamará tu alabanza.",
+      "antiphon": "El Señor está cerca, venid, adorémosle.",
+      "rubric": "A continuación se dice el salmo Invitatorio con la antífona:"
+    }
+  },
+  "doxology": "Gloria al Padre,\ny al Hijo,\ny al Espíritu Santo.\n\nComo era en el principio,\nahora y siempre,\npor los siglos de los siglos.\n\nAmén."
+}
