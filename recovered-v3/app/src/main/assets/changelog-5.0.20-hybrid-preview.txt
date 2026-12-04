@@ -1,0 +1,5 @@
+Ministerium Hybrid · 5.0.20 de prueba
+
+• Toca un subrayado de Horas para cambiar su color, editar la nota, copiarlo o eliminarlo. Puedes deshacer la eliminación.
+• Las referencias relacionadas de la Biblia abren una vista previa local y enlazan con los versículos de destino.
+• Horas aplica las preferencias de margen, ancho e interlineado y diferencia los signos litúrgicos y las respuestas.

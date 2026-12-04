@@ -1,3 +1,9 @@
+## 5.0.20-hybrid-preview
+
+- LH-12 permite gestionar un resaltado con un toque, también si se superpone a otro. Cambia su color, edita su nota, copia el texto y permite deshacer la eliminación.
+- BIB-01 enlaza las referencias relacionadas con la Biblia instalada y abre una vista previa antes de navegar al punto citado. Atrás vuelve al capítulo de origen.
+- LH-13 aplica al lector de Horas el ancho, los márgenes y el interlineado configurados. Distingue las respuestas y sus símbolos conservando el texto de la edición.
+
 ## 5.0.19-hybrid-preview
 
 - LH-11 incorpora modalidades de celebración y fórmulas conclusivas en Horas V5.

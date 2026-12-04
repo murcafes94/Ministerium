@@ -1,4 +1,4 @@
-# Ministerium Hybrid 5.0.19 de prueba
+# Ministerium Hybrid 5.0.20 de prueba
 
 Compilación Android desde `recovered-v3/`. Requiere JDK 17, Android SDK Platform 35, Build Tools 35.0.0, Python 3.10 o posterior y Node.js para los validadores. El wrapper usa Gradle 8.13, AGP 8.10.1 y Kotlin 2.1.21.
 
@@ -16,3 +16,5 @@ La APK de prueba usa `com.fabri.ministerium.test` y requiere Android 6.0 o poste
 - [Arquitectura y distribución de módulos](docs/HYBRID.md)
 - [Liturgia de las Horas y segunda etapa](docs/STAGE2.md)
 - [Revisión de derechos de contenido](docs/CONTENT-RIGHTS.md)
+
+[Informe técnico y validación manual de la 5.0.20](docs/HYBRID_5_0_20_TEST.md).
