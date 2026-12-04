@@ -19,6 +19,8 @@ La 5.0.17 incorpora navegación por secciones y un inventario diario que disting
 
 La auditoría posterior de la fuente de referencia abarca las 365 fechas de 2026. Identificó 32 fechas adicionales con ocho horas y 73 casos todavía incompletos con el criterio de importación vigente. Queda pendiente verificar la edición y los permisos de reproducción antes de incorporar el contenido. [Informe y propuesta de migración](recovered-v3/docs/HOURS_REFERENCE_MIGRATION.md).
 
+La segunda auditoría registra los avances observados en las grabaciones y documenta el paso a unidades litúrgicas continuas y acciones de lectura compartidas. [Diagnóstico y plan incremental](recovered-v3/docs/SECOND_FUNCTIONAL_AUDIT.md).
+
 ## Estado de las propuestas aprobadas
 
 | Área | Estado y alcance |
