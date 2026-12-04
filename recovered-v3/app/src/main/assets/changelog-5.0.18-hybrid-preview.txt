@@ -1,0 +1,5 @@
+Ministerium Hybrid · 5.0.18 de prueba
+
+• Lectura de Horas con una jerarquía más clara y un selector de himnos discreto.
+• Horas V5 incorpora acciones de estudio en la selección de texto.
+• Se depuran los menús de Biblia, Derecho Canónico y Leccionario.

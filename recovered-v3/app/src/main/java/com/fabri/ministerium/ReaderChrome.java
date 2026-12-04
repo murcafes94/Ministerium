@@ -25,6 +25,13 @@ public final class ReaderChrome {
                               ReaderContext context, Navigator navigator,
                               boolean preserveBibleTypeface) {
         UniversalSelectionMenu.attach(activity, webView, context);
+        attachNavigation(activity, webView, header, context, navigator, preserveBibleTypeface);
+    }
+
+    // Readers that change documents bind selection when the current source is known.
+    static void attachNavigation(Activity activity, WebView webView, View header,
+                                 ReaderContext context, Navigator navigator,
+                                 boolean preserveBibleTypeface) {
         ReaderPreferences.apply(activity, webView, preserveBibleTypeface);
         webView.getSettings().setDomStorageEnabled(true);
         ReaderPagination.arm(activity, webView, context);

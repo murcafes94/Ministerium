@@ -83,7 +83,7 @@ public class CanonLawActivity extends ThemedActivity {
                 new Intent(Intent.ACTION_VIEW, Uri.parse(currentSource))));
         ReaderChrome.bindTheme(this, findViewById(R.id.btnReaderTheme));
         ReaderChrome.bindGlobalMenu(this, findViewById(R.id.btnGlobalMenu));
-        ReaderChrome.attach(this, webView, findViewById(R.id.readerHeader), context(),
+        ReaderChrome.attachNavigation(this, webView, findViewById(R.id.readerHeader), context(),
                 new ReaderChrome.Navigator() {
                     @Override public boolean canPrevious() { return currentCanon > 1; }
                     @Override public boolean canNext() { return currentCanon < 1752; }

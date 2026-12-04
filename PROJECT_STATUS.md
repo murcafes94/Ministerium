@@ -2,7 +2,7 @@
 
 ## Versión y rama
 
-La versión actual es **5.0.17-hybrid-preview**, código 67. La variante instalable se identifica como `5.0.17-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. El código se integra en `feature/ministerium-hybrid`. Hasta la revisión `3d9d17b`, la rama de trabajo contenía 29 commits posteriores a la base remota `8b9bdc6`.
+La versión actual es **5.0.18-hybrid-preview**, código 68. La variante instalable se identifica como `5.0.18-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. El código se integra en `feature/ministerium-hybrid`. Hasta la revisión `3d9d17b`, la rama de trabajo contenía 29 commits posteriores a la base remota `8b9bdc6`.
 
 ## Funciones implementadas
 
@@ -20,6 +20,8 @@ La 5.0.17 incorpora navegación por secciones y un inventario diario que disting
 La auditoría posterior de la fuente de referencia abarca las 365 fechas de 2026. Identificó 32 fechas adicionales con ocho horas y 73 casos todavía incompletos con el criterio de importación vigente. Queda pendiente verificar la edición y los permisos de reproducción antes de incorporar el contenido. [Informe y propuesta de migración](recovered-v3/docs/HOURS_REFERENCE_MIGRATION.md).
 
 La segunda auditoría registra los avances observados en las grabaciones y documenta el paso a unidades litúrgicas continuas y acciones de lectura compartidas. [Diagnóstico y plan incremental](recovered-v3/docs/SECOND_FUNCTIONAL_AUDIT.md).
+
+La 5.0.18 mejora el renderizador de Horas V5 y comparte sus herramientas de estudio con los lectores nativos. Mantiene el corpus y la composición litúrgica de la 5.0.17. [Cambios y guía de validación en dispositivos](recovered-v3/docs/HOURS_5_0_18_TEST.md).
 
 ## Estado de las propuestas aprobadas
 

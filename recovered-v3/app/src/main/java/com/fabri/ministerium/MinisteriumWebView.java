@@ -90,13 +90,13 @@ public class MinisteriumWebView extends WebView {
             String title = item.getTitle().toString();
             if ("Subrayar".equals(title)) {
                 item.setIcon(android.R.drawable.ic_menu_edit);
-                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
             } else if ("Nota".equals(title)) {
                 item.setIcon(android.R.drawable.ic_menu_save);
-                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
             } else if ("Diccionario".equals(title)) {
                 item.setIcon(android.R.drawable.ic_menu_search);
-                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
             } else if ("Reflexión".equals(title) || "Comentario".equals(title)) {
                 item.setIcon(android.R.drawable.ic_menu_info_details);
                 item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
@@ -229,7 +229,15 @@ public class MinisteriumWebView extends WebView {
             } else {
                 outRect.setEmpty();
             }
-            if (unusableContentRect(view, outRect)) touchFallbackRect(view, outRect);
+            Rect visible = new Rect();
+            if (!view.getLocalVisibleRect(visible)) return;
+            if (!outRect.intersect(visible) || unusableContentRect(view, outRect)) {
+                touchFallbackRect(view, outRect);
+                if (!outRect.intersect(visible)) {
+                    int x = visible.centerX(), y = visible.centerY();
+                    outRect.set(x, y, x + 1, y + 1);
+                }
+            }
         }
     }
 }

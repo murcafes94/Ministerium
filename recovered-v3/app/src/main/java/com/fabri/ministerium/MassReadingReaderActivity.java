@@ -68,14 +68,13 @@ public class MassReadingReaderActivity extends ThemedActivity {
         });
         ReaderChrome.bindTheme(this, findViewById(R.id.btnReaderTheme));
         ReaderChrome.bindGlobalMenu(this, findViewById(R.id.btnGlobalMenu));
-        ReaderChrome.attach(this, webView, findViewById(R.id.readerHeader), context(),
+        ReaderChrome.attachNavigation(this, webView, findViewById(R.id.readerHeader), context(),
                 new ReaderChrome.Navigator() {
                     @Override public boolean canPrevious() { return hasDate(-1); }
                     @Override public boolean canNext() { return hasDate(1); }
                     @Override public void previous() { moveDate(-1); }
                     @Override public void next() { moveDate(1); }
                 }, false);
-        ReaderChrome.bindMore(this, findViewById(R.id.btnReaderMore), webView, context());
         showReading();
     }
 

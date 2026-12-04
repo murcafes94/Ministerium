@@ -101,7 +101,7 @@ public class BibleReaderActivity extends ThemedActivity {
                 startActivity(new Intent(this, BibleSearchActivity.class)));
         ReaderChrome.bindTheme(this, findViewById(R.id.btnReaderTheme));
         ReaderChrome.bindGlobalMenu(this, findViewById(R.id.btnGlobalMenu));
-        ReaderChrome.attach(this, webView, findViewById(R.id.readerHeader), context(),
+        ReaderChrome.attachNavigation(this, webView, findViewById(R.id.readerHeader), context(),
                 new ReaderChrome.Navigator() {
                     @Override public boolean canPrevious() { return chapterIndex > 0 || bookIndex > 0; }
                     @Override public boolean canNext() { return chapterIndex + 1 < book.chapters.size() || bookIndex + 1 < books.size(); }

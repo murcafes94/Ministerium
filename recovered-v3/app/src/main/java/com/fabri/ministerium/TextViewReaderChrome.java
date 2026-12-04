@@ -8,6 +8,7 @@ import android.graphics.Typeface;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.BackgroundColorSpan;
+import android.text.style.ForegroundColorSpan;
 import android.view.ActionMode;
 import android.view.GestureDetector;
 import android.view.Menu;
@@ -24,7 +25,7 @@ import java.util.UUID;
 /** Contrato compartido para lectores basados en TextView. */
 public final class TextViewReaderChrome {
     private static final int HIGHLIGHT = 9401, NOTE = 9402, MEDITATION = 9403,
-            DICTIONARY = 9404, TRANSLATE = 9405, READ = 9406;
+            DICTIONARY = 9404, TRANSLATE = 9405, READ = 9406, REFERENCE = 9407;
 
     private TextViewReaderChrome() {}
 
@@ -32,8 +33,7 @@ public final class TextViewReaderChrome {
                               View header, ReaderContext context,
                               ReaderChrome.Navigator navigator) {
         applyPreferences(activity, content);
-        restoreHighlights(activity, content, context.sourceKey);
-        attachSelection(activity, content, context);
+        attachStudy(activity, content, context);
         attachGestures(activity, content, navigator);
         if (header != null) {
             header.animate().cancel();
@@ -111,23 +111,33 @@ public final class TextViewReaderChrome {
         });
     }
 
-    private static void attachSelection(Activity activity, TextView content,
-                                        ReaderContext context) {
+    static void attachStudy(Activity activity, TextView content, ReaderContext context) {
+        attachStudy(activity, content, context, StudyStore.forSource(activity, context.sourceKey));
+    }
+
+    static void attachStudy(Activity activity, TextView content, ReaderContext context,
+                            java.util.List<StudyEntry> annotations) {
+        for (StudyEntry entry : annotations) {
+            if (StudyEntry.HIGHLIGHT.equals(entry.type)) applyHighlight(content, entry);
+        }
         content.setTextIsSelectable(true);
+        content.setHighlightColor(Color.parseColor(ThemeUtils.isDark(activity) ? "#6B5728" : "#E2C66F"));
         content.setCustomSelectionActionModeCallback(new ActionMode.Callback() {
             @Override public boolean onCreateActionMode(ActionMode mode, Menu menu) {
                 addAction(menu, HIGHLIGHT, 90, "Subrayar",
-                        android.R.drawable.ic_menu_edit, MenuItem.SHOW_AS_ACTION_ALWAYS);
+                        android.R.drawable.ic_menu_edit, MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 addAction(menu, NOTE, 91, "Nota",
-                        android.R.drawable.ic_menu_save, MenuItem.SHOW_AS_ACTION_ALWAYS);
+                        android.R.drawable.ic_menu_save, MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 addAction(menu, DICTIONARY, 92, "Diccionario",
-                        android.R.drawable.ic_menu_search, MenuItem.SHOW_AS_ACTION_ALWAYS);
+                        android.R.drawable.ic_menu_search, MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 addAction(menu, MEDITATION, 93, "Reflexión",
                         android.R.drawable.ic_menu_info_details, MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 addAction(menu, TRANSLATE, 94, "Traducir",
                         android.R.drawable.ic_menu_set_as, MenuItem.SHOW_AS_ACTION_IF_ROOM);
-                addAction(menu, READ, 95, "Leer",
+                if (context.allowTts) addAction(menu, READ, 95, "Leer",
                         android.R.drawable.ic_lock_silent_mode_off, MenuItem.SHOW_AS_ACTION_IF_ROOM);
+                addAction(menu, REFERENCE, 96, "Buscar referencia",
+                        android.R.drawable.ic_menu_search, MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 return true;
             }
 
@@ -137,13 +147,13 @@ public final class TextViewReaderChrome {
 
             @Override public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
                 int id = item.getItemId();
-                if (id < HIGHLIGHT || id > READ) return false;
+                if (id < HIGHLIGHT || id > REFERENCE) return false;
                 int start = Math.max(0, content.getSelectionStart());
                 int end = Math.max(start, content.getSelectionEnd());
                 if (end <= start) return true;
                 String selected = content.getText().subSequence(start, end).toString().trim();
                 if (selected.isEmpty()) return true;
-                if (id == HIGHLIGHT) chooseHighlight(activity, content, context, selected);
+                if (id == HIGHLIGHT) chooseHighlight(activity, content, context, start, end);
                 else if (id == NOTE || id == MEDITATION) {
                     activity.startActivity(new Intent(activity, StudyEditorActivity.class)
                             .putExtra(StudyEditorActivity.EXTRA_TYPE,
@@ -157,6 +167,8 @@ public final class TextViewReaderChrome {
                     DictionarySelectionHelper.showDictionary(activity, selected);
                 } else if (id == TRANSLATE) {
                     DictionarySelectionHelper.showTranslator(activity, selected);
+                } else if (id == REFERENCE) {
+                    UniversalSelectionMenu.showReferenceSearch(activity, selected);
                 } else {
                     ReaderTtsController.speakSelection(activity, selected);
                 }
@@ -177,7 +189,8 @@ public final class TextViewReaderChrome {
     }
 
     private static void chooseHighlight(Activity activity, TextView content,
-                                        ReaderContext context, String selected) {
+                                        ReaderContext context, int start, int end) {
+        String selected = content.getText().subSequence(start, end).toString();
         String[] names = {"Amarillo", "Verde", "Azul", "Rojo", "Gris"};
         String[] keys = {"yellow", "green", "blue", "red", "gray"};
         new AlertDialog.Builder(activity).setTitle("Color del subrayado")
@@ -190,29 +203,37 @@ public final class TextViewReaderChrome {
                     entry.sourceKey = context.sourceKey;
                     entry.reference = context.reference;
                     entry.title = context.title;
+                    entry.contentId = context.contentId;
                     entry.quote = selected;
+                    entry.anchorText = selected;
+                    entry.semanticUnitId = context.sourceKey;
+                    entry.startOffset = start;
+                    entry.endOffset = end;
                     entry.color = keys[which];
-                    StudyStore.save(activity, entry);
-                    applyHighlight(content, selected, color(keys[which]));
+                    if (!StudyStore.save(activity, entry)) {
+                        Toast.makeText(activity, "No se pudo guardar el subrayado.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    applyHighlight(content, entry);
                     Toast.makeText(activity, "Subrayado guardado en Mi estudio.",
                             Toast.LENGTH_SHORT).show();
                 }).setNegativeButton("Cancelar", null).show();
     }
 
-    private static void restoreHighlights(Activity activity, TextView content,
-                                          String sourceKey) {
-        for (StudyEntry entry : StudyStore.forSource(activity, sourceKey)) {
-            if (StudyEntry.HIGHLIGHT.equals(entry.type)) {
-                applyHighlight(content, entry.quote, color(entry.color));
-            }
-        }
-    }
-
-    private static void applyHighlight(TextView content, String quote, int color) {
+    static void applyHighlight(TextView content, StudyEntry entry) {
         SpannableString text = new SpannableString(content.getText());
-        int start = text.toString().indexOf(quote);
+        String quote = entry.anchorText.isEmpty() ? entry.quote : entry.anchorText;
+        if (quote.isEmpty()) return;
+        int start = entry.startOffset;
+        if (start < 0 || start + quote.length() > text.length()
+                || !text.toString().startsWith(quote, start)) {
+            start = text.toString().indexOf(quote);
+        }
         if (start < 0) return;
-        text.setSpan(new BackgroundColorSpan(color), start, start + quote.length(),
+        int end = start + quote.length();
+        text.setSpan(new BackgroundColorSpan(color(entry.color)), start, end,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new ForegroundColorSpan(Color.rgb(35, 31, 27)), start, end,
                 Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         content.setText(text);
     }

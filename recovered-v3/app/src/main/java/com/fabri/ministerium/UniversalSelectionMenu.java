@@ -49,18 +49,7 @@ public final class UniversalSelectionMenu {
         webView.addJavascriptInterface(new StudyBridge(activity, webView, context), "MinisteriumStudy");
         reader.setSelectionActionHandler(new MinisteriumWebView.SelectionActionHandler() {
             @Override public void populate(Menu menu) {
-                add(menu, HIGHLIGHT, "Resaltar");
-                add(menu, NOTE, "Nota");
-                add(menu, BOOKMARK, "Marcador");
-                add(menu, DICTIONARY, "Diccionario");
-                SubMenu more = menu.addSubMenu(Menu.NONE, MORE, 120, "Más");
-                more.getItem().setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
-                add(more, SHARE, "Compartir");
-                add(more, MEDITATION, "Reflexión");
-                if ("Biblia".equalsIgnoreCase(context.category)) add(more, COMMENTARY, "Comentario");
-                add(more, CROSS_REFERENCE, "Buscar referencia");
-                add(more, TRANSLATE, "Traducir");
-                if (context.allowTts) add(more, READ_ALOUD, "Leer");
+                populateActions(menu, context);
             }
 
             @Override public boolean handle(ActionMode mode, MenuItem item) {
@@ -137,7 +126,24 @@ public final class UniversalSelectionMenu {
         });
     }
 
-    private static void showReferenceSearch(Activity activity, String selection) {
+    static void populateActions(Menu menu, ReaderContext context) {
+        add(menu, HIGHLIGHT, "Resaltar");
+        add(menu, NOTE, "Nota");
+        add(menu, BOOKMARK, "Marcador");
+        add(menu, DICTIONARY, "Diccionario");
+        MenuItem existing = menu.findItem(MORE);
+        SubMenu more = existing == null ? menu.addSubMenu(Menu.NONE, MORE, 120, "Más")
+                : existing.getSubMenu();
+        more.getItem().setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+        add(more, SHARE, "Compartir");
+        add(more, MEDITATION, "Reflexión");
+        if ("Biblia".equalsIgnoreCase(context.category)) add(more, COMMENTARY, "Comentario");
+        add(more, CROSS_REFERENCE, "Buscar referencia");
+        add(more, TRANSLATE, "Traducir");
+        if (context.allowTts) add(more, READ_ALOUD, "Leer");
+    }
+
+    static void showReferenceSearch(Activity activity, String selection) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         EditText query = new EditText(activity);
         query.setSingleLine(true);

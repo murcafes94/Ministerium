@@ -47,6 +47,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
     private lateinit var readerScroll: ScrollView
     private var restoredScroll = 0
     private val hymnSelection = Bundle()
+    private var studyEntries = emptyMap<String, List<StudyEntry>>()
     private lateinit var content: LinearLayout
     private lateinit var progress: ProgressBar
     private lateinit var status: TextView
@@ -294,20 +295,26 @@ class HoursV5ReaderActivity : ThemedActivity() {
 
     private fun render(document: HoursNativeDocument) {
         content.removeAllViews()
+        studyEntries = StudyStore.all(this).filter { StudyEntry.HIGHLIGHT == it.type }.groupBy { it.sourceKey }
         val sections = linkedMapOf<HoursBlockType, View>()
+        val occurrences = mutableMapOf<String, Int>()
         val navigable = setOf(HoursBlockType.HYMN, HoursBlockType.PSALMODY, HoursBlockType.READING,
             HoursBlockType.FIRST_READING, HoursBlockType.SECOND_READING, HoursBlockType.CANTICLE,
             HoursBlockType.INTERCESSIONS, HoursBlockType.PRAYER)
         document.blocks.forEachIndexed { position, block ->
             if (block.hymns.isNotEmpty()) {
-                hymnBlock(position.toString(), block.hymns)
+                val studySlot = uniqueStudySlot(block.hymns.joinToString("\n") { it.title }, occurrences)
+                hymnBlock(position.toString(), studySlot, block.hymns)
                 if (HoursBlockType.HYMN !in sections) sections[HoursBlockType.HYMN] = content.getChildAt(content.childCount - 1)
                 return@forEachIndexed
             }
             if (block.title.isEmpty() && block.body.isEmpty()) return@forEachIndexed
             if (block.type == HoursBlockType.HEADING && block.body.isBlank() &&
                 block.title.trim().equals(value(EXTRA_TITLE, ""), ignoreCase = true)) return@forEachIndexed
-            roleBlock(block.type, HoursPrayerTypography.title(block), block.body)
+            val studySlot = block.sectionId.ifBlank {
+                uniqueStudySlot("${block.type}\n${block.title}\n${block.body}", occurrences)
+            }
+            roleBlock(block.type, HoursPrayerTypography.title(block), block.body, studySlot)
             if (block.type in navigable && block.type !in sections) {
                 sections[block.type] = content.getChildAt(content.childCount - 1)
             }
@@ -328,7 +335,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
         readerScroll.post { readerScroll.scrollTo(0, restoredScroll) }
     }
 
-    private fun hymnBlock(slot: String, hymns: List<HoursHymn>) {
+    private fun hymnBlock(slot: String, studySlot: String, hymns: List<HoursHymn>) {
         val card = column().apply { NativeUi.readerPanel(this) }
         val body = text("", 16, R.color.ink, false).apply {
             NativeUi.readerBody(this@HoursV5ReaderActivity, this)
@@ -351,7 +358,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
                 choice.text = "A elección"
                 choice.contentDescription = "Elegir himno. Seleccionado: ${hymns[index].title}"
                 hymnTitle.text = hymns[index].title
-                body.text = styledBody(hymns[index].text, HoursBlockType.HYMN)
+                showHymn(body, studySlot, hymns[index])
             }
             select(selected)
             choice.setOnClickListener {
@@ -367,10 +374,49 @@ class HoursV5ReaderActivity : ThemedActivity() {
             card.addView(choice, LinearLayout.LayoutParams(-2, -2))
             card.addView(hymnTitle)
         } else {
-            body.text = styledBody(hymns.first().text, HoursBlockType.HYMN)
+            showHymn(body, studySlot, hymns.first())
         }
         card.addView(body)
         content.addView(card)
+    }
+
+    private fun showHymn(body: TextView, slot: String, hymn: HoursHymn) {
+        body.text = styledBody(hymn.text, HoursBlockType.HYMN)
+        bindStudy(body, "$slot:${studyId(hymn.title)}", refresh = true)
+    }
+
+    private fun bindStudy(view: TextView, slot: String, refresh: Boolean = false) {
+        val context = studyContext(slot)
+        val entries = if (refresh) StudyStore.forSource(this, context.sourceKey)
+            else studyEntries[context.sourceKey].orEmpty()
+        TextViewReaderChrome.attachStudy(this, view, context, entries)
+    }
+
+    private fun uniqueStudySlot(key: String, occurrences: MutableMap<String, Int>): String {
+        val id = studyId(key)
+        val occurrence = (occurrences[id] ?: 0) + 1
+        occurrences[id] = occurrence
+        return "$id:$occurrence"
+    }
+
+    private fun studyId(value: String): String =
+        java.util.UUID.nameUUIDFromBytes(value.toByteArray(Charsets.UTF_8)).toString()
+
+    private fun studyContext(slot: String): ReaderContext {
+        val daily = value(HoursDailyRepository.EXTRA_ASSET, "")
+        val identity = if (daily.isNotEmpty()) {
+            // Signed archive digests can change when a module is updated.
+            if (daily.startsWith(HoursDailyRepository.MODULE_PREFIX)) {
+                "module:" + daily.removePrefix(HoursDailyRepository.MODULE_PREFIX).substringAfter(':')
+            } else daily
+        } else listOf(EXTRA_VOLUME_ID, EXTRA_FILE_PATH, EXTRA_FRAGMENT, EXTRA_HOUR_KEY,
+            EXTRA_TEMPORAL_FILE_PATH, EXTRA_SAINT_VOLUME, EXTRA_COMMON_FILE_PATH,
+            EXTRA_COMMON_FRAGMENT).joinToString("\n") { value(it, "") } +
+            "\n" + intent.getIntExtra(EXTRA_SAINT_INDEX, -1)
+        val document = "hours-v5:" + studyId(identity)
+        val title = value(EXTRA_TITLE, "Liturgia de las Horas")
+        return ReaderContext("Liturgia de las Horas", "$document:$slot", document, title,
+            value(EXTRA_SUBTITLE, title), "Liturgia de las Horas", true, true)
     }
 
     private fun role(type: HoursBlockType): String = when (type) {
@@ -395,7 +441,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
         HoursPrayerTypography.format(body, type, color(R.color.wine),
             android.graphics.Color.parseColor(ReaderVisualPalette.from(this).muted))
 
-    private fun roleBlock(type: HoursBlockType, title: String, body: String) {
+    private fun roleBlock(type: HoursBlockType, title: String, body: String, studySlot: String? = null) {
         val card = column().apply { NativeUi.readerPanel(this) }
         if (title.isNotBlank()) {
             val size = if (type == HoursBlockType.HEADING) 17 else 19
@@ -405,6 +451,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
             card.addView(text("", 16, R.color.ink, false).apply {
                 NativeUi.readerBody(this@HoursV5ReaderActivity, this)
                 text = styledBody(body, type)
+                if (studySlot != null) bindStudy(this, studySlot)
                 if (title.isNotBlank()) setPadding(0, dp(4), 0, 0)
             })
         }

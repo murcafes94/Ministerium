@@ -1,3 +1,8 @@
+## 5.0.18-hybrid-preview
+
+- Horas V5 presenta el oficio con menos rótulos, rúbricas diferenciadas y un selector de himnos discreto.
+- Horas V5 reutiliza las acciones de estudio nativas y los lectores WebView mantienen un solo menú de selección por documento.
+
 ## Auditoría posterior a 5.0.17
 
 - Inventario reproducible de la fuente de referencia y propuesta de migración de la Liturgia de las Horas.
