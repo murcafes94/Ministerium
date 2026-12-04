@@ -1,0 +1,4 @@
+Ministerium Hybrid · 5.0.21 de prueba
+
+• El Oficio de lectura conserva la lectura y su responsorio como pareja al combinar el propio y el común.
+• El Invitatorio usa la antífona del común seleccionado si el propio carece de ella.

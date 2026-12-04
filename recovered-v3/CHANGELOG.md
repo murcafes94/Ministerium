@@ -1,3 +1,8 @@
+## 5.0.21-hybrid-preview
+
+- Horas conserva juntas las lecturas y sus responsorios al componer el propio y el común.
+- El Invitatorio recupera la antífona del común elegido cuando el propio carece de ella.
+
 ## 5.0.20-hybrid-preview
 
 - LH-12 permite gestionar un resaltado con un toque, también si se superpone a otro. Cambia su color, edita su nota, copia el texto y permite deshacer la eliminación.
