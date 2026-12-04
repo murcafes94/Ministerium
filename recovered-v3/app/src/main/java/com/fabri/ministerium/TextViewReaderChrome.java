@@ -33,8 +33,8 @@ public final class TextViewReaderChrome {
                               View header, ReaderContext context,
                               ReaderChrome.Navigator navigator) {
         applyPreferences(activity, content);
-        attachStudy(activity, content, context);
-        attachGestures(activity, content, navigator);
+        attachStudy(activity, content, context, StudyStore.forSource(activity, context.sourceKey),
+                gestures(activity, content, navigator));
         if (header != null) {
             header.animate().cancel();
             header.setVisibility(View.VISIBLE);
@@ -73,7 +73,7 @@ public final class TextViewReaderChrome {
         content.setLineSpacing(0, ReaderPreferences.lineHeight(activity));
     }
 
-    private static void attachGestures(Activity activity, TextView content,
+    private static View.OnTouchListener gestures(Activity activity, TextView content,
                                        ReaderChrome.Navigator navigator) {
         final float[] accumulated = {1f};
         ScaleGestureDetector scale = new ScaleGestureDetector(activity,
@@ -104,11 +104,11 @@ public final class TextViewReaderChrome {
                         return true;
                     }
                 });
-        content.setOnTouchListener((view, event) -> {
+        return (view, event) -> {
             scale.onTouchEvent(event);
             if (!scale.isInProgress()) gesture.onTouchEvent(event);
             return scale.isInProgress();
-        });
+        };
     }
 
     static void attachStudy(Activity activity, TextView content, ReaderContext context) {
@@ -117,6 +117,34 @@ public final class TextViewReaderChrome {
 
     static void attachStudy(Activity activity, TextView content, ReaderContext context,
                             java.util.List<StudyEntry> annotations) {
+        attachStudy(activity, content, context, annotations, null);
+    }
+
+    private static void attachStudy(Activity activity, TextView content, ReaderContext context,
+                                    java.util.List<StudyEntry> annotations,
+                                    View.OnTouchListener gestures) {
+        GestureDetector taps = new GestureDetector(activity, new GestureDetector.SimpleOnGestureListener() {
+            @Override public boolean onDown(MotionEvent event) { return true; }
+            @Override public boolean onSingleTapUp(MotionEvent event) {
+                if (content.hasSelection() || content.getLayout() == null) return false;
+                int offset = content.getOffsetForPosition(event.getX(), event.getY());
+                android.text.Layout layout = content.getLayout();
+                float x = event.getX() - content.getTotalPaddingLeft() + content.getScrollX();
+                float y = event.getY() - content.getTotalPaddingTop() + content.getScrollY();
+                int line = layout.getLineForVertical((int) y);
+                if (y < 0 || y >= layout.getHeight()
+                        || x < layout.getLineLeft(line) || x >= layout.getLineRight(line)) return false;
+                java.util.List<String> ids = highlightIdsAt(content.getText(), offset);
+                if (ids.isEmpty()) return false;
+                showHighlights(activity, content, context, ids);
+                return true;
+            }
+        });
+        content.setOnTouchListener((view, event) -> {
+            boolean handled = taps.onTouchEvent(event);
+            boolean navigating = gestures != null && gestures.onTouch(view, event);
+            return navigating || (event.getActionMasked() == MotionEvent.ACTION_UP && handled);
+        });
         for (StudyEntry entry : annotations) {
             if (StudyEntry.HIGHLIGHT.equals(entry.type)) applyHighlight(content, entry);
         }
@@ -191,10 +219,9 @@ public final class TextViewReaderChrome {
     private static void chooseHighlight(Activity activity, TextView content,
                                         ReaderContext context, int start, int end) {
         String selected = content.getText().subSequence(start, end).toString();
-        String[] names = {"Amarillo", "Verde", "Azul", "Rojo", "Gris"};
-        String[] keys = {"yellow", "green", "blue", "red", "gray"};
+
         new AlertDialog.Builder(activity).setTitle("Color del subrayado")
-                .setItems(names, (dialog, which) -> {
+                .setItems(COLOR_NAMES, (dialog, which) -> {
                     StudyEntry entry = new StudyEntry();
                     entry.id = UUID.randomUUID().toString();
                     entry.type = StudyEntry.HIGHLIGHT;
@@ -209,7 +236,7 @@ public final class TextViewReaderChrome {
                     entry.semanticUnitId = context.sourceKey;
                     entry.startOffset = start;
                     entry.endOffset = end;
-                    entry.color = keys[which];
+                    entry.color = COLOR_KEYS[which];
                     if (!StudyStore.save(activity, entry)) {
                         Toast.makeText(activity, "No se pudo guardar el subrayado.", Toast.LENGTH_SHORT).show();
                         return;
@@ -231,11 +258,127 @@ public final class TextViewReaderChrome {
         }
         if (start < 0) return;
         int end = start + quote.length();
-        text.setSpan(new BackgroundColorSpan(color(entry.color)), start, end,
+        if (!entry.id.isEmpty()) clearHighlight(text, entry.id);
+        text.setSpan(new HighlightBackground(entry.id, color(entry.color)), start, end,
                 Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        text.setSpan(new ForegroundColorSpan(Color.rgb(35, 31, 27)), start, end,
+        text.setSpan(new HighlightForeground(entry.id), start, end,
                 Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         content.setText(text);
+    }
+
+    private static final String[] COLOR_NAMES = {"Amarillo", "Verde", "Azul", "Rojo", "Gris"};
+    private static final String[] COLOR_KEYS = {"yellow", "green", "blue", "red", "gray"};
+
+    private static final class HighlightBackground extends BackgroundColorSpan {
+        final String id;
+        HighlightBackground(String id, int color) { super(color); this.id = id; }
+    }
+
+    private static final class HighlightForeground extends ForegroundColorSpan {
+        final String id;
+        HighlightForeground(String id) { super(Color.rgb(35, 31, 27)); this.id = id; }
+    }
+
+    static java.util.List<String> highlightIdsAt(CharSequence text, int offset) {
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        if (!(text instanceof android.text.Spanned) || offset < 0 || offset >= text.length()) return ids;
+        android.text.Spanned spans = (android.text.Spanned) text;
+        for (HighlightBackground span : spans.getSpans(offset, offset + 1, HighlightBackground.class)) {
+            ids.add(span.id);
+        }
+        return ids;
+    }
+
+    private static void clearHighlight(Spannable text, String id) {
+        for (HighlightBackground span : text.getSpans(0, text.length(), HighlightBackground.class)) {
+            if (id.equals(span.id)) text.removeSpan(span);
+        }
+        for (HighlightForeground span : text.getSpans(0, text.length(), HighlightForeground.class)) {
+            if (id.equals(span.id)) text.removeSpan(span);
+        }
+    }
+
+    static StudyEntry deleteHighlight(Activity activity, TextView content, String id) {
+        StudyEntry deleted = StudyStore.delete(activity, id);
+        if (deleted != null) {
+            SpannableString text = new SpannableString(content.getText());
+            clearHighlight(text, id);
+            content.setText(text);
+        }
+        return deleted;
+    }
+
+    static boolean saveHighlight(Activity activity, TextView content, StudyEntry entry) {
+        if (!StudyStore.save(activity, entry)) return false;
+        applyHighlight(content, entry);
+        return true;
+    }
+
+    private static void showHighlights(Activity activity, TextView content, ReaderContext context,
+                                       java.util.List<String> ids) {
+        java.util.List<StudyEntry> entries = new java.util.ArrayList<>();
+        for (StudyEntry entry : StudyStore.forSource(activity, context.sourceKey)) {
+            if (ids.contains(entry.id) && StudyEntry.HIGHLIGHT.equals(entry.type)) entries.add(entry);
+        }
+        if (entries.size() == 1) showHighlight(activity, content, entries.get(0));
+        else if (!entries.isEmpty()) {
+            String[] labels = new String[entries.size()];
+            for (int i = 0; i < labels.length; i++) {
+                StudyEntry entry = entries.get(i);
+                String quote = entry.quote.replaceAll("\\s+", " ").trim();
+                labels[i] = (i + 1) + ". " + (quote.length() > 100 ? quote.substring(0, 100) + "…" : quote);
+            }
+            new AlertDialog.Builder(activity).setTitle("Elegir subrayado")
+                    .setItems(labels, (dialog, which) -> showHighlight(activity, content, entries.get(which)))
+                    .setNegativeButton("Cancelar", null).show();
+        }
+    }
+
+    private static void showHighlight(Activity activity, TextView content, StudyEntry entry) {
+        new AlertDialog.Builder(activity).setTitle("Subrayado")
+                .setItems(new String[]{"Cambiar color", entry.body.isEmpty() ? "Añadir nota" : "Editar nota",
+                                "Copiar fragmento", "Eliminar subrayado"}, (dialog, which) -> {
+                    switch (which) {
+                        case 0:
+                            new AlertDialog.Builder(activity).setTitle("Color del subrayado")
+                                    .setItems(COLOR_NAMES, (colors, index) -> {
+                                        entry.color = COLOR_KEYS[index];
+                                        if (!saveHighlight(activity, content, entry)) showSaveError(activity);
+                                    }).setNegativeButton("Cancelar", null).show();
+                            break;
+                        case 1:
+                            android.widget.EditText input = new android.widget.EditText(activity);
+                            input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                                    | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+                            input.setText(entry.body);
+                            new AlertDialog.Builder(activity).setTitle("Nota del subrayado").setView(input)
+                                    .setPositiveButton("Guardar", (editor, action) -> {
+                                        entry.body = input.getText().toString();
+                                        if (!saveHighlight(activity, content, entry)) showSaveError(activity);
+                                    }).setNegativeButton("Cancelar", null).show();
+                            break;
+                        case 2:
+                            android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
+                                    activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                            if (clipboard != null) clipboard.setPrimaryClip(
+                                    android.content.ClipData.newPlainText("Subrayado", entry.quote));
+                            break;
+                        case 3:
+                            StudyEntry deleted = deleteHighlight(activity, content, entry.id);
+                            if (deleted == null) showSaveError(activity);
+                            else new AlertDialog.Builder(activity).setMessage("Subrayado eliminado.")
+                                    .setPositiveButton("Deshacer", (undo, action) -> {
+                                        if (!saveHighlight(activity, content, deleted)) showSaveError(activity);
+                                    }).setNegativeButton("Cerrar", null).show();
+                            break;
+                        default:
+                            break;
+                    }
+                }).setNegativeButton("Cancelar", null).show();
+    }
+
+    private static void showSaveError(Activity activity) {
+        Toast.makeText(activity, "No se pudo guardar el cambio.", Toast.LENGTH_SHORT).show();
     }
 
     private static int color(String key) {
