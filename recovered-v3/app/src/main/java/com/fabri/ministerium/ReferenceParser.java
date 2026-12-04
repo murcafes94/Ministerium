@@ -78,7 +78,7 @@ public final class ReferenceParser {
         }
     }
 
-    private static int findBook(List<BibleRepository.Book> books, String value) {
+    static int findBook(List<BibleRepository.Book> books, String value) {
         String wanted = normalize(value).replaceFirst("^(libro|evangelio segun san|carta a los) ", "");
         if ("sal".equals(wanted) || "salmo".equals(wanted)) wanted = "salmos";
         if ("juan".equals(wanted)) wanted = "jn";

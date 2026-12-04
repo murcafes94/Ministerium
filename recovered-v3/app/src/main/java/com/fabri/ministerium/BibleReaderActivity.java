@@ -8,6 +8,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.Html;
 import android.text.Spanned;
+import android.text.SpannableString;
+import android.text.method.LinkMovementMethod;
+import android.text.style.ClickableSpan;
+import android.text.style.URLSpan;
 import android.view.ViewGroup;
 import android.webkit.WebResourceRequest;
 import android.webkit.JavascriptInterface;
@@ -41,6 +45,8 @@ public class BibleReaderActivity extends ThemedActivity {
     private String pendingQuote = "";
     private String pendingFind = "";
     private String pendingVerse = "";
+    private java.util.ArrayList<Integer> pendingReferenceVerses;
+    private static final String EXTRA_REFERENCE_VERSES = "reference_verses";
     private int pendingScrollY;
     private String planId = "";
     private int planDay;
@@ -56,7 +62,17 @@ public class BibleReaderActivity extends ThemedActivity {
             if (pendingQuote == null) pendingQuote = "";
             pendingFind = value(getIntent().getStringExtra(EXTRA_FIND_TEXT));
             pendingVerse = value(getIntent().getStringExtra(EXTRA_SCROLL_VERSE));
-            pendingScrollY = getIntent().getIntExtra("restore_scroll_y", 0);
+            pendingReferenceVerses = getIntent().getIntegerArrayListExtra(EXTRA_REFERENCE_VERSES);
+            if (savedInstanceState != null) {
+                bookIndex = savedInstanceState.getInt(EXTRA_BOOK_INDEX);
+                book = books.get(bookIndex);
+                chapterIndex = savedInstanceState.getInt(EXTRA_CHAPTER_INDEX);
+                pendingReferenceVerses = null;
+                pendingVerse = "";
+                pendingQuote = "";
+                pendingFind = "";
+            }
+            pendingScrollY = savedInstanceState != null ? savedInstanceState.getInt("restore_scroll_y") : getIntent().getIntExtra("restore_scroll_y", 0);
             planId = value(getIntent().getStringExtra(EXTRA_PLAN_ID));
             planDay = getIntent().getIntExtra(EXTRA_PLAN_DAY, 0);
             extractedRoot = EpubUtils.ensureExtracted(this, HoursRepository.BIBLE);
@@ -83,7 +99,10 @@ public class BibleReaderActivity extends ThemedActivity {
                     ReadingMarkerUtils.scrollToQuote(webView, pendingQuote);
                     pendingQuote = "";
                 }
-                if (!pendingVerse.isEmpty()) {
+                if (pendingReferenceVerses != null) {
+                    focusVerses(new org.json.JSONArray(pendingReferenceVerses));
+                    pendingReferenceVerses = null;
+                } else if (!pendingVerse.isEmpty()) {
                     scrollToVerse(pendingVerse);
                     pendingVerse = "";
                 } else if (!pendingFind.isEmpty()) {
@@ -162,11 +181,32 @@ public class BibleReaderActivity extends ThemedActivity {
         showChapter();
     }
     private void scrollToVerse(String value) {
-        String script = "(function(v){var a=[].slice.call(document.querySelectorAll('#ministerium-chapter sup[id]'));"
-                + "for(var i=0;i<a.length;i++){if(a[i].textContent.trim()==v){"
-                + "a[i].scrollIntoView({block:'center'});a[i].style.background='#F6E58D';return true;}}return false;})("
-                + org.json.JSONObject.quote(value) + ")";
-        webView.evaluateJavascript(script, result -> { if (!"true".equals(result)) Toast.makeText(this, "No se encontró ese versículo en el capítulo.", Toast.LENGTH_SHORT).show(); });
+        focusVerses(new org.json.JSONArray().put(value));
+    }
+
+    private void focusVerses(org.json.JSONArray verses) {
+        String script = "(function(v){var found=false,ranges=[],marked=[],"
+                + "a=[].slice.call(document.querySelectorAll('#ministerium-chapter sup[id^=v]'));"
+                + "v.forEach(function(n){var i=a.findIndex(function(m){return m.textContent.trim()==String(n);});"
+                + "if(i<0)return;var m=a[i];if(!found){m.scrollIntoView({block:'center'});found=true;}"
+                + "m.classList.add('ministerium-reference-marker');marked.push(m);"
+                + "var r=document.createRange();r.setStartBefore(m);"
+                + "if(a[i+1])r.setEndBefore(a[i+1]);else r.setEndAfter(m.parentNode);ranges.push(r);});"
+                + "if(window.Highlight&&CSS.highlights)CSS.highlights.set('ministerium-reference',new Highlight(...ranges));"
+                + "setTimeout(function(){marked.forEach(function(m){m.classList.remove('ministerium-reference-marker');});"
+                + "if(CSS.highlights)CSS.highlights.delete('ministerium-reference');},5500);return found;})("
+                + verses + ")";
+        webView.evaluateJavascript(script, result -> {
+            if (!"true".equals(result)) Toast.makeText(this,
+                    "No se encontró ese versículo en el capítulo.", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putInt(EXTRA_BOOK_INDEX, bookIndex);
+        state.putInt(EXTRA_CHAPTER_INDEX, chapterIndex);
+        if (webView != null) state.putInt("restore_scroll_y", webView.getScrollY());
     }
     private void scrollToText(String value) {
         String script = "(function(q){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;"
@@ -195,16 +235,17 @@ public class BibleReaderActivity extends ThemedActivity {
     private boolean handleLink(String url) {
         if (url == null) return false;
         Uri uri = Uri.parse(url); String fragment = uri.getFragment();
-        if (fragment == null || (!(fragment.endsWith("ref")) && !fragment.matches("m\\d+"))) return false;
+        if (!"file".equals(uri.getScheme()) || uri.getPath() == null || extractedRoot == null
+                || fragment == null || (!(fragment.endsWith("ref")) && !fragment.matches("m\\d+"))) return false;
         try {
             File target = new File(uri.getPath());
-            if (!target.getCanonicalPath().startsWith(extractedRoot.getCanonicalPath())) return true;
+            if (!target.getCanonicalPath().startsWith(extractedRoot.getCanonicalPath() + File.separator)) return true;
             String html = readText(target);
-            showIntegratedNote(fragment.matches("m\\d+") ? "Referencias relacionadas" : "Comentario", extractBlock(html, fragment));
+            showIntegratedNote(fragment.matches("m\\d+"), extractBlock(html, fragment));
         } catch (Exception error) { Toast.makeText(this, "No se pudo abrir esta nota.", Toast.LENGTH_SHORT).show(); }
         return true;
     }
-    private String extractBlock(String html, String fragment) {
+    static String extractBlock(String html, String fragment) {
         int marker = html.indexOf("id=\"" + fragment + "\""); if (marker < 0) return "Nota no encontrada.";
         int start = html.lastIndexOf("<p", marker); if (start < 0) start = marker;
         int end;
@@ -223,16 +264,89 @@ public class BibleReaderActivity extends ThemedActivity {
         }
         return new String(output.toByteArray(), StandardCharsets.UTF_8);
     }
-    private void showIntegratedNote(String title, String html) {
+    private void showIntegratedNote(boolean related, String html) {
         Spanned content = Build.VERSION.SDK_INT >= 24 ? Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY) : Html.fromHtml(html);
         TextView text = new TextView(this); int pad = (int) (20 * getResources().getDisplayMetrics().density);
         text.setPadding(pad, pad, pad, pad); text.setText(content); text.setTextSize(17); text.setTextColor(getResources().getColor(R.color.ink));
         ScrollView scroll = new ScrollView(this); scroll.addView(text, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        new AlertDialog.Builder(this).setTitle(title).setView(scroll).setPositiveButton("Cerrar", null).show();
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(related ? "Referencias relacionadas" : "Comentario")
+                .setView(scroll).setPositiveButton("Cerrar", null).create();
+        if (related) {
+            text.setText(linkReferences(content, books, citation -> previewReference(citation, dialog)));
+            text.setLinkTextColor(Color.parseColor(ReaderVisualPalette.from(this).accent));
+            text.setMovementMethod(LinkMovementMethod.getInstance());
+        }
+        dialog.show();
+    }
+
+    interface ReferenceClick {
+        void open(BibleRelatedReferences.Citation citation);
+    }
+
+    static SpannableString linkReferences(Spanned content, List<BibleRepository.Book> books,
+                                          ReferenceClick open) {
+        SpannableString linked = new SpannableString(content);
+        BibleRelatedReferences parser = new BibleRelatedReferences(books);
+        URLSpan[] anchors = content.getSpans(0, content.length(), URLSpan.class);
+        java.util.Arrays.sort(anchors, (first, second) -> Integer.compare(content.getSpanStart(first), content.getSpanStart(second)));
+        for (URLSpan anchor : anchors) {
+            int start = content.getSpanStart(anchor);
+            int end = content.getSpanEnd(anchor);
+            linked.removeSpan(anchor);
+            BibleRelatedReferences.Citation citation = parser.parse(
+                    content.subSequence(start, end).toString(), anchor.getURL());
+            if (citation == null) {
+                android.util.Log.w("BibleReferences", "Referencia no interpretada: "
+                        + content.subSequence(start, end));
+                continue;
+            }
+            linked.setSpan(new ClickableSpan() {
+                @Override public void onClick(android.view.View view) { open.open(citation); }
+            }, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return linked;
+    }
+
+    private void previewReference(BibleRelatedReferences.Citation citation, AlertDialog origin) {
+        BibleRelatedReferences.Passage passage;
+        try {
+            passage = BibleRelatedReferences.load(extractedRoot, books, citation);
+        } catch (Exception error) {
+            android.util.Log.w("BibleReferences", "Error al leer referencia local: " + citation.original, error);
+            passage = null;
+        }
+        if (passage == null) {
+            android.util.Log.w("BibleReferences", "Referencia sin destino en la edición: " + citation.original);
+            Toast.makeText(this, "Referencia sin destino verificado en esta edición.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        BibleRelatedReferences.Passage target = passage;
+        TextView preview = new TextView(this);
+        NativeUi.readerBody(this, preview);
+        int pad = NativeUi.dp(this, 20);
+        preview.setPadding(pad, pad, pad, pad);
+        StringBuilder body = new StringBuilder();
+        for (java.util.Map.Entry<Integer, String> verse : target.verses.entrySet()) {
+            if (body.length() > 0) body.append("\n\n");
+            body.append(verse.getKey()).append("  ").append(verse.getValue());
+        }
+        preview.setText(body);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(preview);
+        new AlertDialog.Builder(this).setTitle(citation.original).setView(scroll)
+                .setNegativeButton("Volver", null).setPositiveButton("Abrir pasaje", (dialog, action) -> {
+                    origin.dismiss();
+                    startActivity(new Intent(this, BibleReaderActivity.class)
+                            .putExtra(EXTRA_BOOK_INDEX, citation.bookIndex)
+                            .putExtra(EXTRA_CHAPTER_INDEX, target.chapterIndex)
+                            .putIntegerArrayListExtra(EXTRA_REFERENCE_VERSES,
+                                    new java.util.ArrayList<>(target.verses.keySet())));
+                }).show();
     }
     private void applyStyle() {
         boolean dark = ThemeUtils.isDark(this); String bg = dark ? "#26211E" : "#FFFDF7"; String ink = dark ? "#F3EDE4" : "#2A2521"; String gold = dark ? "#E1C57A" : "#772233";
-        String css = "html,body{background:" + bg + "!important;color:" + ink + "!important;width:100%;max-width:none}body{font-family:serif;line-height:1.65;padding:24px;margin:0;box-sizing:border-box;overflow-wrap:anywhere}body *{color:" + ink + "!important;-webkit-text-fill-color:" + ink + "!important;max-width:100%;box-sizing:border-box}img,table{max-width:100%!important;height:auto!important}a,a *{color:" + gold + "!important;-webkit-text-fill-color:" + gold + "!important}h1,h2,h3,.capital,.salmocapital1{color:" + gold + "!important;-webkit-text-fill-color:" + gold + "!important}.ministerium-highlight{background:#F6E58D!important;color:#231F1B!important;-webkit-text-fill-color:#231F1B!important;padding:1px 2px;border-radius:2px}@media(min-width:700px){body{padding-left:48px;padding-right:48px}}@media(min-width:1100px){body{padding-left:64px;padding-right:64px}}";
+        String css = "html,body{background:" + bg + "!important;color:" + ink + "!important;width:100%;max-width:none}body{font-family:serif;line-height:1.65;padding:24px;margin:0;box-sizing:border-box;overflow-wrap:anywhere}body *{color:" + ink + "!important;-webkit-text-fill-color:" + ink + "!important;max-width:100%;box-sizing:border-box}img,table{max-width:100%!important;height:auto!important}a,a *{color:" + gold + "!important;-webkit-text-fill-color:" + gold + "!important}h1,h2,h3,.capital,.salmocapital1{color:" + gold + "!important;-webkit-text-fill-color:" + gold + "!important}.ministerium-reference-marker{background:#F6E58D!important;color:#231F1B!important;-webkit-text-fill-color:#231F1B!important}::highlight(ministerium-reference){background:#F6E58D;color:#231F1B}.ministerium-highlight{background:#F6E58D!important;color:#231F1B!important;-webkit-text-fill-color:#231F1B!important;padding:1px 2px;border-radius:2px}@media(min-width:700px){body{padding-left:48px;padding-right:48px}}@media(min-width:1100px){body{padding-left:64px;padding-right:64px}}";
         webView.evaluateJavascript("(function(){var s=document.getElementById('ministerium-style');if(!s){s=document.createElement('style');s.id='ministerium-style';document.head.appendChild(s);}s.innerHTML=" + org.json.JSONObject.quote(css) + ";})()", null);
     }
     private ReaderContext context() {
