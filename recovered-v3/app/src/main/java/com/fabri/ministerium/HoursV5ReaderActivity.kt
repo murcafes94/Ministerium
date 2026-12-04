@@ -265,7 +265,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
                     progress.visibility = View.GONE
                     status.text = "No se pudo abrir este oficio sin conexión."
                     roleBlock(
-                        "ESTADO",
+                        HoursBlockType.HEADING,
                         "Contenido no disponible",
                         "Ministerium no sustituirá este oficio con contenido de otra celebración."
                     )
@@ -304,11 +304,10 @@ class HoursV5ReaderActivity : ThemedActivity() {
                 if (HoursBlockType.HYMN !in sections) sections[HoursBlockType.HYMN] = content.getChildAt(content.childCount - 1)
                 return@forEachIndexed
             }
-            val role = role(block.type)
             if (block.title.isEmpty() && block.body.isEmpty()) return@forEachIndexed
             if (block.type == HoursBlockType.HEADING && block.body.isBlank() &&
                 block.title.trim().equals(value(EXTRA_TITLE, ""), ignoreCase = true)) return@forEachIndexed
-            roleBlock(role, block.title, block.body)
+            roleBlock(block.type, HoursPrayerTypography.title(block), block.body)
             if (block.type in navigable && block.type !in sections) {
                 sections[block.type] = content.getChildAt(content.childCount - 1)
             }
@@ -336,13 +335,23 @@ class HoursV5ReaderActivity : ThemedActivity() {
         }
         card.addView(text("Himno", 18, R.color.wine, true))
         if (hymns.size > 1) {
-            val choice = android.widget.Button(this).apply { isAllCaps = false }
+            val choice = android.widget.Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+                isAllCaps = false
+                setTextColor(color(R.color.wine))
+                minHeight = dp(48)
+                minimumHeight = dp(48)
+                contentDescription = "Elegir himno"
+            }
+            val hymnTitle = text("", 16, R.color.ink, true)
+            hymnTitle.setTextColor(android.graphics.Color.parseColor(ReaderVisualPalette.from(this).ink))
             var selected = hymnSelection.getInt(slot).coerceIn(hymns.indices)
             fun select(index: Int) {
                 selected = index
                 hymnSelection.putInt(slot, index)
-                choice.text = "Elegir himno · ${hymns[index].title}"
-                body.text = hymns[index].text
+                choice.text = "A elección"
+                choice.contentDescription = "Elegir himno. Seleccionado: ${hymns[index].title}"
+                hymnTitle.text = hymns[index].title
+                body.text = styledBody(hymns[index].text, HoursBlockType.HYMN)
             }
             select(selected)
             choice.setOnClickListener {
@@ -355,9 +364,10 @@ class HoursV5ReaderActivity : ThemedActivity() {
                     .setNegativeButton("Cerrar", null)
                     .show()
             }
-            card.addView(choice)
+            card.addView(choice, LinearLayout.LayoutParams(-2, -2))
+            card.addView(hymnTitle)
         } else {
-            body.text = hymns.first().text
+            body.text = styledBody(hymns.first().text, HoursBlockType.HYMN)
         }
         card.addView(body)
         content.addView(card)
@@ -381,43 +391,29 @@ class HoursV5ReaderActivity : ThemedActivity() {
         HoursBlockType.TEXT -> "TEXTO"
     }
 
-    private fun roleBlock(role: String, title: String, body: String) {
-        val card = column().apply {
-            NativeUi.readerPanel(this)
-        }
+    private fun styledBody(body: String, type: HoursBlockType): CharSequence =
+        HoursPrayerTypography.format(body, type, color(R.color.wine),
+            android.graphics.Color.parseColor(ReaderVisualPalette.from(this).muted))
 
-        if (role != "TEXTO" && role != "SECCIÓN" &&
-            !role.equals(title.trim(), ignoreCase = true)) {
-            card.addView(text(role, 10, R.color.muted, true).apply {
-                letterSpacing = .10f
-            })
+    private fun roleBlock(type: HoursBlockType, title: String, body: String) {
+        val card = column().apply { NativeUi.readerPanel(this) }
+        if (title.isNotBlank()) {
+            val size = if (type == HoursBlockType.HEADING) 17 else 19
+            card.addView(text(title, size, R.color.wine, true))
         }
-
-        if (title.trim().isNotEmpty()) {
-            card.addView(text(title.trim(), 18, R.color.wine, true).apply {
-                setPadding(0, dp(3), 0, 0)
-            })
-        }
-
-        if (body.trim().isNotEmpty()) {
-            card.addView(text(body.trim(), 16, R.color.ink, false).apply {
-                setPadding(0, dp(7), 0, 0)
+        if (body.isNotBlank()) {
+            card.addView(text("", 16, R.color.ink, false).apply {
                 NativeUi.readerBody(this@HoursV5ReaderActivity, this)
-                if (role == "RÚBRICA" || role == "REFERENCIA BÍBLICA") {
-                    setTextColor(color(R.color.wine))
-                    setTypeface(typeface, Typeface.ITALIC)
-                }
+                text = styledBody(body, type)
+                if (title.isNotBlank()) setPadding(0, dp(4), 0, 0)
             })
         }
-
-        content.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
-            setMargins(0, 0, 0, dp(2))
-        })
+        content.addView(card, LinearLayout.LayoutParams(-1, -2))
     }
 
     private fun addEmptyState() {
         roleBlock(
-            "ESTADO",
+            HoursBlockType.HEADING,
             "Oficio sin contenido legible",
             "La estructura se mantuvo aislada para evitar mezclar temporal, santoral o comunes incorrectos."
         )
