@@ -42,7 +42,9 @@ public final class DailyHoursRepository {
             File root = EpubUtils.ensureExtracted(context, office.volume);
             String section = SaintOfficeRepository.saintSection(toc, office.tocIndex, day,
                     read(new File(root, day.filePath)));
-            inlineTargets(day.filePath, section).forEach(links::putIfAbsent);
+            for (Map.Entry<String, Target> target : inlineTargets(day.filePath, section).entrySet()) {
+                if (!links.containsKey(target.getKey())) links.put(target.getKey(), target.getValue());
+            }
         }
         Target invitatory = first(links.get("IN"),
                 targetFromToc(toc, office.tocIndex, "INVITATORIO"),
@@ -202,7 +204,9 @@ public final class DailyHoursRepository {
         Matcher headings = INLINE_HEADING.matcher(section);
         while (headings.find()) {
             String key = inlineKey(headings.group(2));
-            if (!key.isEmpty()) targets.putIfAbsent(key, new Target(path, headings.group(1)));
+            if (!key.isEmpty() && !targets.containsKey(key)) {
+                targets.put(key, new Target(path, headings.group(1)));
+            }
         }
         return targets;
     }
