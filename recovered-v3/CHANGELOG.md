@@ -1,3 +1,8 @@
+## 5.0.25-hybrid-preview
+
+- Añade Lectio divina personal y un diario local independiente con siete etapas opcionales.
+- Integra la selección de pasajes, las lecturas locales y No molestar de sesión.
+
 ## 5.0.24-hybrid-preview
 
 - Ajustes tipográficos independientes de párrafos, versos, estrofas y unidades de Horas.

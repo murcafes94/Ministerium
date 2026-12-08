@@ -1,0 +1,4 @@
+Ministerium Hybrid · 5.0.25 de prueba
+
+• Lectio divina personal desde Inicio, Biblia, calendario y lecturas.
+• Diario local de siete etapas opcionales, con guardado automático, búsqueda y exportación.
