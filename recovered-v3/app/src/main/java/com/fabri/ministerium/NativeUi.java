@@ -2,7 +2,6 @@ package com.fabri.ministerium;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.Gravity;
@@ -59,7 +58,7 @@ public final class NativeUi {
             settings.setBackgroundResource(R.drawable.bg_button_secondary);
             settings.setContentDescription("Preferencias de lectura");
             settings.setFocusable(true);
-            settings.setOnClickListener(v -> activity.startActivity(new Intent(activity, ReaderSettingsActivity.class)));
+            settings.setOnClickListener(v -> ReaderQuickSettings.show(activity));
             row.addView(settings, new LinearLayout.LayoutParams(dp(activity, 48), dp(activity, 48)));
         }
         return row;

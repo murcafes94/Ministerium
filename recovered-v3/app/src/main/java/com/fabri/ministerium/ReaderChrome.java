@@ -55,11 +55,14 @@ public final class ReaderChrome {
 
     public static void bindTheme(Activity activity, View button) {
         if (button == null) return;
-        button.setOnClickListener(v -> {
-            ThemeUtils.setMode(activity, ThemeUtils.isDark(activity)
-                    ? ThemeUtils.LIGHT : ThemeUtils.DARK);
-            activity.recreate();
-        });
+        if (button instanceof android.widget.ImageView) {
+            ((android.widget.ImageView) button).setImageResource(R.drawable.ic_reader_aa);
+        } else if (button instanceof android.widget.TextView) {
+            ((android.widget.TextView) button).setText("Aa");
+            ((android.widget.TextView) button).setAllCaps(false);
+        }
+        button.setContentDescription("Preferencias de lectura");
+        button.setOnClickListener(v -> ReaderQuickSettings.show(activity));
     }
 
     public static void bindGlobalMenu(Activity activity, View button) {

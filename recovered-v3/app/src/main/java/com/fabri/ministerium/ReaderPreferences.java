@@ -118,7 +118,12 @@ public final class ReaderPreferences {
         applyInternal(context, webView, cssStack(familyFor(context, sourceKey)));
     }
 
-    private static void applyInternal(Context context, WebView webView, String family) {
+    static void preview(Context context, WebView webView) {
+        webView.getSettings().setTextZoom(textZoom(context));
+        applyCss(context, webView, cssFamily(context), true);
+    }
+
+    private static void applyCss(Context context, WebView webView, String family, boolean preview) {
         ReaderVisualPalette palette = ReaderVisualPalette.from(context);
         int horizontal = horizontalPaddingPx(context);
         int maximumColumn = maximumColumnWidthCss(context);
@@ -139,10 +144,22 @@ public final class ReaderPreferences {
                 + "font-weight:600!important;}"
                 + "@media(min-width:700px){body{padding-left:" + (horizontal + 12)
                 + "px!important;padding-right:" + (horizontal + 12) + "px!important;}}";
-        String script = "(function(){var s=document.getElementById('ministerium-reader-prefs');"
+        String capture = preview
+                ? "var n=document.elementFromPoint(innerWidth/2,Math.min(innerHeight/3,180));"
+                    + "var top=n?n.getBoundingClientRect().top:0;"
+                : "";
+        String restore = preview
+                ? "if(n)requestAnimationFrame(function(){if(document.contains(n))"
+                    + "scrollBy(0,n.getBoundingClientRect().top-top);});"
+                : "";
+        String script = "(function(){" + capture + "var s=document.getElementById('ministerium-reader-prefs');"
                 + "if(!s){s=document.createElement('style');s.id='ministerium-reader-prefs';document.head.appendChild(s);}"
-                + "s.innerHTML=" + JSONObject.quote(css) + ";})()";
+                + "s.textContent=" + JSONObject.quote(css) + ";" + restore + "})()";
         webView.evaluateJavascript(script, null);
+    }
+
+    private static void applyInternal(Context context, WebView webView, String family) {
+        applyCss(context, webView, family, false);
         ReaderEditorialEnhancer.apply(context, webView);
         SpanishGospelCanticleEnhancer.inject(webView);
         HoursSeasonFilter.apply(context, webView);

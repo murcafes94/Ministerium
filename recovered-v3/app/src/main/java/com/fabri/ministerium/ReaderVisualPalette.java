@@ -37,16 +37,16 @@ public final class ReaderVisualPalette {
         String mode = ThemeUtils.getMode(context);
         if (ThemeUtils.DARK.equals(mode) || ThemeUtils.isDark(context)) {
             return new ReaderVisualPalette(
-                    "#26211E", "#F3EDE4", "#C8BDB0", "#D9B96F",
+                    "#181A1D", "#E7E0D4", "#C8BDB0", "#E78D80",
                     "#594D43", "#332C28", "#6B5728", "#FFF7DF");
         }
         if (ThemeUtils.SEPIA.equals(mode)) {
             return new ReaderVisualPalette(
-                    "#F0E2C7", "#30261E", "#75604D", "#6E1D2A",
+                    "#F1E5CD", "#463B2B", "#75604D", "#963C30",
                     "#CDBB9C", "#E7D3B1", "#E2C66F", "#30261E");
         }
         return new ReaderVisualPalette(
-                "#FFFDF7", "#2A2521", "#6F665E", "#772233",
+                "#FFFFFF", "#262626", "#6F665E", "#96352C",
                 "#D9CDBE", "#F5EDDF", "#F6E58D", "#231F1B");
     }
 
