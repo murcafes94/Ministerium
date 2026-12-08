@@ -1,6 +1,7 @@
 package com.fabri.ministerium;
 
 public final class SearchResult {
+    public final int canonNumber;
     public final DocumentInfo document;
     public final BibleSearchRepository.Hit bible;
     public final PrayerEntry prayer;
@@ -21,6 +22,7 @@ public final class SearchResult {
     private final boolean magisterium;
 
     public SearchResult(DocumentInfo document, int pageIndex, String title, String snippet) {
+        this.canonNumber = -1;
         this.bible = null;
         this.document = document;
         this.prayer = null;
@@ -42,6 +44,7 @@ public final class SearchResult {
     }
 
     public SearchResult(PrayerEntry prayer, String snippet) {
+        this.canonNumber = -1;
         this.bible = null;
         this.document = null;
         this.prayer = prayer;
@@ -68,6 +71,7 @@ public final class SearchResult {
 
     public SearchResult(RitualDocument ritualDocument, RitualEntry ritualEntry,
                         int ritualIndex, String snippet) {
+        this.canonNumber = -1;
         this.bible = null;
         this.document = null;
         this.prayer = null;
@@ -93,6 +97,7 @@ public final class SearchResult {
     }
 
     public SearchResult(HoursVolume volume, int hoursIndex, String title, String snippet) {
+        this.canonNumber = -1;
         this.bible = null;
         this.document = null;
         this.prayer = null;
@@ -115,6 +120,7 @@ public final class SearchResult {
 
     public SearchResult(HoursVolume volume, String directFilePath, String title,
                         String sourceLabel, String findText, String snippet) {
+        this.canonNumber = -1;
         this.bible = null;
         this.document = null;
         this.prayer = null;
@@ -136,6 +142,7 @@ public final class SearchResult {
     }
 
     public SearchResult(LiturgicalDateHit hit) {
+        this.canonNumber = -1;
         this.bible = null;
         this.document = null;
         this.prayer = null;
@@ -157,6 +164,7 @@ public final class SearchResult {
     }
 
     public SearchResult(BibleSearchRepository.Hit bible) {
+        this.canonNumber = -1;
         this.bible = bible;
         this.document = null;
         this.prayer = null;
@@ -176,6 +184,26 @@ public final class SearchResult {
         this.sourceLabel = "";
         this.magisterium = false;
     }
+
+    private SearchResult(int canon, String snippet) {
+        this.canonNumber = canon;
+        this.bible = null;
+        this.document = null;
+        this.prayer = null;
+        this.ritualDocument = null;
+        this.ritualEntry = null;
+        this.hoursVolume = null;
+        this.hoursIndex = this.dateYear = this.dateMonth = this.dateDay = this.ritualIndex = this.pageIndex = -1;
+        this.title = "Canon " + canon;
+        this.snippet = snippet;
+        this.directFilePath = this.findText = "";
+        this.sourceLabel = "Código de Derecho Canónico";
+        this.magisterium = false;
+    }
+
+    public static SearchResult canon(int canon, String snippet) { return new SearchResult(canon, snippet); }
+
+    public boolean isCanon() { return canonNumber > 0; }
 
     public boolean isHours() {
         return hoursVolume != null;

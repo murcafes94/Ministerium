@@ -18,6 +18,8 @@
         android:usesCleartextTraffic="false"
         android:theme="@style/Theme.Ministerium">
 
+        <activity android:name=".BilingualHoursActivity" android:exported="false" />
+        <activity android:name=".BilingualHoursReaderActivity" android:exported="false" />
         <activity android:name=".PdfReaderActivity" android:exported="false" />
         <activity android:name=".AssetPdfReaderActivity" android:exported="false" />
         <activity android:name=".CanonCommentaryActivity" android:exported="false" />
@@ -65,8 +67,6 @@
         <activity android:name=".MyStudyActivity" android:exported="false" />
         <activity android:name=".StudyEditorActivity" android:exported="false" />
         <activity android:name=".StudyDeskActivity" android:exported="false" />
-        <activity android:name=".BilingualHoursActivity" android:exported="false" />
-        <activity android:name=".BilingualHoursReaderActivity" android:exported="false" />
         <activity android:name=".LatinHoursActivity" android:exported="false" />
         <activity android:name=".LatinHoursReaderActivity" android:exported="false" />
         <activity android:name=".MassReadingsActivity" android:exported="false" />

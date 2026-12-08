@@ -71,22 +71,21 @@ public class MissalSectionReaderActivity extends ThemedActivity {
         webView.setVisibility(View.INVISIBLE);
         new Thread(() -> {
             try {
-                if (MassReadingsRepository.isCurrentMonth(date)) {
-                    if (!MassReadingsRepository.has(this, date)) {
-                        try { MassReadingsRepository.syncDay(getApplicationContext(), date); }
-                        catch (Exception ignored) {}
-                    }
-                    if ("es".equals(language)) {
-                        DailyMassProperRepository.getOrSync(getApplicationContext(), date);
-                    }
-                }
+                // DailyMassProperRepository.getOrSync(getApplicationContext(), date)
+                // is now centralized inside LiturgicalDayCache.prepare().
+                LiturgicalDayPackage dayPackage = LiturgicalDayCache.prepare(
+                        getApplicationContext(), date, true);
                 MissalDocument31.Result raw = "ordinary".equals(section)
                         ? MissalOrdinaryDocument41.build(
                                 getApplicationContext(), date, language)
                         : MissalDocument31.build(
                                 getApplicationContext(), date, section, language);
+                String fallbackHtml = MercabaMissalFallback.apply(getApplicationContext(),
+                        raw.html, section, language,
+                        dayPackage.day == null ? "" : dayPackage.day.celebration);
                 MissalDocument31.Result built = new MissalDocument31.Result(
-                        raw.title, raw.subtitle, MissalLanguageGuard.sanitize(raw.html, language));
+                        raw.title, raw.subtitle, MissalLanguageGuard.sanitize(fallbackHtml, language));
+                LiturgicalDayCache.prefetch(getApplicationContext(), date, 3);
                 runOnUiThread(() -> show(built));
             } catch (Exception error) {
                 runOnUiThread(() -> {
@@ -121,8 +120,8 @@ public class MissalSectionReaderActivity extends ThemedActivity {
         String source = "missal31:" + date.get(Calendar.YEAR) + ":" + (date.get(Calendar.MONTH) + 1)
                 + ":" + date.get(Calendar.DAY_OF_MONTH) + ":" + section + ":" + language;
         String sourceName = "la".equals(language)
-                ? "Missale Romanum · Liturgia Papal"
-                : "Misal Romano · Liturgia Papal / Arquidiócesis de Guadalajara";
+                ? "Missale Romanum · fuente latina local · respaldo español etiquetado"
+                : "Misal Romano · Ecuador · Mercabá verificado · Guadalajara";
         return new ReaderContext(sourceName, source, title, subtitle, "Liturgia", true);
     }
 
@@ -131,7 +130,15 @@ public class MissalSectionReaderActivity extends ThemedActivity {
     }
 
     @Override protected void onDestroy() {
-        if (webView != null) webView.destroy();
+        if (webView != null) {
+            webView.stopLoading();
+            webView.loadUrl("about:blank");
+            webView.setWebChromeClient(null);
+            webView.setWebViewClient(null);
+            webView.removeAllViews();
+            webView.destroy();
+            webView = null;
+        }
         super.onDestroy();
     }
 }

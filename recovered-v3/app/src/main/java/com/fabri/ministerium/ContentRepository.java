@@ -21,7 +21,12 @@ public final class ContentRepository {
     public static final String DEVOCIONARIO = "devocionario";
 
     private static final Map<String, DocumentInfo> DOCUMENTS = new LinkedHashMap<>();
-    private static final Map<String, String[]> PAGE_CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, String[]> PAGE_CACHE = Collections.synchronizedMap(
+            new LinkedHashMap<String, String[]>(4, .75f, true) {
+                @Override protected boolean removeEldestEntry(Map.Entry<String, String[]> eldest) {
+                    return size() > 2;
+                }
+            });
 
     private ContentRepository() {}
 
@@ -77,6 +82,13 @@ public final class ContentRepository {
                 results.add(new SearchResult(hit));
                 if (results.size() >= maximumResults) return results;
             }
+            try {
+                results.addAll(CanonSearchRepository.search(
+                        context, query, maximumResults - results.size()));
+            } catch (Exception ignored) {
+                // Derecho Canónico: solo texto de los cánones; los comentarios se abren desde el canon.
+            }
+            if (results.size() >= maximumResults) return results;
             try {
                 results.addAll(MagisteriumIndexRepository.search(
                         context, query, maximumResults - results.size()));

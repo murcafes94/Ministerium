@@ -92,6 +92,11 @@ public final class RitualTextFormatter {
         return out;
     }
 
+    /**
+     * Algunos TXT del Ritual/Bendicional conservan saltos editoriales del PDF en mitad
+     * de una oración. Solo se unen continuaciones inequívocas de prosa; nunca títulos,
+     * rúbricas, respuestas ni intervenciones marcadas del ministro.
+     */
     private static String joinBrokenProseContinuations(String source) {
         String[] raw = source.replace("\r", "").split("\n", -1);
         List<String> out = new ArrayList<>();

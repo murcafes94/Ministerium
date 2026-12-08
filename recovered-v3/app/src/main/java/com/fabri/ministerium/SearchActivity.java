@@ -78,6 +78,11 @@ public class SearchActivity extends ThemedActivity {
     }
 
     static void openResult(android.app.Activity activity, SearchResult result) {
+        if (result.isCanon()) {
+            activity.startActivity(new Intent(activity, CanonLawActivity.class)
+                    .putExtra(CanonLawActivity.EXTRA_CANON, result.canonNumber));
+            return;
+        }
         if (result.bible != null) {
             activity.startActivity(new Intent(activity, BibleReaderActivity.class)
                     .putExtra(BibleReaderActivity.EXTRA_BOOK_INDEX, result.bible.bookIndex)
@@ -212,7 +217,9 @@ public class SearchActivity extends ThemedActivity {
             SearchResult result = match.result;
             results.add(result);
             String source;
-            if (result.bible != null) {
+            if (result.isCanon()) {
+                source = result.sourceLabel;
+            } else if (result.bible != null) {
                 source = "Biblia";
             } else if (result.isPrayer()) {
                 source = "Oraciones básicas";
