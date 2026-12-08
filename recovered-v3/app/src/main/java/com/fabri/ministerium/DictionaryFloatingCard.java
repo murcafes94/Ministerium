@@ -32,6 +32,8 @@ public final class DictionaryFloatingCard {
 
     private DictionaryFloatingCard() {}
 
+    private static java.util.concurrent.Future<?> pending;
+
     public static void show(Activity activity, WebView reader, String selection,
                             float rectTop, float rectBottom, float viewportHeight) {
         dismiss();
@@ -44,7 +46,7 @@ public final class DictionaryFloatingCard {
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setOutsideTouchable(true);
         popup.setElevation(dp(activity, 10));
-        popup.setOnDismissListener(() -> { if (active == popup) active = null; });
+        popup.setOnDismissListener(() -> { if (active == popup) dismiss(); });
         active = popup;
 
         int y = anchorY(activity, reader, rectTop, rectBottom, viewportHeight);
@@ -61,7 +63,7 @@ public final class DictionaryFloatingCard {
             return;
         }
 
-        new Thread(() -> {
+        pending = BibleDictionaryRepository.submit(() -> {
             try {
                 List<BibleDictionaryRepository.QuickResult> results =
                         BibleDictionaryRepository.quickLookup(activity.getApplicationContext(), query);
@@ -76,10 +78,12 @@ public final class DictionaryFloatingCard {
                     showCatalogChoices(activity, card, query);
                 });
             }
-        }, "ministerium-dictionary-card").start();
+        });
     }
 
     public static void dismiss() {
+        if (pending != null) pending.cancel(true);
+        pending = null;
         PopupWindow value = active;
         active = null;
         if (value != null && value.isShowing()) value.dismiss();

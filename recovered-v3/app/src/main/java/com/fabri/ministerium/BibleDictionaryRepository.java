@@ -8,6 +8,8 @@ import java.io.InputStreamReader;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.concurrent.*;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -82,6 +84,19 @@ public final class BibleDictionaryRepository {
         }
     };
 
+    private static final ExecutorService SEARCH = Executors.newSingleThreadExecutor();
+    private static final Comparator<Entry> TERM_ORDER = (left, right) -> left.normalizedTerm.compareTo(right.normalizedTerm);
+    private static final Map<String, List<QuickResult>> QUERY_CACHE =
+            new LinkedHashMap<String, List<QuickResult>>(32, .75f, true) {
+                @Override protected boolean removeEldestEntry(Map.Entry<String, List<QuickResult>> eldest) {
+                    return size() > 32;
+                }
+            };
+
+    static Future<?> submit(Runnable search) {
+        return SEARCH.submit(search);
+    }
+
     private BibleDictionaryRepository() {}
 
     public static List<Source> sources() { return SOURCES; }
@@ -125,6 +140,7 @@ public final class BibleDictionaryRepository {
                 if (!byTerm.containsKey(entry.normalizedTerm)) byTerm.put(entry.normalizedTerm, entry);
             }
         }
+        Collections.sort(list, TERM_ORDER);
         List<Entry> safeList = Collections.unmodifiableList(list);
         Map<String, Entry> safeIndex = Collections.unmodifiableMap(byTerm);
         synchronized (ENTRY_INDEX_CACHE) {
@@ -139,10 +155,15 @@ public final class BibleDictionaryRepository {
         String word = selectedWord == null ? "" : selectedWord
                 .replaceAll("^[^\\p{L}]+|[^\\p{L}]+$", "").trim();
         if (word.isEmpty() || word.contains(" ")) return Collections.emptyList();
+        String key = normalize(word);
+        synchronized (QUERY_CACHE) {
+            List<QuickResult> cached = QUERY_CACHE.get(key);
+            if (cached != null) return cached;
+        }
         LinkedHashSet<String> candidates = candidates(word);
         List<QuickResult> results = new ArrayList<>();
-        for (String sourceId : Arrays.asList("biblical_pdf", "biblical_san_pablo", "rae_15")) {
-            Source source = findSource(sourceId);
+        for (Source source : sources()) {
+            if (Thread.currentThread().isInterrupted()) return Collections.emptyList();
             Entry match = bestMatch(context, source, candidates);
             if (match == null) continue;
             String article = article(context, source, match);
@@ -154,7 +175,34 @@ public final class BibleDictionaryRepository {
                     + escape(match.term) + "» · sin conexión</p>" + article + "</article>";
             results.add(new QuickResult(source, match, card));
         }
-        return results;
+        List<QuickResult> answer = Collections.unmodifiableList(results);
+        synchronized (QUERY_CACHE) { QUERY_CACHE.put(key, answer); }
+        return answer;
+    }
+
+    static List<Entry> searchSorted(List<Entry> entries, String query, int limit) {
+        String wanted = normalize(query);
+        List<Entry> matches = new ArrayList<>();
+        if (wanted.isEmpty() || limit <= 0) return matches;
+        int low = 0;
+        int high = entries.size();
+        while (low < high) {
+            int middle = low + (high - low) / 2;
+            if (entries.get(middle).normalizedTerm.compareTo(wanted) < 0) low = middle + 1;
+            else high = middle;
+        }
+        for (int i = low; i < entries.size() && matches.size() < limit; i++) {
+            Entry entry = entries.get(i);
+            if (!entry.normalizedTerm.startsWith(wanted)) break;
+            matches.add(entry);
+        }
+        for (Entry entry : entries) {
+            if (matches.size() == limit || Thread.currentThread().isInterrupted()) break;
+            if (entry.normalizedTerm.contains(wanted) && !entry.normalizedTerm.startsWith(wanted)) {
+                matches.add(entry);
+            }
+        }
+        return matches;
     }
 
     private static Entry bestMatch(Context context, Source source,

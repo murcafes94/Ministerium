@@ -8,8 +8,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
-import android.widget.Toast;
-import java.text.Normalizer;
+import java.util.concurrent.Future;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -20,7 +19,8 @@ public class BibleDictionaryActivity extends ThemedActivity {
     public static final String EXTRA_QUERY = "dictionary_query";
     private static final int MAXIMUM_RESULTS = 120;
     private final List<BibleDictionaryRepository.Entry> visible = new ArrayList<>();
-    private List<BibleDictionaryRepository.Entry> entries = new ArrayList<>();
+    private Future<?> search;
+    private int generation;
     private BibleDictionaryRepository.Source source;
     private ListView list;
     private EditText filter;
@@ -64,12 +64,6 @@ public class BibleDictionaryActivity extends ThemedActivity {
     private void showDictionary() {
         ((TextView) findViewById(R.id.txtTitle)).setText(source.title);
         ((TextView) findViewById(R.id.txtSubtitle)).setText(source.subtitle);
-        try {
-            entries = BibleDictionaryRepository.entries(this, source);
-        } catch (Exception error) {
-            Toast.makeText(this, "No se pudo abrir este diccionario.",
-                    Toast.LENGTH_LONG).show();
-        }
         list.setOnItemClickListener((parent, view, position, id) -> {
             BibleDictionaryRepository.Entry entry = visible.get(position);
             Intent intent = new Intent(this, HoursReaderActivity.class);
@@ -82,7 +76,7 @@ public class BibleDictionaryActivity extends ThemedActivity {
             }
             startActivity(intent);
         });
-        filter.setVisibility(entries.isEmpty() ? View.GONE : View.VISIBLE);
+        filter.setVisibility(View.VISIBLE);
         filter.setHint("Buscar palabra o tema");
         filter.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -100,33 +94,41 @@ public class BibleDictionaryActivity extends ThemedActivity {
     }
 
     private void showResults(String query) {
-        String wanted = normalize(query);
-        visible.clear();
-        if (!wanted.isEmpty()) {
-            for (BibleDictionaryRepository.Entry entry : entries) {
-                if (entry.normalizedTerm.startsWith(wanted)) {
-                    visible.add(entry);
-                    if (visible.size() >= MAXIMUM_RESULTS) break;
-                }
-            }
-            if (visible.size() < MAXIMUM_RESULTS) {
-                for (BibleDictionaryRepository.Entry entry : entries) {
-                    if (!entry.normalizedTerm.startsWith(wanted)
-                            && entry.normalizedTerm.contains(wanted)) {
-                        visible.add(entry);
-                        if (visible.size() >= MAXIMUM_RESULTS) break;
+        if (search != null) search.cancel(true);
+        int request = ++generation;
+        intro.setText("Buscando en el diccionario local…");
+        search = BibleDictionaryRepository.submit(() -> {
+            try {
+                List<BibleDictionaryRepository.Entry> entries =
+                        BibleDictionaryRepository.entries(getApplicationContext(), source);
+                List<BibleDictionaryRepository.Entry> matches =
+                        BibleDictionaryRepository.searchSorted(entries, query, MAXIMUM_RESULTS);
+                runOnUiThread(() -> {
+                    if (request == generation && !isFinishing() && !isDestroyed()) {
+                        renderResults(query, entries.size(), matches);
                     }
-                }
+                });
+            } catch (Exception error) {
+                runOnUiThread(() -> {
+                    if (request == generation && !isFinishing() && !isDestroyed()) {
+                        renderResults(query, 0, java.util.Collections.emptyList());
+                    }
+                });
             }
-        }
+        });
+    }
+
+    private void renderResults(String query, int total, List<BibleDictionaryRepository.Entry> matches) {
+        visible.clear();
+        visible.addAll(matches);
         List<Map<String, String>> rows = new ArrayList<>();
         for (BibleDictionaryRepository.Entry entry : visible) {
             rows.add(Rows.row(entry.term, "Toca para abrir la entrada en un recuadro de lectura"));
         }
-        String count = String.format(Locale.ROOT, "%,d", entries.size()).replace(',', '.');
-        String message = entries.isEmpty()
+        String count = String.format(Locale.ROOT, "%,d", total).replace(',', '.');
+        String message = total == 0
                 ? "El archivo del diccionario no está disponible."
-                : wanted.isEmpty()
+                : query.trim().isEmpty()
                 ? count + " entradas disponibles. Escribe una palabra o tema para buscar."
                 : visible.isEmpty()
                 ? "No se encontraron entradas para «" + query.trim() + "»."
@@ -137,9 +139,10 @@ public class BibleDictionaryActivity extends ThemedActivity {
         list.setAdapter(Rows.adapter(this, rows));
     }
 
-    private static String normalize(String value) {
-        return Normalizer.normalize(value == null ? "" : value, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT).trim();
+    @Override protected void onDestroy() {
+        if (search != null) search.cancel(true);
+        generation++;
+        super.onDestroy();
     }
 
     private static String value(String value) {
