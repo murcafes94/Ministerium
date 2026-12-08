@@ -29,12 +29,17 @@ data class MissalV5Reading(
 
 data class MissalV5WordContent(
     val readings: List<MissalV5Reading>,
-    val sourceLabel: String
+    val sourceLabel: String,
+    val sourceCelebration: String = ""
 ) {
     fun reading(id: String): MissalV5Reading? = readings.firstOrNull { it.id == id }
 }
 
 object MissalV5Readings {
+    private val celebrationPattern = Pattern.compile(
+        """<p\s+class="celebration"[^>]*>(.*?)</p>""",
+        Pattern.CASE_INSENSITIVE or Pattern.DOTALL
+    )
     private val sectionPattern = Pattern.compile(
         "<section\\s+class=\\\"([^\\\"]*)\\\"[^>]*>\\s*<h2>(.*?)</h2>(.*?)</section>",
         Pattern.CASE_INSENSITIVE or Pattern.DOTALL
@@ -81,7 +86,8 @@ object MissalV5Readings {
         if (result.none { it.id == "first_reading" } || result.none { it.id == "gospel" }) return null
         return MissalV5WordContent(
             readings = result,
-            sourceLabel = "Arquidiócesis de Guadalajara · copia local verificada"
+            sourceLabel = "Arquidiócesis de Guadalajara · copia local verificada",
+            sourceCelebration = first(celebrationPattern, html)
         )
     }
 

@@ -130,6 +130,25 @@ public class BibleReaderActivity extends ThemedActivity {
         showChapter();
     }
 
+    void openLectioSelection(String passage, String unit, int start, int end) {
+        if (passage == null || passage.trim().isEmpty() || isFinishing()) return;
+        ReaderContext source = context();
+        startActivity(LectioActivity.free(this, source.reference, source.source,
+                source.contentId + "#" + unit + ":" + start + "-" + end, passage));
+    }
+
+    void openLectioChapter() {
+        webView.evaluateJavascript("(function(){var chapter=document.getElementById('ministerium-chapter');"
+                + "return chapter?chapter.innerText:'';})()", result -> {
+            try {
+                Object value = new org.json.JSONTokener(result).nextValue();
+                if (value instanceof String) openLectioSelection((String) value, "chapter", 0, -1);
+            } catch (org.json.JSONException ignored) {
+                Toast.makeText(this, "No se pudo recuperar el capítulo.", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
     private BibleRepository.Chapter current() { return book.chapters.get(chapterIndex); }
     private String sourceKey() { return "bible:" + bookIndex + ":" + current().number; }
     private void showChapter() {

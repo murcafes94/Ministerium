@@ -64,6 +64,8 @@ public class MassReadingsActivity extends ThemedActivity {
         dateLabel.setOnClickListener(v -> chooseDate());
         findViewById(R.id.btnOpenMissal).setVisibility(View.GONE);
         readButton.setOnClickListener(v -> openReading());
+        findViewById(R.id.btnLectioReadings).setOnClickListener(v ->
+                startActivity(LectioActivity.liturgical(this, selectedDate)));
         syncButton.setText("Sincronizar desde Ajustes");
         syncButton.setOnClickListener(v -> openUpdates());
         findViewById(R.id.btnUsccbCalendar).setOnClickListener(v ->

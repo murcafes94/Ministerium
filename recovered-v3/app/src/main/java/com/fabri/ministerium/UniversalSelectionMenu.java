@@ -40,6 +40,7 @@ public final class UniversalSelectionMenu {
     private static final int MEDITATION = 8909;
     private static final int MORE = 8910;
     private static final int CROSS_REFERENCE = 8911;
+    private static final int LECTIO = 8912;
 
     private UniversalSelectionMenu() {}
 
@@ -79,6 +80,14 @@ public final class UniversalSelectionMenu {
                     capture(webView, selection -> {
                         mode.finish();
                         share(activity, selection.text, context.reference);
+                    });
+                    return true;
+                }
+                if (id == LECTIO && activity instanceof BibleReaderActivity) {
+                    capture(webView, selection -> {
+                        mode.finish();
+                        ((BibleReaderActivity) activity).openLectioSelection(selection.text,
+                                selection.semanticUnitId, selection.startOffset, selection.endOffset);
                     });
                     return true;
                 }
@@ -137,7 +146,10 @@ public final class UniversalSelectionMenu {
         more.getItem().setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
         add(more, SHARE, "Compartir");
         add(more, MEDITATION, "Reflexión");
-        if ("Biblia".equalsIgnoreCase(context.category)) add(more, COMMENTARY, "Comentario");
+        if ("Biblia".equalsIgnoreCase(context.category)) {
+            add(more, COMMENTARY, "Comentario");
+            add(more, LECTIO, "Lectio divina");
+        }
         add(more, CROSS_REFERENCE, "Buscar referencia");
         add(more, TRANSLATE, "Traducir");
         if (context.allowTts) add(more, READ_ALOUD, "Leer");

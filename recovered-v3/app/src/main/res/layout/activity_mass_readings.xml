@@ -121,6 +121,11 @@
             android:layout_marginEnd="22dp"
             android:visibility="gone" />
         <Button android:id="@+id/btnTodayReadings" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginStart="22dp" android:layout_marginTop="16dp" android:layout_marginEnd="22dp" android:background="@drawable/bg_button" android:text="Leer las lecturas" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" />
+        <Button android:id="@+id/btnLectioReadings" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginStart="22dp"
+            android:layout_marginEnd="22dp" android:text="Lectio divina con estas lecturas"
+            android:textAllCaps="false" />
+
         <Button android:id="@+id/btnSyncReadings" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginStart="22dp" android:layout_marginTop="10dp" android:layout_marginEnd="22dp" android:background="@drawable/bg_button_secondary" android:text="Actualizar lecturas de este mes" android:textAllCaps="false" android:textColor="@color/wine" android:textStyle="bold" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="22dp" android:layout_marginTop="24dp" android:letterSpacing="0.1" android:text="OTROS RECURSOS" android:textColor="@color/wine" android:textSize="12sp" android:textStyle="bold" />
         <Button android:id="@+id/btnUsccbDate" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginStart="22dp" android:layout_marginTop="10dp" android:layout_marginEnd="22dp" android:background="@drawable/bg_button_secondary" android:text="Ver esta fecha en USCCB" android:textAllCaps="false" android:textColor="@color/ink" />

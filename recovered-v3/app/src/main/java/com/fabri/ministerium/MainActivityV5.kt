@@ -141,6 +141,7 @@ class MainActivityV5 : ThemedActivity() {
             card(R.drawable.ic_book_41, "Liturgia Horarum", "Liturgia de las Horas en latín") { startActivity(Intent(this, LatinHoursActivity::class.java)) }
         ))
         addModules(root, "ORACIÓN Y PASTORAL", listOf(
+            card(R.drawable.ic_book_41, "Lectio divina", "Oración personal con la Escritura") { startActivity(Intent(this, LectioActivity::class.java)) },
             card(R.drawable.ic_cross_41, "Oraciones", "Oraciones básicas") { startActivity(Intent(this, BasicPrayersActivity::class.java)) },
             card(R.drawable.ic_star_41, "Devocionario", "Devociones y oración personal") { startActivity(Intent(this, DevotionalHubActivity::class.java)) },
             card(R.drawable.ic_cross_41, "Rituales", "Sacramentos y atención pastoral") { startActivity(Intent(this, PastoralActivity::class.java)) },

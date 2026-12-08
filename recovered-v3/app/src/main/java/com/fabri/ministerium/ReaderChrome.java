@@ -76,9 +76,11 @@ public final class ReaderChrome {
                     "Información del texto", "Modo de lectura · " + ReaderPagination.label(activity)}
                     : new String[]{"Leer en voz alta", "Mesa de estudio",
                     "Compartir", "Información del texto"};
+            java.util.List<String> actions = new java.util.ArrayList<>(java.util.Arrays.asList(items));
+            if (activity instanceof BibleReaderActivity) actions.add("Lectio del capítulo");
             new AlertDialog.Builder(activity)
                     .setTitle(context.title.isEmpty() ? "Lectura" : context.title)
-                    .setItems(items, (dialog, which) -> {
+                    .setItems(actions.toArray(new String[0]), (dialog, which) -> {
                         if (which == 0) ReaderTtsController.start(activity, webView,
                                 context.omitRubricsInTts);
                         else if (which == 1) activity.startActivity(new Intent(activity,
@@ -93,6 +95,8 @@ public final class ReaderChrome {
                                 .setPositiveButton("Cerrar", null).show();
                         else if (which == 4 && pagination) chooseReadingMode(
                                 activity, webView, context);
+                        else if (activity instanceof BibleReaderActivity)
+                            ((BibleReaderActivity) activity).openLectioChapter();
                     }).show();
         });
     }

@@ -113,10 +113,12 @@ public class LiturgicalCalendarActivity extends ThemedActivity {
                 .setTitle(label)
                 .setItems(new String[]{
                         "Liturgia de las Horas",
-                        "Lecturas de la Misa"
+                        "Lecturas de la Misa",
+                        "Lectio divina"
                 }, (dialog, which) -> {
                     if (which == 0) openHours(date);
-                    else openMassReadings(date);
+                    else if (which == 1) openMassReadings(date);
+                    else startActivity(LectioActivity.liturgical(this, date));
                 })
                 .setNegativeButton("Cerrar", null)
                 .show();

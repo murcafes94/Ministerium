@@ -66,25 +66,34 @@ public final class PrayerFocusController {
         restoreSession(context);
     }
 
-    public static synchronized void enter(Context context) {
-        if (!isEnabled(context) || !hasPolicyAccess(context)) return;
+    public static synchronized boolean enter(Context context) {
+        return isEnabled(context) && enterExplicit(context);
+    }
+
+    static synchronized boolean enterExplicit(Context context) {
+        if (!hasPolicyAccess(context)) return false;
         NotificationManager manager = manager(context);
-        if (manager == null) return;
+        if (manager == null) return false;
         if (activeScreens == 0) {
             processPreviousFilter = manager.getCurrentInterruptionFilter();
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            boolean saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                     .putBoolean(SESSION_ACTIVE, true)
-                    .putInt(PREVIOUS_FILTER, processPreviousFilter).apply();
+                    .putInt(PREVIOUS_FILTER, processPreviousFilter).commit();
+            if (!saved) {
+                processPreviousFilter = null;
+                return false;
+            }
             try {
                 manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);
             } catch (Exception ignored) {
                 processPreviousFilter = null;
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                         .putBoolean(SESSION_ACTIVE, false).remove(PREVIOUS_FILTER).apply();
-                return;
+                return false;
             }
         }
         activeScreens++;
+        return true;
     }
 
     public static synchronized void exit(Context context) {

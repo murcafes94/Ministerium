@@ -52,8 +52,7 @@ public abstract class ThemedActivity extends Activity {
     protected void onStart() {
         super.onStart();
         if (usesPrayerFocus() && !prayerFocusEntered) {
-            PrayerFocusController.enter(this);
-            prayerFocusEntered = true;
+            prayerFocusEntered = PrayerFocusController.enter(this);
         }
     }
 
