@@ -10,7 +10,7 @@ for date,day in manifest['days'].items():
  for option in day['options']:
   assert option['title'].strip();assert option['hours']
   for hour,asset in option['hours'].items():
-   assert re.fullmatch(r'\d{4}-\d{2}-\d{2}/(?:day|\d+)/[a-z]+\.json',asset)
+   assert re.fullmatch(r'\d{4}-\d{2}-\d{2}/(?:day|\d+(?:-\d+)*)/[a-z]+\.json',asset)
    doc=json.loads((base/asset).read_text());assert doc['date']==date and doc['hour']==hour
    assert doc['sourcePath']==option['id']+'/'+expected[hour]+'.htm'
    assert len(doc['sourceSha256'])==64
@@ -20,7 +20,7 @@ for date,day in manifest['days'].items():
    assert '\ufffd' not in text and 'SeÃ±or' not in text
    count+=1
 assert count==manifest['officeCount']
-assert '2027-01-01' not in manifest['days']
+assert sorted({int(date[:4]) for date in manifest['days']}) == manifest.get('years', [manifest.get('year')])
 saturday=manifest['days']['2026-10-10']['options'][0]
 text='\n'.join(json.loads((base/saturday['hours']['compline']).read_text())['paragraphs'])
 assert 'celebración del domingo' in text and 'Ahora, Señor' in text

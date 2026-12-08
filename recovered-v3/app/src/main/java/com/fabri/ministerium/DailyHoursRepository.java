@@ -36,6 +36,14 @@ public final class DailyHoursRepository {
         EpubTocEntry day = toc.get(office.tocIndex);
 
         Map<String, Target> links = links(context, office.volume, day, toc, office.tocIndex);
+        // Some proper offices are printed inline without an hour navigation table.
+        // Only accept headings inside the selected celebration's TOC boundary.
+        if ("sanctoral".equals(office.volume.id) && office.isFeastOrSolemnity()) {
+            File root = EpubUtils.ensureExtracted(context, office.volume);
+            String section = SaintOfficeRepository.saintSection(toc, office.tocIndex, day,
+                    read(new File(root, day.filePath)));
+            inlineTargets(day.filePath, section).forEach(links::putIfAbsent);
+        }
         Target invitatory = first(links.get("IN"),
                 targetFromToc(toc, office.tocIndex, "INVITATORIO"),
                 new Target(day.filePath, day.fragment));
@@ -170,6 +178,67 @@ public final class DailyHoursRepository {
         File root = EpubUtils.ensureExtracted(context, volume);
         File dayFile = new File(root, sourcePath);
         return legacyLinks(sourcePath, read(dayFile));
+    }
+
+    private static final Pattern INLINE_HEADING = Pattern.compile(
+            "(?is)<(?:p|h[1-6])\\b[^>]*?\\bid=[\"']([^\"']+)[\"'][^>]*>(.*?)</(?:p|h[1-6])>");
+
+    private static String inlineKey(String label) {
+        switch (normalize(label.replaceAll("<[^>]+>", " "))) {
+            case "INVITATORIO": return "IN";
+            case "OFICIO DE LECTURA": case "OFICIO DE LECTURAS": return "O";
+            case "LAUDES": return "L";
+            case "HORA INTERMEDIA": return "M";
+            case "I VISPERAS": case "VISPERAS I": return "1V";
+            case "II VISPERAS": case "VISPERAS II": return "2V";
+            case "VISPERAS": return "V";
+            case "COMPLETAS": return "C";
+            default: return "";
+        }
+    }
+
+    private static Map<String, Target> inlineTargets(String path, String section) {
+        Map<String, Target> targets = new LinkedHashMap<>();
+        Matcher headings = INLINE_HEADING.matcher(section);
+        while (headings.find()) {
+            String key = inlineKey(headings.group(2));
+            if (!key.isEmpty()) targets.putIfAbsent(key, new Target(path, headings.group(1)));
+        }
+        return targets;
+    }
+
+    static String scopeInlineProper(Context context, HoursVolume volume, String path,
+                                    String fragment, String html) throws Exception {
+        if (!"sanctoral".equals(volume.id) || fragment.isEmpty()) return html;
+        Matcher headings = INLINE_HEADING.matcher(html);
+        int start = -1;
+        int end = html.length();
+        while (headings.find()) {
+            if (inlineKey(headings.group(2)).isEmpty()) continue;
+            if (start >= 0) {
+                end = headings.start();
+                break;
+            }
+            if (fragment.equals(headings.group(1))) start = headings.start();
+        }
+        List<EpubTocEntry> toc = EpubUtils.tableOfContents(context, volume);
+        if (start < 0) {
+            for (int index = 0; index < toc.size(); index++) {
+                EpubTocEntry entry = toc.get(index);
+                if (path.equals(entry.filePath) && fragment.equals(entry.fragment)) {
+                    return SaintOfficeRepository.saintSection(toc, index, entry, html);
+                }
+            }
+            return html;
+        }
+        for (EpubTocEntry entry : toc) {
+            if (!path.equals(entry.filePath) || entry.fragment == null || entry.fragment.isEmpty()) continue;
+            Pattern anchor = Pattern.compile("(?is)<[^>]+\\b(?:id|name)=[\"']"
+                    + Pattern.quote(entry.fragment) + "[\"'][^>]*>");
+            Matcher next = anchor.matcher(html);
+            if (next.find(start + 1) && next.start() > start) end = Math.min(end, next.start());
+        }
+        return html.substring(start, end);
     }
 
     private static Map<String, Target> legacyLinks(String sourcePath, String html)

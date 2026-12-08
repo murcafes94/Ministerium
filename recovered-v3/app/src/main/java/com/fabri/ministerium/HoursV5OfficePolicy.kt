@@ -71,6 +71,7 @@ object HoursV5OfficePolicy {
             else -> "No hay un oficio verificable para esta fecha."
         }
 
-        return HoursOfficeSelection(chosen, options.toList(), reason)
+        val allowed = if (required?.office?.isFeastOrSolemnity == true) listOf(required) else options.toList()
+        return HoursOfficeSelection(chosen, allowed, reason)
     }
 }

@@ -17,7 +17,7 @@ SECTION_ORDER = {
               "CANTICLE", "INTERCESSIONS", "PRAYER"],
 }
 SECTION_ORDER["vespers"] = SECTION_ORDER["lauds"]
-ASSET = re.compile(r"\d{4}-\d{2}-\d{2}/(?:day|\d+)/(?:office|lauds|vespers)\.json")
+ASSET = re.compile(r"\d{4}-\d{2}-\d{2}/(?:day|\d+(?:-\d+)*)/(?:office|lauds|vespers)\.json")
 
 
 def compile_sections(editorial, corpus):

@@ -250,7 +250,9 @@ class HoursV5ReaderActivity : ThemedActivity() {
             val root = EpubUtils.ensureExtracted(applicationContext, volume)
             val file = File(root, path)
             if (!file.isFile) return null
-            return HoursInvitatory.localAntiphon(read(file), extras.optString(fragmentKey))
+            val fragment = extras.optString(fragmentKey)
+            val html = DailyHoursRepository.scopeInlineProper(this, volume, path, fragment, read(file))
+            return HoursInvitatory.localAntiphon(html, fragment)
         }
         val temporalVolume = extras.optString(EXTRA_TEMPORAL_VOLUME_ID)
             .ifEmpty { extras.optString(EXTRA_VOLUME_ID) }
@@ -429,7 +431,10 @@ class HoursV5ReaderActivity : ThemedActivity() {
         val root = EpubUtils.ensureExtracted(applicationContext, volume)
         val file = File(root, filePath)
         if (!file.isFile) throw IllegalStateException("El texto del oficio no está instalado.")
-        val html = HoursCanticleResolver.expand(read(file), file, root)
+        val scoped = DailyHoursRepository.scopeInlineProper(this, volume, filePath, fragment, read(file))
+        val psalmody = if (volume.id == "sanctoral" && title == "Laudes")
+            SaintOfficeRepository.expandReferencedPsalmody(root, filePath, scoped) else scoped
+        val html = HoursCanticleResolver.expand(psalmody, file, root)
         return HoursV5DocumentParser.parse(title, html, fragment, scrollText, file, root)
     }
 

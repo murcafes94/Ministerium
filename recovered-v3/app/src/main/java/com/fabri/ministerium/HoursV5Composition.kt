@@ -31,7 +31,7 @@ object HoursV5Composition {
             return composeIntermediateHour(key, normalizedRank, temporal, proper, common)
         }
 
-        if (!hasProper && !hasCommon) return temporal ?: empty(key)
+        if (!hasProper && !hasCommon) return if (normalizedRank in setOf("F", "S")) empty(key) else temporal ?: empty(key)
 
         if (normalizedRank == "F" || normalizedRank == "S") {
             return when {

@@ -12,13 +12,21 @@ object HoursDailyRepository {
     const val EXTRA_DATE = "hours_daily_date"
     const val MODULE_PREFIX = "module:"
     private val datePattern = Regex("\\d{4}-\\d{2}-\\d{2}")
-    private val assetPattern = Regex("\\d{4}-\\d{2}-\\d{2}/(?:day|\\d+)/[a-z]+\\.json")
+    private val assetPattern = Regex("\\d{4}-\\d{2}-\\d{2}/(?:day|\\d+(?:-\\d+)*)/[a-z]+\\.json")
     private const val ZIP_ROOT = "hours-daily/"
     private var manifest: JSONObject? = null
     private val moduleManifests = android.util.LruCache<String, JSONObject>(4)
 
-    @Synchronized @JvmStatic
+    @JvmStatic
     fun day(context: Context, date: Calendar): JSONObject? {
+        val published = rawDay(context, date) ?: return null
+        val events = runCatching { LiturgicalCalendarRepository.eventsFor(context, date) }.getOrNull()
+            ?: return null
+        return HoursPublishedPolicy.eligible(published, events)
+    }
+
+    @Synchronized
+    private fun rawDay(context: Context, date: Calendar): JSONObject? {
         if (manifest == null) {
             manifest = runCatching {
                 context.assets.open("hours-daily/manifest.json").bufferedReader(Charsets.UTF_8)
@@ -93,21 +101,28 @@ object HoursDailyRepository {
                 if (day.optString("date") != date) continue
                 val options = day.optJSONArray("options") ?: continue
                 val valid = JSONArray()
+                val usedIds = mutableSetOf<String>()
+                val usedPaths = mutableSetOf<String>()
                 for (index in 0 until options.length().coerceAtMost(32)) {
                     val option = options.optJSONObject(index) ?: continue
                     val hours = option.optJSONObject("hours") ?: continue
+                    val id = option.optString("id", index.toString())
                     val entries = JSONObject()
+                    val variants = mutableSetOf<String>()
                     for (hour in allowedHours) {
                         val path = hours.optString(hour)
                         if (validPath(path, date) && path.endsWith("/$hour.json")
                             && publishedOffice(runCatching {
                                 ModuleLibrary.readEntry(zip, zip.getEntry(ZIP_ROOT + path))
                             }.getOrNull(), date, hour)) {
+                            variants += path.substringAfter('/').substringBefore('/')
+                            require(usedPaths.add(path)) { "Ruta de oficio repetida: $path" }
                             entries.put(hour, MODULE_PREFIX + module.sha256 + ":" + path)
                         }
                     }
                     if (entries.length() > 0) {
-                        valid.put(JSONObject().put("id", option.optString("id", index.toString()))
+                        require(variants.size == 1 && usedIds.add(id)) { "Variante de oficio ambigua." }
+                        valid.put(JSONObject().put("id", id)
                             .put("title", option.optString("title", "Oficio del día")).put("hours", entries))
                     }
                 }
@@ -154,6 +169,11 @@ object HoursDailyRepository {
         val raw = readOffice(context, asset, expectedDate)
         val value = JSONObject(raw)
         require(value.getString("date") == expectedDate) { "La fecha del oficio no coincide." }
+        val path = asset.substringAfterLast(':')
+        val hour = path.substringAfterLast('/').removeSuffix(".json")
+        require(value.optString("hour", hour) == hour) { "La hora del oficio no coincide." }
+        val variant = path.substringAfter('/').substringBefore('/')
+        require(value.optString("variant", variant) == variant) { "La variante del oficio no coincide." }
         val paragraphs = value.getJSONArray("paragraphs")
         val blocks = (if (downloaded) null else HoursEditorialSections.read(context, asset, raw, paragraphs))
             ?: (0 until paragraphs.length())

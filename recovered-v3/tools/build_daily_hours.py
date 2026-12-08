@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Import dated offices without inventing dates or combining celebrations."""
 import argparse, datetime, hashlib, json, re, subprocess
+from urllib.parse import unquote, urlsplit
 from html.parser import HTMLParser
 from pathlib import Path
 REPO='https://github.com/liturgiadelashoras/liturgiadelashoras.github.io.git'
@@ -28,43 +29,132 @@ class Text(HTMLParser):
 def extract(file,index=False):
  raw=file.read_bytes()
  try:s=raw.decode('utf-8')
- except UnicodeDecodeError:s=raw.decode('iso-8859-1')
+ except UnicodeDecodeError:s=raw.decode('cp1252', errors='strict')
  p=Text(index);p.feed(s);return p.text()
-def build(source,output):
- output.mkdir(parents=True,exist_ok=True);days={};count=0
- for month in sorted((source/'sync/2026').iterdir()):
-  if month.name not in MONTHS:continue
-  for folder in sorted(month.iterdir()):
-   if not folder.is_dir() or not folder.name.isdigit():continue
-   try:date=datetime.date(2026,MONTHS[month.name],int(folder.name)).isoformat()
-   except ValueError:continue
-   options=[]
-   for choice in [folder]+sorted(x for x in folder.iterdir() if x.is_dir() and x.name.isdigit()):
-    hours={};title=extract(choice/'index.htm',True) if (choice/'index.htm').is_file() else ''
-    for key,stem in HOURS.items():
-     file=choice/(stem+'.htm')
-     if not file.is_file():continue
-     text=extract(file)
-     if len(text)<200:raise ValueError('Office body missing: '+str(file))
-     asset=f'{date}/{choice.name if choice!=folder else "day"}/{key}.json'
-     target=output/asset;target.parent.mkdir(parents=True,exist_ok=True)
-     payload={'date':date,'hour':key,'sourcePath':file.relative_to(source).as_posix(),'sourceSha256':hashlib.sha256(file.read_bytes()).hexdigest(),'paragraphs':text.split('\n\n')}
-     target.write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':'))+'\n')
-     hours[key]=asset;count+=1
-     if key=='office' and 'INVITATORIO' in text:
-      stop=re.search(r'(?i)\bHimno\s*:',text)
-      if stop:
-       invitatory=text[:stop.start()].strip()
-       if len(invitatory)>200:
-        invasset=asset.replace('office.json','invitatory.json');payload=dict(payload,hour='invitatory',paragraphs=invitatory.split('\n\n'));(output/invasset).write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':'))+'\n');hours['invitatory']=invasset;count+=1
-    if hours:options.append({'id':choice.relative_to(source).as_posix(),'title':title or 'Oficio publicado para '+date,'hours':hours})
-   if options:days[date]={'date':date,'options':options}
- manifest={'schema':1,'repository':REPO,'commit':COMMIT,'year':2026,'firstDate':min(days),'lastDate':max(days),'officeCount':count,'days':days}
- (output/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,separators=(',',':'))+'\n');print(f'Daily offices: {len(days)} dates, {count} offices ({min(days)} — {max(days)})')
+class IndexLinks(HTMLParser):
+ def __init__(self):
+  super().__init__()
+  self.links = []
+
+ def handle_starttag(self, tag, attrs):
+  href = dict(attrs).get('href')
+  if tag != 'a' or not href:
+   return
+  url = urlsplit(href)
+  if not url.scheme and not url.netloc and url.path:
+   self.links.append(unquote(url.path))
+
+
+def dated_folders(source):
+ for year in (2026, 2027):
+  for month in sorted((source / 'sync' / str(year)).glob('*')):
+   if month.name not in MONTHS or not month.is_dir():
+    continue
+   for folder in sorted(month.iterdir()):
+    if not folder.is_dir() or not folder.name.isdigit():
+     continue
+    try:
+     date = datetime.date(year, MONTHS[month.name], int(folder.name)).isoformat()
+    except ValueError:
+     continue
+    yield date, folder
+
+
+def variant_folders(folder):
+ yield folder
+ for child in sorted(folder.iterdir()):
+  if child.is_dir() and child.name.isascii() and child.name.isdigit():
+   yield from variant_folders(child)
+
+
+def source_indexes(choice):
+ index = choice / 'index.htm'
+ if not index.is_file():
+  return '', []
+ links = IndexLinks()
+ links.feed(index.read_bytes().decode('cp1252', errors='replace'))
+ return extract(index, True), sorted(set(links.links))
+
+
+def build(source, output, audit=None):
+ output.mkdir(parents=True, exist_ok=True)
+ days, records, written = {}, [], set()
+ commit = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'],
+                                  text=True).strip()
+ def save(asset, payload):
+  if asset in written:
+   raise ValueError('Duplicate office identity: ' + asset)
+  written.add(asset)
+  target = output / asset
+  target.parent.mkdir(parents=True, exist_ok=True)
+  target.write_text(json.dumps(payload, ensure_ascii=False, separators=(',', ':')) + '\n',
+                    encoding='utf-8')
+
+ for date, folder in dated_folders(source):
+  if date in days:
+   raise ValueError('Duplicate date: ' + date)
+  options = []
+  for choice in variant_folders(folder):
+   hours = {}
+   variant = '-'.join(choice.relative_to(folder).parts) if choice != folder else 'day'
+   identity = choice.relative_to(source).as_posix()
+   title, index_links = source_indexes(choice)
+   duplicate_invitatories = []
+   for key, stem in HOURS.items():
+    file = choice / (stem + '.htm')
+    if not file.is_file():
+     continue
+    text = extract(file)
+    if len(text) < 200:
+     raise ValueError('Office body missing: ' + str(file))
+    asset = f'{date}/{variant}/{key}.json'
+    payload = {'date': date, 'hour': key,
+               'sourcePath': file.relative_to(source).as_posix(),
+               'sourceSha256': hashlib.sha256(file.read_bytes()).hexdigest(),
+               'paragraphs': text.split('\n\n')}
+    save(asset, payload)
+    hours[key] = asset
+    markers = list(re.finditer(r'(?im)^INVITATORIO\s*$', text))
+    if len(markers) > 1:
+     duplicate_invitatories.append(key)
+    if key == 'office' and len(markers) == 1:
+     tail = text[markers[0].start():]
+     stop = re.search(r'(?im)^(?:Si antes se ha rezado|Himno\s*:)', tail)
+     if stop and len(invitation := tail[:stop.start()].strip()) > 70:
+      invasset = f'{date}/{variant}/invitatory.json'
+      save(invasset, dict(payload, hour='invitatory', paragraphs=invitation.split('\n\n')))
+      hours['invitatory'] = invasset
+   records.append({
+       'date': date, 'formId': identity, 'variant': variant,
+       'title': '\n'.join(title.splitlines()[:7]), 'hours': hours,
+       'indexPath': identity + '/index.htm' if title or index_links else None,
+       'indexLinks': index_links,
+       'missingIndexTargets': [link for link in index_links
+                               if not link.startswith('/') and not (choice / link).exists()],
+       'missingHours': sorted((set(HOURS) | {'invitatory'}) - hours.keys()),
+       'duplicateInvitatoryHeadings': duplicate_invitatories,
+   })
+   if hours:
+    options.append({'id': identity, 'title': title or 'Oficio publicado para ' + date,
+                    'variant': variant, 'hours': hours})
+  if options:
+   days[date] = {'date': date, 'options': options}
+ years = sorted({int(date[:4]) for date in days})
+ manifest = {'schema': 1, 'repository': REPO, 'commit': commit, 'years': years,
+             'firstDate': min(days), 'lastDate': max(days), 'officeCount': len(written),
+             'days': days}
+ if len(years) == 1:
+  manifest['year'] = years[0]
+ (output / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, separators=(',', ':')) + '\n',
+                                       encoding='utf-8')
+ if audit:
+  audit.write_text(json.dumps({'commit': commit, 'forms': records}, ensure_ascii=False, indent=2) + '\n',
+                   encoding='utf-8')
+ print(f'Daily offices: {len(days)} dates, {len(written)} offices ({min(days)} — {max(days)})')
 if __name__=='__main__':
- a=argparse.ArgumentParser();a.add_argument('--source',type=Path);a.add_argument('--output',type=Path,default=Path('app/src/main/assets/hours-daily'));args=a.parse_args()
+ a=argparse.ArgumentParser();a.add_argument('--source',type=Path);a.add_argument('--audit',type=Path);a.add_argument('--output',type=Path,default=Path('app/src/main/assets/hours-daily'));args=a.parse_args()
  source=args.source or Path('tools/cache/daily-hours-source')
  if not args.source:
   if not (source/'.git').exists():subprocess.run(['git','clone','--no-checkout',REPO,str(source)],check=True)
   subprocess.run(['git','-C',str(source),'checkout','--detach',COMMIT],check=True)
- build(source,args.output)
+ build(source,args.output,args.audit)

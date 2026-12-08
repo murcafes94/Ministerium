@@ -470,7 +470,7 @@ public final class SaintOfficeRepository {
                 || title.contains("SANTISIMA VIRGEN MARIA REINA");
     }
 
-    private static String expandReferencedPsalmody(File root, String sourcePath,
+    static String expandReferencedPsalmody(File root, String sourcePath,
                                                      String hour) throws Exception {
         if (hour == null || hour.isEmpty() || hasPsalmody(hour)) return hour;
         int salmodia = paragraphStart(hour, "SALMODIA");

@@ -6,16 +6,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.util.Calendar
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class HoursInvitatoryRegressionTest {
     private val context get() = RuntimeEnvironment.getApplication()
 
-    @Test fun decemberFourthUsesOneFormWithoutDatedAssetsAndSeventeenthChangesAntiphon() {
-        val decemberFourth = Calendar.getInstance().apply { clear(); set(2026, Calendar.DECEMBER, 4) }
-        assertNull(HoursDailyRepository.day(context, decemberFourth))
+    @Test fun decemberFourthLocalFallbackUsesOneFormAndSeventeenthChangesAntiphon() {
         val early = HoursInvitatory.advent(context, "2026-12-04")
         assertEquals(early.antiphon, HoursInvitatory.advent(context, "2026-12-16").antiphon)
         assertTrue(early.antiphon.startsWith("Al Rey que viene"))
