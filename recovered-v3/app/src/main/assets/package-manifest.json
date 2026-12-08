@@ -2,8 +2,8 @@
   "schema": 3,
   "channel": "testing",
   "app": {
-    "versionName": "5.0.22-hybrid-preview",
-    "versionCode": 72,
+    "versionName": "5.0.23-hybrid-preview",
+    "versionCode": 73,
     "released": "",
     "url": "",
     "sha256": "",

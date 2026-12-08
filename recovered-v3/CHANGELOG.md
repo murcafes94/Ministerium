@@ -1,3 +1,9 @@
+## 5.0.23-hybrid-preview
+
+- Agrupa salmos y cánticos con un par de antífonas identificado.
+- Sustituye el salmo de Laudes por el 94 en unidades delimitadas cuando coincide con el Invitatorio elegido.
+- Audita la cobertura del corpus fechado de 2026 y 2027.
+
 ## 5.0.22-hybrid-preview
 
 - Delimita el Invitatorio por fecha y celebración y muestra únicamente el salmo seleccionado.

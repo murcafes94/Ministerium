@@ -1,0 +1,4 @@
+Ministerium Hybrid · 5.0.23 de prueba
+
+• Agrupa cada salmo o cántico con sus antífonas cuando las fronteras están verificadas.
+• Sustituye por el Salmo 94 una unidad delimitada de Laudes si su salmo se eligió en el Invitatorio.
