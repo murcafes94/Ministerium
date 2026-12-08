@@ -55,6 +55,14 @@ class MainActivityV5 : ThemedActivity() {
         setContentView(buildUi())
         bindContinueReading()
         refreshTodayLabel()
+        if (savedInstanceState == null) {
+            when (intent.getStringExtra("administration")) {
+                "modules" -> showModules()
+                "coverage" -> showOfflineCoverage()
+                "connectivity" -> showConnectivityPreferences()
+                else -> WelcomeTour.maybeShow(this)
+            }
+        }
     }
 
     override fun onResume() {
@@ -154,9 +162,6 @@ class MainActivityV5 : ThemedActivity() {
             card(R.drawable.ic_edit_41, "Mi estudio", "Notas y reflexiones personales") { startActivity(Intent(this, MyStudyActivity::class.java)) }
         ))
         root.addView(sectionLabel("APLICACIÓN"))
-        root.addView(card(R.drawable.ic_book_41, "Biblioteca de módulos", "Consultar paquetes locales y catálogo") { showModules() })
-        root.addView(card(R.drawable.ic_calendar, "Disponibilidad offline", "Preparar recursos y consultar cobertura") { showOfflineCoverage() })
-        root.addView(card(R.drawable.ic_settings_41, "Conectividad y preparación offline", "Preferencias de acceso y período de descarga") { showConnectivityPreferences() })
         root.addView(card(R.drawable.ic_settings_41, "Ajustes", "Apariencia, lectura, respaldos y recordatorios") { startActivity(Intent(this, SettingsActivity::class.java)) })
         return scroll
     }

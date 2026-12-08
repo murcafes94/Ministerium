@@ -226,6 +226,18 @@
             <TextView style="@style/HomeCardChevron" />
         </LinearLayout>
 
+        <Button android:id="@+id/cardOfflineAdministration"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Conectividad, contenido offline y biblioteca" />
+
+        <Button android:id="@+id/cardWelcome"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Recorrido de bienvenida" />
+
+        <Button android:id="@+id/cardIssues"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Ayuda e incidencias en GitHub" />
+
         <LinearLayout android:id="@+id/cardFeedback" style="@style/HomeCard">
             <TextView style="@style/HomeCardIcon" android:background="@drawable/bg_icon_outline"
                 android:text="✎" android:textColor="@color/wine" android:textSize="21sp" />

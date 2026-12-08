@@ -39,6 +39,15 @@ public class SettingsActivity extends ThemedActivity {
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         configureTheme();
+        findViewById(R.id.cardWelcome).setOnClickListener(v -> WelcomeTour.show(this));
+        findViewById(R.id.cardOfflineAdministration).setOnClickListener(v ->
+                new android.app.AlertDialog.Builder(this).setTitle("Conectividad y biblioteca")
+                        .setItems(new String[]{"Conectividad y preparación offline",
+                                "Disponibilidad offline", "Biblioteca de módulos"}, (dialog, index) ->
+                                startActivity(new Intent(this, MainActivityV5.class).putExtra(
+                                        "administration", new String[]{"connectivity", "coverage", "modules"}[index])))
+                        .setNegativeButton("Cerrar", null).show());
+        findViewById(R.id.cardIssues).setOnClickListener(v -> ProjectIssues.show(this));
         configureLiturgicalRole();
         findViewById(R.id.cardReaderSettings).setOnClickListener(v ->
                 startActivity(new Intent(this, ReaderSettingsActivity.class)));
