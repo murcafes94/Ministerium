@@ -84,6 +84,8 @@ La integración también compiló con la firma debug local tras retirar la clave
 
 La APK contiene recursos de terceros sujetos a [revisión de derechos](recovered-v3/docs/CONTENT-RIGHTS.md). La distribución de la compilación de referencia se mantiene restringida. SHA-256 de la APK `d54b14c6542a159a2b97c738841599d9faacf162121b7c9f2c83883afba8504e`.
 
+La rama Lectio incluye bloqueo del diario, copias cifradas y una auditoría previa a la integración. El cifrado de la base activa continúa en diseño. [Auditoría de privacidad e integración](recovered-v3/docs/LECTIO_PRIVACY_INTEGRATION.md).
+
 ## Entregas siguientes
 
 Cada versión funcional actualiza el changelog y este informe, se verifica, se publica con commit y push en la rama de integración y se entrega junto con el SHA-256 mediante el canal autorizado para sus contenidos.
