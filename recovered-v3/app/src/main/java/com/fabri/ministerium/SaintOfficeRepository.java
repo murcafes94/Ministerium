@@ -698,27 +698,18 @@ public final class SaintOfficeRepository {
         return html.substring(start, tagStart(html, end));
     }
 
-    static String saintSection(String html, String fragment) {
-        if (fragment == null || fragment.isEmpty()) return body(html);
-        int start = idPosition(html, fragment);
-        if (start < 0) return "";
-        start = tagStart(html, start);
-        Matcher next = Pattern.compile("(?i)<h[1-6]\\b[^>]*\\bid=[\"']sigil_toc_id_")
-                .matcher(html);
-        int end = next.find(start + 1) ? next.start() : bodyEnd(html);
-        return html.substring(start, Math.max(start, end));
-    }
-
     private static String saintSection(Context context, HoursLink saint,
                                        EpubTocEntry currentEntry, String html)
             throws Exception {
-        int start = idPosition(html, currentEntry.fragment);
-        if (start < 0) return saintSection(html, currentEntry.fragment);
-        start = tagStart(html, start);
+        return saintSection(EpubUtils.tableOfContents(context, saint.volume), saint.tocIndex, currentEntry, html);
+    }
 
+    static String saintSection(List<EpubTocEntry> entries, int tocIndex, EpubTocEntry currentEntry, String html) {
+        int start = idPosition(html, currentEntry.fragment);
+        if (start < 0) return currentEntry.fragment == null || currentEntry.fragment.isEmpty() ? body(html) : "";
+        start = tagStart(html, start);
         int end = bodyEnd(html);
-        List<EpubTocEntry> entries = EpubUtils.tableOfContents(context, saint.volume);
-        for (int i = saint.tocIndex + 1; i < entries.size(); i++) {
+        for (int i = tocIndex + 1; i < entries.size(); i++) {
             EpubTocEntry candidate = entries.get(i);
             if (candidate.depth > currentEntry.depth) continue;
 

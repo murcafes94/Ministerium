@@ -3,15 +3,14 @@ package com.fabri.ministerium;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /** Small process cache for repeated local searches. Static content is immutable per APK. */
 public final class SearchResultCache {
     private static final int MAX_QUERIES = 12;
-    private static final Map<String, List<SearchResult>> CACHE =
-            new LinkedHashMap<String, List<SearchResult>>(16, .75f, true) {
-                @Override protected boolean removeEldestEntry(Map.Entry<String, List<SearchResult>> eldest) {
+    private static final Map<String, List<LibrarySearch.Match>> CACHE =
+            new LinkedHashMap<String, List<LibrarySearch.Match>>(16, .75f, true) {
+                @Override protected boolean removeEldestEntry(Map.Entry<String, List<LibrarySearch.Match>> eldest) {
                     return size() > MAX_QUERIES;
                 }
             };
@@ -20,17 +19,17 @@ public final class SearchResultCache {
 
     public static String key(String scope, String documentId, String query) {
         return safe(scope) + "|" + safe(documentId) + "|"
-                + safe(query).trim().toLowerCase(Locale.ROOT);
+                + safe(query).trim();
     }
 
-    public static List<SearchResult> get(String key) {
+    public static List<LibrarySearch.Match> get(String key) {
         synchronized (CACHE) {
-            List<SearchResult> value = CACHE.get(key);
+            List<LibrarySearch.Match> value = CACHE.get(key);
             return value == null ? null : new ArrayList<>(value);
         }
     }
 
-    public static void put(String key, List<SearchResult> results) {
+    public static void put(String key, List<LibrarySearch.Match> results) {
         if (results == null) return;
         synchronized (CACHE) { CACHE.put(key, new ArrayList<>(results)); }
     }

@@ -206,9 +206,13 @@ public final class EpubUtils {
                     .compile("^(\\d{1,2})\\s*-\\s*(.+)$").matcher(normalized);
             if (!match.matches()) continue;
             int day = Integer.parseInt(match.group(1));
-            result.computeIfAbsent(day, ignored -> new ArrayList<>()).add(
-                    new HoursLink(santoral, i, match.group(2),
-                            "Propio del Santoral · " + wantedMonth));
+            List<HoursLink> offices = result.get(day);
+            if (offices == null) {
+                offices = new ArrayList<>();
+                result.put(day, offices);
+            }
+            offices.add(new HoursLink(santoral, i, match.group(2),
+                    "Propio del Santoral · " + wantedMonth));
         }
         for (Map.Entry<Integer, List<HoursLink>> value : result.entrySet()) {
             value.setValue(Collections.unmodifiableList(value.getValue()));

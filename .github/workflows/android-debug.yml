@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - feature/ministerium-5.0
       - work/ministerium-hybrid-integral
 
@@ -43,6 +44,11 @@ jobs:
           node tools/validate_release_41.mjs
           node tools/validate_v5.mjs
           node tools/validate_lectionary_40.mjs
+          node tools/validate_liturgical_integrity_41.mjs
+          node tools/validate_performance_phase2.mjs
+          node tools/validate_quality_hardening_41.mjs
+          node tools/validate_stabilization_41.mjs
+          node tools/validate_magisterium_40.mjs
 
       - name: Set up Python for liturgical packages
         uses: actions/setup-python@v5
@@ -165,16 +171,4 @@ jobs:
           exit $status
 
       - name: Compute APK SHA-256
-        run: sha256sum app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/app-debug.apk.sha256
-
-      - name: Upload preview APK
-        if: github.event.repository.private
-        uses: actions/upload-artifact@v4
-        with:
-          name: Ministerium-5.0-preview
-          path: |
-            recovered-v3/app/build/outputs/apk/debug/app-debug.apk
-            recovered-v3/app/build/outputs/apk/debug/app-debug.apk.sha256
-            recovered-v3/app/build/reports/lint-results-debug.xml
-          if-no-files-found: error
-          retention-days: 14
+        run: sha256sum app/build/outputs/apk/debug/app-debug.apk

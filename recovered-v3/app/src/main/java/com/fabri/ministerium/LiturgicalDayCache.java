@@ -35,7 +35,7 @@ public final class LiturgicalDayCache {
         }
 
         LiturgicalDay day = LiturgicalSourceResolver.day(context, date);
-        if (allowNetwork && MassReadingsRepository.isCurrentMonth(date)) {
+        if (allowNetwork && HybridAccessPolicy.allowsNetwork(context) && MassReadingsRepository.isCurrentMonth(date)) {
             if (!MassReadingsRepository.has(context, date)) {
                 try { MassReadingsRepository.syncDay(context.getApplicationContext(), date); }
                 catch (Exception ignored) {}

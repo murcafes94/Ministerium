@@ -35,7 +35,7 @@ public final class DailyHoursRepository {
         if (office.tocIndex < 0 || office.tocIndex >= toc.size()) return result;
         EpubTocEntry day = toc.get(office.tocIndex);
 
-        Map<String, Target> links = links(context, office.volume, day);
+        Map<String, Target> links = links(context, office.volume, day, toc, office.tocIndex);
         Target invitatory = first(links.get("IN"),
                 targetFromToc(toc, office.tocIndex, "INVITATORIO"),
                 new Target(day.filePath, day.fragment));
@@ -101,7 +101,7 @@ public final class DailyHoursRepository {
         List<EpubTocEntry> toc = EpubUtils.tableOfContents(context, sundayOffice.volume);
         if (sundayOffice.tocIndex < 0 || sundayOffice.tocIndex >= toc.size()) return null;
         EpubTocEntry day = toc.get(sundayOffice.tocIndex);
-        Map<String, Target> targets = links(context, sundayOffice.volume, day);
+        Map<String, Target> targets = links(context, sundayOffice.volume, day, toc, sundayOffice.tocIndex);
         return first(targets.containsKey("1V") ? targets.get("1V") : targets.get("V"),
                 targetFromToc(toc, sundayOffice.tocIndex,
                         "I VÍSPERAS", "PRIMERAS VÍSPERAS", "VÍSPERAS I", "VÍSPERAS"));
@@ -146,11 +146,11 @@ public final class DailyHoursRepository {
     }
 
     private static Map<String, Target> links(Context context, HoursVolume volume,
-                                             EpubTocEntry day) throws Exception {
+                                             EpubTocEntry day, List<EpubTocEntry> toc, int tocIndex) throws Exception {
         String sourcePath = day.filePath;
         if ("sanctoral".equals(volume.id) && day.fragment != null && !day.fragment.isEmpty()) {
             File root = EpubUtils.ensureExtracted(context, volume);
-            String section = SaintOfficeRepository.saintSection(read(new File(root, sourcePath)), day.fragment);
+            String section = SaintOfficeRepository.saintSection(toc, tocIndex, day, read(new File(root, sourcePath)));
             return legacyLinks(sourcePath, section);
         }
         if (CleanHoursAssets.isAvailable(context, volume.id)) {

@@ -35,6 +35,11 @@ final class LibrarySearch {
 
     static List<Match> search(Context context, String query, String documentId, boolean magisterium,
                               boolean thematic, int limit) throws Exception {
+        String cacheKey = SearchResultCache.key("magisterium:" + thematic + ":" + limit, documentId, query);
+        if (magisterium) {
+            List<Match> cached = SearchResultCache.get(cacheKey);
+            if (cached != null) return cached;
+        }
         List<String> terms = thematic ? relatedTerms(query) : Collections.emptyList();
         List<Match> matches = new ArrayList<>();
         Set<String> locations = new HashSet<>();
@@ -47,6 +52,7 @@ final class LibrarySearch {
             int perTerm = (remaining + terms.size() - index - 1) / (terms.size() - index);
             collect(context, term, documentId, magisterium, perTerm, term, matches, locations);
         }
+        if (magisterium) SearchResultCache.put(cacheKey, matches);
         return matches;
     }
 
@@ -96,6 +102,7 @@ final class LibrarySearch {
 
     private static String location(SearchResult result) {
         if (result.bible != null) return "bible:" + result.bible.bookIndex + ":" + result.bible.chapterIndex;
+        if (result.isCanon()) return "canon:" + result.canonNumber;
         if (result.isPrayer()) return "prayer:" + result.prayer.id;
         if (result.isRitual()) return "ritual:" + result.ritualDocument.id + ":" + result.ritualIndex;
         if (result.isLiturgicalDate()) {

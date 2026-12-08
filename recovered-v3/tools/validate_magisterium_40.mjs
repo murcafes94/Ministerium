@@ -31,7 +31,8 @@ expect(repository.includes('normalizedReference') && repository.includes('matche
 expect(result.includes('directFilePath') && result.includes('isMagisterium()'),
   'SearchResult must carry precise Magisterium navigation data.');
 expect(search.includes('SCOPE_MAGISTERIUM')
-    && search.includes('MagisteriumIndexRepository.search')
+    && search.includes('LibrarySearch.search')
+    && read('app/src/main/java/com/fabri/ministerium/LibrarySearch.java').includes('MagisteriumIndexRepository.search')
     && search.includes('EXTRA_FIND_TEXT'),
   'Search screen is not wired to precise Magisterium search.');
 expect(contentRepository.includes('MagisteriumIndexRepository.search'),

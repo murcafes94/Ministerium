@@ -23,8 +23,12 @@ expect(cleanup.includes('stopLoading') && cleanup.includes('about:blank')
   && cleanup.includes('setWebViewClient(null)') && cleanup.includes('destroy()'),
   'Shared WebView teardown is incomplete.');
 for (const name of ['CanonLawActivity.java','HoursReaderActivity.java','LatinHoursReaderActivity.java',
-  'MassReadingReaderActivity.java','ComplineReaderActivity.java']) {
+  'MassReadingReaderActivity.java']) {
   expect(read(`app/src/main/java/com/fabri/ministerium/${name}`).includes('WebViewCleanup.destroy'),
     `${name} does not use shared WebView cleanup.`);
 }
+expect(read('app/src/main/java/com/fabri/ministerium/ComplineReaderActivity.java')
+  .includes('HoursV5ComplineActivity.class')
+  && !read('app/src/main/java/com/fabri/ministerium/HoursV5ComplineActivity.java').includes('android.webkit.WebView'),
+  'Compline must use the native reader.');
 console.log('Ministerium performance phase 2 contract OK');

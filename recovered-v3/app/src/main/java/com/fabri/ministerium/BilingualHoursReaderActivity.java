@@ -425,8 +425,8 @@ public class BilingualHoursReaderActivity extends ThemedActivity {
 
     @Override protected void onDestroy() {
         if (pendingSync != null) syncHandler.removeCallbacks(pendingSync);
-        if (spanish != null) spanish.destroy();
-        if (latin != null) latin.destroy();
+        if (spanish != null) WebViewCleanup.destroy(spanish);
+        if (latin != null) WebViewCleanup.destroy(latin);
         super.onDestroy();
     }
 
