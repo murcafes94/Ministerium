@@ -29,14 +29,15 @@ class LectioActivityTest {
         views(root).filterIsInstance<EditText>().single().setText("Nota de Lectio")
         views(root).filterIsInstance<Button>().first { it.text == "Siguiente" }.performClick()
         controller.pause().stop().destroy()
-        LectioJournal(context).use { journal ->
+        val journal = LectioJournal(context)
+        try {
             val record = journal.find("Nota").single()
             assertEquals(2, record.stage)
             assertEquals("", record.steps[0])
             assertEquals("Nota de Lectio", record.steps[1])
             assertEquals("Pasaje de prueba", record.passage)
             assertEquals("bible:John:1", record.anchor)
-        }
+        } finally { journal.close() }
     }
 
     @Test fun focusRequiresGrantAndRestoresThePreviousFilter() {

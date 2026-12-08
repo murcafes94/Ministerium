@@ -15,8 +15,10 @@ class LectioJournalTest {
     @Test fun reopeningKeepsSeparateStagesAndUpdatedSearch() {
         val first = LectioEntry(title = "Una lectio", reference = "Jn 1", anchor = "bible:John:1",
             passage = "Texto seleccionado", steps = List(7) { if (it == 2) "mediación" else "" })
-        LectioJournal(context).use { it.save(first) }
-        LectioJournal(context).use { journal ->
+        val original = LectioJournal(context)
+        try { original.save(first) } finally { original.close() }
+        val journal = LectioJournal(context)
+        try {
             assertEquals(first.steps, journal.get(first.id)?.steps)
             assertEquals(first.passage, journal.get(first.id)?.passage)
             assertEquals(first.id, journal.find("mediación").single().id)
@@ -27,7 +29,7 @@ class LectioJournalTest {
             assertEquals(5, journal.get(first.id)?.stage)
             journal.delete(first.id)
             assertTrue(journal.find("compromiso").isEmpty())
-        }
+        } finally { journal.close() }
     }
 
     @Test fun foreignCelebrationCannotBeTreatedAsLocalProper() {
