@@ -1,5 +1,9 @@
 # Ministerium Hybrid
 
+Ministerium es una aplicación católica gratuita y sin fin comercial para seminaristas, estudiantes de teología, sacerdotes y agentes pastorales. Reúne oración, liturgia, formación, estudio y servicio pastoral con fidelidad bíblica, litúrgica y doctrinal. Prioriza la consulta offline, la privacidad de los escritos, la facilidad de uso y el rendimiento en dispositivos modestos. Conserva los datos y funciones de las versiones anteriores y se mantiene libre de publicidad y suscripciones comerciales.
+
+`main` es la base acumulativa. Consulta el [estado del proyecto](PROJECT_STATUS.md) y los [principios de desarrollo](AGENTS.md).
+
 Aplicación Android para la oración, la liturgia y el estudio personal. La versión de prueba actual es **5.0.26**, código de versión 76. El proyecto Android está en [recovered-v3](recovered-v3/) y su rama de integración es `feature/ministerium-hybrid`.
 
 - [Estado actual y pendientes](PROJECT_STATUS.md)

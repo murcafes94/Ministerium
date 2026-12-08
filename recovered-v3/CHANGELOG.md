@@ -1,3 +1,9 @@
+## 5.0.27-hybrid-preview
+
+- Consulta del catálogo de diccionarios fuera del hilo de interfaz, con prioridad exacta y por prefijo, cancelación y caché contextual.
+- Panel de lectura sobre lectores compatibles y mayor separación entre las paletas clara, sepia y oscura.
+- Recorrido de bienvenida omisible, accesos administrativos desde Ajustes y borradores de incidencias en GitHub.
+
 ## 5.0.26-hybrid-preview
 
 - Integración acumulativa de Hybrid, Lectio estabilizado y mejoras previas de main.

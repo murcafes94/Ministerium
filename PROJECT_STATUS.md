@@ -2,7 +2,15 @@
 
 ## Versión y rama
 
-La versión actual es **5.0.26-hybrid-preview**, código 76. La variante instalable se identifica como `5.0.26-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. La rama oficial de integración es `main`.
+La versión candidata es **5.0.27-hybrid-preview**, código 77. La variante instalable se identifica como `5.0.27-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. La rama oficial de integración es `main`.
+
+La 5.0.26 Test tiene validación física parcial favorable comunicada por el responsable. Su auditoría integral sigue pendiente.
+
+## Principios del proyecto
+
+Aplicación católica gratuita y sin fin comercial para oración, formación, estudio y servicio pastoral, con fidelidad bíblica, litúrgica y doctrinal, uso offline prioritario y privacidad de los escritos. Se priorizan la facilidad de uso, el rendimiento en equipos modestos y la conservación de datos y funciones. El proyecto se mantiene libre de publicidad y suscripciones comerciales.
+
+La [auditoría, matriz de lectores y guía de prueba de Fase I](recovered-v3/docs/PHASE_I_5_0_27_TEST.md) detallan el alcance de esta candidata.
 
 ## Funciones implementadas
 

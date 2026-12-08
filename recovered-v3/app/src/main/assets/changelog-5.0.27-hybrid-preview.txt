@@ -1,0 +1,5 @@
+Ministerium · 5.0.27 de prueba
+
+• Búsqueda local de diccionarios en segundo plano.
+• Preferencias rápidas de lectura y paleta sepia diferenciada.
+• Bienvenida opcional y acceso a incidencias desde Ajustes.
