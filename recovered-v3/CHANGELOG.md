@@ -1,3 +1,8 @@
+## 5.0.22-hybrid-preview
+
+- Delimita el Invitatorio por fecha y celebración y muestra únicamente el salmo seleccionado.
+- Incorpora el Invitatorio a Laudes y al Oficio de lectura cuando se eligen como primera hora.
+
 ## 5.0.21-hybrid-preview
 
 - Horas conserva juntas las lecturas y sus responsorios al componer el propio y el común.

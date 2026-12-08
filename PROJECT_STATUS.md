@@ -2,7 +2,7 @@
 
 ## Versión y rama
 
-La versión actual es **5.0.21-hybrid-preview**, código 71. La variante instalable se identifica como `5.0.21-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. El código se integra en `feature/ministerium-hybrid`. Hasta la revisión `3d9d17b`, la rama de trabajo contenía 29 commits posteriores a la base remota `8b9bdc6`.
+La versión actual es **5.0.22-hybrid-preview**, código 72. La variante instalable se identifica como `5.0.22-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. El código se integra en `feature/ministerium-hybrid`. Hasta la revisión `3d9d17b`, la rama de trabajo contenía 29 commits posteriores a la base remota `8b9bdc6`.
 
 ## Funciones implementadas
 
@@ -29,6 +29,8 @@ La 5.0.20 incorpora gestión de resaltados en el lector nativo, vista previa y n
 
 La 5.0.21 corrige parejas de lectura y responsorio y la selección de antífona del Invitatorio. [Informe de la Liturgia de las Horas](recovered-v3/docs/HOURS_5_0_21_TEST.md).
 
+La 5.0.22 delimita el Invitatorio por fecha y celebración, permite elegir su salmo y ofrece la integración explícita en la primera hora. [Informe y prueba manual](recovered-v3/docs/HOURS_5_0_22_TEST.md).
+
 ## Estado de las propuestas aprobadas
 
 | Área | Estado y alcance |
@@ -51,6 +53,8 @@ El código Android en Kotlin y Java vive en `recovered-v3/`. Los lectores combin
 La clave de prueba previamente incluida se retiró del árbol actual. Permanece en el historial ya publicado. La compilación local utiliza la firma debug del equipo por defecto. Las actualizaciones sobre instalaciones de prueba existentes requieren la firma correspondiente al certificado de la instalación.
 
 ## Compilación, pruebas y errores conocidos
+
+La 5.0.22 pasó 57 pruebas y siete validadores. Mantiene el paquete y el certificado de la 5.0.21. Queda pendiente la prueba en un dispositivo físico. SHA-256 de la APK `07130ce1d5cdc2764c8c04752089f500e1a036de3a1102a3a388d6d78737bc99`.
 
 La 5.0.21 pasó 51 pruebas y siete validadores. El paquete y el certificado coinciden con la 5.0.20. SHA-256 de la APK `371c8f8820aa2942f101f03e752488313acbce34df49dd1ae4cb50a910b9a5e0`.
 
