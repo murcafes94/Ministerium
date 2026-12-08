@@ -30,7 +30,8 @@ data class HoursBlock @JvmOverloads constructor(
     val body: String,
     val sectionId: String = "",
     val hymns: List<HoursHymn> = emptyList(),
-    val editorialPsalmody: List<HoursPsalmodyMarkup> = emptyList()
+    val editorialPsalmody: List<HoursPsalmodyMarkup> = emptyList(),
+    val editorialPhrase: HoursPhrase.Role? = null
 )
 
 data class HoursPsalmodyMarkup(
@@ -68,6 +69,7 @@ object HoursV5DocumentParser {
             if (source != null && root != null) HoursHymnLinks.replaceLinks(it, source, root, hymnBlocks)
             else it
         }
+        val semanticPhrases = HoursPhrase.editorialRoles(scoped)
         val prepared = scoped
             .replace(Regex("(?i)<br\\s*/?>"), "\n")
             .replace(Regex("(?i)</p>"), "</p>\n")
@@ -118,7 +120,8 @@ object HoursV5DocumentParser {
             } else if (titlePart.isNotEmpty() && normalize(firstLine).contains(normalize(titlePart))) {
                 paragraph.substring(firstLine.length).trim()
             } else paragraph
-            if (body.isNotBlank() || titlePart.isNotBlank()) blocks += HoursBlock(type, titlePart, body)
+            if (body.isNotBlank() || titlePart.isNotBlank()) blocks += HoursBlock(type, titlePart, body,
+                editorialPhrase = semanticPhrases[HoursPhrase.key(body)])
         }
         return HoursNativeDocument(title, blocks)
     }

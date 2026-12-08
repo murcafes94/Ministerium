@@ -87,6 +87,10 @@ class HoursV5ReaderActivity : ThemedActivity() {
         if (::content.isInitialized) {
             NativeUi.refreshReader(findViewById(android.R.id.content))
             applyReaderWidth()
+            originalOffice?.let {
+                restoredScroll = readerScroll.scrollY
+                render(it)
+            }
         }
     }
 
@@ -532,7 +536,10 @@ class HoursV5ReaderActivity : ThemedActivity() {
         document.blocks.forEachIndexed { position, block ->
             if (position > groupEnd) group = null
             psalmody[position]?.let { unit ->
-                group = column().also { content.addView(it) }
+                group = column().also {
+                    it.setPadding(0, dp(ReaderPreferences.spacing(this, ReaderPreferences.Space.UNIT)), 0, 0)
+                    content.addView(it)
+                }
                 groupEnd = unit.range.last
             }
             if (block.hymns.isNotEmpty()) {
@@ -549,7 +556,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
             }
             val title = if (block.type in setOf(HoursBlockType.GREETING, HoursBlockType.BLESSING,
                     HoursBlockType.DISMISSAL)) role(block.type) else HoursPrayerTypography.title(block)
-            roleBlock(block.type, title, block.body, studySlot, group ?: content, block.editorialPsalmody)
+            roleBlock(block.type, title, block.body, studySlot, group ?: content, block.editorialPsalmody, block.editorialPhrase)
             if (block.type in navigable && block.type !in sections) {
                 sections[block.type] = content.getChildAt(content.childCount - 1)
             }
@@ -675,21 +682,29 @@ class HoursV5ReaderActivity : ThemedActivity() {
         HoursBlockType.TEXT -> "TEXTO"
     }
 
-    private fun styledBody(body: String, type: HoursBlockType): CharSequence =
+    private fun styledBody(body: String, type: HoursBlockType,
+                           editorial: HoursPhrase.Role? = null): CharSequence =
         HoursPrayerTypography.format(body, type, color(R.color.wine),
-            android.graphics.Color.parseColor(ReaderVisualPalette.from(this).muted))
+            android.graphics.Color.parseColor(ReaderVisualPalette.from(this).muted), editorial)
 
     private fun roleBlock(type: HoursBlockType, title: String, body: String, studySlot: String? = null,
-                          parent: LinearLayout = content, markup: List<HoursPsalmodyMarkup> = emptyList()) {
-        val card = column().apply { setPadding(0, dp(6), 0, dp(8)) }
+                          parent: LinearLayout = content, markup: List<HoursPsalmodyMarkup> = emptyList(),
+                          editorial: HoursPhrase.Role? = null) {
+        val card = column().apply {
+            val before = if (editorial == HoursPhrase.Role.PETITION_CONTINUATION) 0 else 6
+            setPadding(0, dp(before), 0, dp(8))
+        }
         if (title.isNotBlank()) {
             val size = if (type == HoursBlockType.HEADING) 17 else 19
-            card.addView(text(title, size, R.color.wine, true))
+            card.addView(text(title, size, R.color.wine, true).apply {
+                if (type == HoursBlockType.PSALMODY && title.startsWith("Salmo ", true)) gravity = Gravity.CENTER
+            })
         }
         if (body.isNotBlank()) {
             card.addView(text("", 16, R.color.ink, false).apply {
                 NativeUi.readerBody(this@HoursV5ReaderActivity, this)
-                text = if (markup.isEmpty()) styledBody(body, type) else {
+                if (type == HoursBlockType.REFERENCE) gravity = Gravity.LEFT
+                val styled = if (markup.isEmpty()) styledBody(body, type, editorial) else {
                     android.text.SpannableString(styledBody(body, type)).apply {
                         for (unit in markup) {
                             for (range in listOf(unit.opening, unit.closing)) {
@@ -701,6 +716,9 @@ class HoursV5ReaderActivity : ThemedActivity() {
                         }
                     }
                 }
+                val verse = parent !== content || type in setOf(HoursBlockType.PSALMODY, HoursBlockType.CANTICLE,
+                    HoursBlockType.HYMN)
+                text = HoursPrayerTypography.spacing(this@HoursV5ReaderActivity, styled, verse)
                 if (studySlot != null) bindStudy(this, studySlot)
                 if (title.isNotBlank()) setPadding(0, dp(4), 0, 0)
             })

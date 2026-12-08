@@ -22,12 +22,33 @@ internal object HoursPrayerTypography {
     }
 
     @JvmStatic
-    fun format(body: String, type: HoursBlockType, rubric: Int, muted: Int): CharSequence {
+    @JvmOverloads
+    fun format(body: String, type: HoursBlockType, rubric: Int, muted: Int,
+               editorial: HoursPhrase.Role? = null): CharSequence {
         val result = SpannableString(body)
         if (body.isEmpty()) return result
         fun style(start: Int, end: Int, color: Int, face: Int) {
             result.setSpan(ForegroundColorSpan(color), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             result.setSpan(StyleSpan(face), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        val parts = HoursPhrase.roles(body, type) +
+            listOfNotNull(editorial?.let { HoursPhrase.Part(0, body.length, it) })
+        for (part in parts) {
+            result.setSpan(android.text.Annotation("liturgical-role", part.role.name),
+                part.start, part.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            when (part.role) {
+                HoursPhrase.Role.RUBRIC -> style(part.start, part.end, rubric, Typeface.ITALIC)
+                HoursPhrase.Role.SUNG_RESPONSE, HoursPhrase.Role.FINAL_RESPONSE,
+                HoursPhrase.Role.COMMON_RESPONSE -> {
+                    result.setSpan(StyleSpan(if (part.role == HoursPhrase.Role.SUNG_RESPONSE)
+                        Typeface.ITALIC else Typeface.BOLD), part.start, part.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                else -> Unit
+            }
+            if (part.role == HoursPhrase.Role.SUNG_RESPONSE &&
+                body.substring(part.start, part.end).trim() == "(R Aleluya.") {
+                result.setSpan(PrintedResponse(), part.start, part.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
         }
         when (type) {
             HoursBlockType.RUBRIC, HoursBlockType.ANTIPHON, HoursBlockType.GOSPEL_ANTIPHON ->
@@ -45,5 +66,46 @@ internal object HoursPrayerTypography {
             }
         }
         return result
+    }
+    // A display-only editorial correction preserves the underlying selection offsets.
+    private class PrintedResponse : android.text.style.ReplacementSpan() {
+        private val corrected = "(R. Aleluya.)"
+        override fun getSize(paint: android.graphics.Paint, text: CharSequence, start: Int, end: Int,
+                             fm: android.graphics.Paint.FontMetricsInt?): Int =
+            kotlin.math.ceil(paint.measureText(corrected)).toInt()
+
+        override fun draw(canvas: android.graphics.Canvas, text: CharSequence, start: Int, end: Int,
+                          x: Float, top: Int, y: Int, bottom: Int, paint: android.graphics.Paint) {
+            canvas.drawText(corrected, x, y.toFloat(), paint)
+        }
+    }
+
+    fun spacing(context: android.content.Context, source: CharSequence, verse: Boolean): CharSequence {
+        val result = SpannableString(source)
+        val text = source.toString()
+        val before = NativeUi.dp(context, ReaderPreferences.spacing(context, ReaderPreferences.Space.BEFORE))
+        val after = NativeUi.dp(context, ReaderPreferences.spacing(context, ReaderPreferences.Space.AFTER))
+        val stanza = NativeUi.dp(context, ReaderPreferences.spacing(context, ReaderPreferences.Space.STANZA))
+        val separators = Regex(if (verse) "\\n{2,}" else "\\n+")
+        var start = 0
+        fun paragraph(end: Int) {
+            if (end > start) result.setSpan(ParagraphSpace(start, end, if (verse) 0 else before,
+                if (verse) stanza else after), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        separators.findAll(text).forEach {
+            paragraph(it.range.first)
+            start = it.range.last + 1
+        }
+        paragraph(text.length)
+        return result
+    }
+
+    private class ParagraphSpace(val first: Int, val last: Int, val before: Int, val after: Int) :
+        android.text.style.LineHeightSpan {
+        override fun chooseHeight(text: CharSequence, start: Int, end: Int, spanstartv: Int, v: Int,
+                                  fm: android.graphics.Paint.FontMetricsInt) {
+            if (start <= first) { fm.ascent -= before; fm.top -= before }
+            if (end >= last) { fm.descent += after; fm.bottom += after }
+        }
     }
 }
