@@ -1,3 +1,8 @@
+## 5.0.24-hybrid-preview
+
+- Ajustes tipográficos independientes de párrafos, versos, estrofas y unidades de Horas.
+- Distingue las rúbricas de intenciones libres y corrige el paréntesis de las Bodas del Cordero en el renderizador.
+
 ## 5.0.23-hybrid-preview
 
 - Agrupa salmos y cánticos con un par de antífonas identificado.

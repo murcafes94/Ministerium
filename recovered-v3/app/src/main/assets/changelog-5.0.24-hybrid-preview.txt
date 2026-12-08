@@ -1,0 +1,4 @@
+Ministerium Hybrid · 5.0.24 de prueba
+
+• Añade controles de separación de párrafos, estrofas y unidades litúrgicas.
+• Distingue indicaciones de las preces y respuestas de las Bodas del Cordero.
