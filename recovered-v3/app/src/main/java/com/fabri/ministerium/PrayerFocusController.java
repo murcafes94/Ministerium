@@ -59,10 +59,7 @@ public final class PrayerFocusController {
         android.content.SharedPreferences prefs = context.getSharedPreferences(
                 PREFS, Context.MODE_PRIVATE);
         if (!prefs.getBoolean(SESSION_ACTIVE, false)) return;
-        if (!hasPolicyAccess(context)) {
-            prefs.edit().putBoolean(SESSION_ACTIVE, false).remove(PREVIOUS_FILTER).apply();
-            return;
-        }
+        if (!hasPolicyAccess(context)) return;
         restoreSession(context);
     }
 
@@ -75,6 +72,9 @@ public final class PrayerFocusController {
         NotificationManager manager = manager(context);
         if (manager == null) return false;
         if (activeScreens == 0) {
+            recoverStaleSession(context);
+            if (context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .getBoolean(SESSION_ACTIVE, false)) return false;
             processPreviousFilter = manager.getCurrentInterruptionFilter();
             boolean saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                     .putBoolean(SESSION_ACTIVE, true)
@@ -113,14 +113,17 @@ public final class PrayerFocusController {
         int previous = processPreviousFilter != null
                 ? processPreviousFilter
                 : prefs.getInt(PREVIOUS_FILTER, NotificationManager.INTERRUPTION_FILTER_ALL);
-        if (hasPolicyAccess(context)) {
-            NotificationManager manager = manager(context);
-            if (manager != null) {
-                try { manager.setInterruptionFilter(previous); } catch (Exception ignored) {}
-            }
-        }
         activeScreens = 0;
         processPreviousFilter = null;
+        NotificationManager manager = manager(context);
+        if (manager == null || !hasPolicyAccess(context)) return;
+        try {
+            // If the user changed the filter while praying, keep their newer choice.
+            if (manager.getCurrentInterruptionFilter() == NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+                manager.setInterruptionFilter(previous);
+        } catch (Exception ignored) {
+            return; // Retain the recorded filter for the next attempt.
+        }
         prefs.edit().putBoolean(SESSION_ACTIVE, false).remove(PREVIOUS_FILTER).apply();
     }
 

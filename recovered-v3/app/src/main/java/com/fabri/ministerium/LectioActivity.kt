@@ -24,6 +24,12 @@ class LectioActivity : ThemedActivity() {
         private const val ANCHOR = "lectio-anchor"
         private const val PASSAGE = "lectio-passage"
         private const val EXPORT = 910
+        private const val CREATE_BACKUP = 911
+        private const val OPEN_BACKUP = 912
+        private const val DEVICE_AUTH = 913
+        private const val RELATED = "lectio-related"
+        @JvmStatic fun related(context: Context, anchor: String) =
+            Intent(context, LectioActivity::class.java).putExtra(RELATED, anchor)
         @JvmStatic fun liturgical(context: Context, date: Calendar) =
             Intent(context, LectioActivity::class.java).putExtra(DAY, date.timeInMillis)
         @JvmStatic fun free(context: Context, reference: String, edition: String, anchor: String, passage: String) =
@@ -44,6 +50,15 @@ class LectioActivity : ThemedActivity() {
     private var silenceRemaining = 0L
     private var timerLabel: TextView? = null
     private var editorScroll = 0
+    private val privacy get() = getSharedPreferences("lectio-privacy", MODE_PRIVATE)
+    private var locked = false
+    private var authenticating = false
+    private var needsInitialScreen = true
+    private var reopenId: String? = null
+    private var pendingFile: Pair<Int, android.net.Uri>? = null
+    private var authentication: android.os.CancellationSignal? = null
+    private var privateDialog: AlertDialog? = null
+    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     override fun onCreate(state: Bundle?) {
         ThemeUtils.apply(this)
@@ -65,10 +80,27 @@ class LectioActivity : ThemedActivity() {
         focusRequested = state?.getBoolean("focus") ?: false
         silenceRemaining = state?.getLong("remaining") ?: 0
         editorScroll = state?.getInt("scroll") ?: 0
-        val restored = state?.getString("entry")?.let(journal::get)
+        reopenId = state?.getString("entry")
+        needsInitialScreen = state == null
+        locked = privacy.getBoolean("lock", false)
+        applyScreenPrivacy()
+        if (locked) showLocked() else unlock()
+    }
+
+    private fun unlock() {
+        locked = false
+        if (privacy.getBoolean("lock", false)) {
+            window.setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE,
+                android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        }
+        val restored = reopenId?.let(journal::get)
+        reopenId = null
+        val initial = needsInitialScreen
+        needsInitialScreen = false
         when {
             restored != null -> showEditor(restored)
-            state != null -> showDiary()
+            !initial -> showDiary()
+            intent.hasExtra(RELATED) -> showRelated(intent.getStringExtra(RELATED).orEmpty())
             intent.hasExtra(PASSAGE) && !intent.getStringExtra(PASSAGE).isNullOrBlank() -> {
                 chooseFree(LectioEntry(reference = intent.getStringExtra(REF).orEmpty(),
                     edition = intent.getStringExtra(EDITION).orEmpty(), anchor = intent.getStringExtra(ANCHOR).orEmpty(),
@@ -77,6 +109,65 @@ class LectioActivity : ThemedActivity() {
             intent.hasExtra(DAY) -> showReadings(Calendar.getInstance().apply { timeInMillis = intent.getLongExtra(DAY, 0L) })
             else -> showDiary()
         }
+        pendingFile?.let { (request, uri) -> pendingFile = null; handleFile(request, uri) }
+        updateFocus()
+        if (silenceRemaining > 0 && entry?.state == "en curso" && timer == null) beginTimer(silenceRemaining)
+    }
+
+    private fun applyScreenPrivacy() {
+        val flag = android.view.WindowManager.LayoutParams.FLAG_SECURE
+        if (privacy.getBoolean("screen", false) || privacy.getBoolean("lock", false)) window.addFlags(flag)
+        else window.clearFlags(flag)
+    }
+
+    private fun showLocked() {
+        clear()
+        controls.addView(button("Desbloquear mi diario") { authenticate() })
+    }
+
+    private fun authenticate() {
+        if (authenticating) return
+        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+        if (!keyguard.isDeviceSecure) {
+            Toast.makeText(this, "Configura un bloqueo seguro en Android para abrir el diario.", Toast.LENGTH_LONG).show()
+            return
+        }
+        authenticating = true
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val signal = android.os.CancellationSignal()
+            authentication = signal
+            android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle("Desbloquear Lectio")
+                .setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                    android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                .build().authenticate(signal, mainExecutor, object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: android.hardware.biometrics.BiometricPrompt.AuthenticationResult) {
+                        authenticating = false
+                        authentication = null
+                        if (!isFinishing && !isDestroyed) unlock()
+                    }
+                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                        authenticating = false
+                        authentication = null
+                    }
+                })
+        } else {
+            val confirmation = keyguard.createConfirmDeviceCredentialIntent("Desbloquear Lectio", null)
+            if (confirmation != null) startActivityForResult(confirmation, DEVICE_AUTH)
+            else authenticating = false
+        }
+    }
+
+    override fun onStop() {
+        if (privacy.getBoolean("lock", false) && !locked) {
+            reopenId = entry?.id
+            editorScroll = scroll.scrollY
+            locked = true
+            entry = null
+            privateDialog?.dismiss()
+            privateDialog = null
+            showLocked()
+        }
+        super.onStop()
     }
 
     override fun onResume() {
@@ -93,7 +184,7 @@ class LectioActivity : ThemedActivity() {
     }
 
     override fun onSaveInstanceState(state: Bundle) {
-        state.putString("entry", entry?.id)
+        state.putString("entry", entry?.id ?: reopenId)
         state.putString("export", exportId)
         state.putBoolean("focus", focusRequested)
         state.putLong("remaining", silenceRemaining)
@@ -103,7 +194,9 @@ class LectioActivity : ThemedActivity() {
 
     override fun onDestroy() {
         timer?.cancel()
-        journal.close()
+        authentication?.cancel()
+        worker.execute { journal.close() }
+        worker.shutdown()
         super.onDestroy()
     }
 
@@ -115,6 +208,7 @@ class LectioActivity : ThemedActivity() {
         stopTimer()
         clear()
         controls.addView(button("Lectio de hoy") { showReadings(Calendar.getInstance()) })
+        content.addView(button("Privacidad y copias") { showPrivacy() })
         controls.addView(button("Elegir pasaje en la Biblia") { startActivity(Intent(this, BibleActivity::class.java)) })
         val query = field("Buscar en mi diario", "", true)
         content.addView(query)
@@ -132,6 +226,115 @@ class LectioActivity : ThemedActivity() {
         }
         update("")
         watch(query, ::update)
+    }
+
+    private fun showRelated(anchor: String) {
+        clear()
+        controls.addView(button("Mi diario") { showDiary() })
+        content.addView(label("Lectios del mismo capítulo y edición"))
+        val related = journal.related(anchor)
+        if (related.isEmpty()) content.addView(label("Aún no hay registros vinculados."))
+        related.forEach { record ->
+            val date = java.text.DateFormat.getDateInstance().format(java.util.Date(record.created))
+            content.addView(button("${record.reference} · $date") { showEditor(record) })
+        }
+    }
+
+    private fun showPrivacy() {
+        clear()
+        controls.addView(button("Mi diario") { showDiary() })
+        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+        content.addView(button(if (privacy.getBoolean("lock", false)) "Desactivar bloqueo del diario" else "Activar bloqueo del diario") {
+            if (!privacy.getBoolean("lock", false) && !keyguard.isDeviceSecure) {
+                Toast.makeText(this, "Configura primero un bloqueo seguro en Android.", Toast.LENGTH_LONG).show()
+            } else {
+                val enabled = !privacy.getBoolean("lock", false)
+                privacy.edit().putBoolean("lock", enabled).apply()
+                applyScreenPrivacy()
+                if (enabled) { locked = true; showLocked(); authenticate() } else showPrivacy()
+            }
+        })
+        content.addView(button(if (privacy.getBoolean("screen", false)) "Permitir capturas" else "Bloquear capturas y vistas previas") {
+            privacy.edit().putBoolean("screen", !privacy.getBoolean("screen", false)).apply()
+            applyScreenPrivacy()
+            showPrivacy()
+        })
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            content.addView(button("Guardar copia cifrada") {
+                startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, "diario-lectio.mlbx"), CREATE_BACKUP)
+            })
+            content.addView(button("Restaurar copia cifrada") {
+                startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/octet-stream"), OPEN_BACKUP)
+            })
+        } else content.addView(label("Las copias cifradas requieren Android 8.0 o posterior."))
+    }
+
+    private fun handleFile(request: Int, uri: android.net.Uri) {
+        if (request == EXPORT) {
+            val record = exportId?.let(journal::get) ?: return
+            val ok = runCatching {
+                requireNotNull(contentResolver.openOutputStream(uri, "wt")).bufferedWriter().use { it.write(LectioExport.tex(record)) }
+            }.isSuccess
+            Toast.makeText(this, if (ok) "Lectio exportada." else "No se pudo exportar.", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (android.os.Build.VERSION.SDK_INT < 26 || request !in setOf(OPEN_BACKUP, CREATE_BACKUP)) return
+        val password = field("Frase secreta, mínimo 12 caracteres", "", true).apply {
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+        val confirm = if (request == CREATE_BACKUP) field("Repetir frase secreta", "", true).apply {
+            inputType = password.inputType
+        } else null
+        val form = column().apply { addView(password); confirm?.let { addView(it) } }
+        val dialog = AlertDialog.Builder(this).setTitle(if (confirm != null) "Cifrar mi diario" else "Abrir copia cifrada")
+            .setView(form).setNegativeButton("Cancelar", null).setPositiveButton("Continuar", null).create()
+        privateDialog = dialog
+        dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        dialog.setOnShowListener {
+            dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val input = password.text
+                if (input.length < 12 || (confirm != null && !android.text.TextUtils.equals(input, confirm.text))) {
+                    password.error = "Usa al menos 12 caracteres y comprueba que coincidan."
+                    return@setOnClickListener
+                }
+                val secret = CharArray(input.length) { input[it] }
+                input.clear()
+                confirm?.text?.clear()
+                dialog.dismiss()
+                worker.execute {
+                    val message = try {
+                        if (request == CREATE_BACKUP) {
+                            val data = LectioBackup.encrypt(journal.find(""), secret)
+                            requireNotNull(contentResolver.openOutputStream(uri, "wt")).use { it.write(data) }
+                            "Copia cifrada guardada."
+                        } else {
+                            val bytes = requireNotNull(contentResolver.openInputStream(uri)).use { inputStream ->
+                                val result = java.io.ByteArrayOutputStream()
+                                val block = ByteArray(8192)
+                                while (true) {
+                                    val count = inputStream.read(block)
+                                    if (count < 0) break
+                                    require(result.size() + count <= LectioBackup.LIMIT)
+                                    result.write(block, 0, count)
+                                }
+                                result.toByteArray()
+                            }
+                            val restored = journal.restore(LectioBackup.decrypt(bytes, secret))
+                            "Registros nuevos restaurados: $restored."
+                        }
+                    } catch (_: Exception) {
+                        "No se pudo verificar o guardar la copia."
+                    } finally { secret.fill('\u0000') }
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun chooseFree(passage: LectioEntry) {
@@ -267,8 +470,8 @@ class LectioActivity : ThemedActivity() {
             setPadding(NativeUi.dp(this@LectioActivity, 20), NativeUi.dp(this@LectioActivity, 12),
                 NativeUi.dp(this@LectioActivity, 20), NativeUi.dp(this@LectioActivity, 12))
         }
-        AlertDialog.Builder(this).setTitle(record.reference)
-            .setView(ScrollView(this).apply { addView(body) }).setPositiveButton("Volver", null).show()
+        showPrivateDialog(AlertDialog.Builder(this).setTitle(record.reference)
+            .setView(ScrollView(this).apply { addView(body) }).setPositiveButton("Volver", null).create())
     }
 
     private fun editDetails() {
@@ -277,10 +480,18 @@ class LectioActivity : ThemedActivity() {
         val tags = field("Etiquetas", record.tags, true)
         val favorite = android.widget.CheckBox(this).apply { text = "Favorito"; isChecked = record.favorite }
         val form = column().apply { addView(title); addView(tags); addView(favorite) }
-        AlertDialog.Builder(this).setTitle("Detalles de la lectio").setView(form)
+        showPrivateDialog(AlertDialog.Builder(this).setTitle("Detalles de la lectio").setView(form)
             .setNegativeButton("Cancelar", null).setPositiveButton("Guardar") { _, _ ->
                 save { it.copy(title = title.text.toString(), tags = tags.text.toString(), favorite = favorite.isChecked) }
-            }.show()
+            }.create())
+    }
+
+    private fun showPrivateDialog(dialog: AlertDialog) {
+        privateDialog = dialog
+        if (privacy.getBoolean("lock", false) || privacy.getBoolean("screen", false)) {
+            dialog.setOnShowListener { dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
+        }
+        dialog.show()
     }
 
     private fun updateFocus() {
@@ -351,13 +562,15 @@ class LectioActivity : ThemedActivity() {
     @Deprecated("Android callback")
     override fun onActivityResult(request: Int, result: Int, data: Intent?) {
         super.onActivityResult(request, result, data)
-        if (request != EXPORT || result != RESULT_OK) return
+        if (request == DEVICE_AUTH) {
+            authenticating = false
+            if (result == RESULT_OK) unlock()
+            return
+        }
+        if (request !in setOf(EXPORT, CREATE_BACKUP, OPEN_BACKUP) || result != RESULT_OK) return
         val uri = data?.data ?: return
-        val record = exportId?.let(journal::get) ?: return
-        val success = runCatching {
-            requireNotNull(contentResolver.openOutputStream(uri, "wt")).bufferedWriter().use { it.write(LectioExport.tex(record)) }
-        }.isSuccess
-        Toast.makeText(this, if (success) "Lectio exportada." else "No se pudo exportar.", Toast.LENGTH_LONG).show()
+        if (locked) { pendingFile = request to uri; authenticate() }
+        else handleFile(request, uri)
     }
 
     private fun clear() { controls.removeAllViews(); content.removeAllViews(); scroll.scrollTo(0, 0) }

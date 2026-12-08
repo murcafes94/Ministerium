@@ -70,8 +70,31 @@ internal class LectioJournal(context: Context) :
         error("Migración del diario no disponible: $oldVersion a $newVersion")
     }
 
-    fun save(entry: LectioEntry): LectioEntry {
-        val record = entry.copy(updated = System.currentTimeMillis())
+    fun save(entry: LectioEntry): LectioEntry = writeEntry(entry.copy(updated = System.currentTimeMillis()))
+
+    fun restore(records: List<LectioEntry>): Int {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            var restored = 0
+            for (record in records) if (get(record.id) == null) {
+                writeEntry(record)
+                restored++
+            }
+            db.setTransactionSuccessful()
+            return restored
+        } finally { db.endTransaction() }
+    }
+
+    fun related(anchor: String): List<LectioEntry> {
+        if (anchor.isBlank()) return emptyList()
+        return readableDatabase.rawQuery(
+            "SELECT * FROM lectio WHERE instr(char(10) || anchor, char(10) || ? || '#') > 0 ORDER BY updated DESC",
+            arrayOf(anchor)
+        ).use { cursor -> buildList { while (cursor.moveToNext()) add(decode(cursor)) } }
+    }
+
+    private fun writeEntry(record: LectioEntry): LectioEntry {
         val values = ContentValues().apply {
             put("id", record.id); put("created", record.created); put("updated", record.updated)
             put("title", record.title); put("mode", record.mode); put("celebration", record.celebration)

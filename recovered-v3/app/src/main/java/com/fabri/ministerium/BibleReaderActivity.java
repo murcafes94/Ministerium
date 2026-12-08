@@ -137,6 +137,10 @@ public class BibleReaderActivity extends ThemedActivity {
                 source.contentId + "#" + unit + ":" + start + "-" + end, passage));
     }
 
+    void openRelatedLectio() {
+        startActivity(LectioActivity.related(this, context().contentId));
+    }
+
     void openLectioChapter() {
         webView.evaluateJavascript("(function(){var chapter=document.getElementById('ministerium-chapter');"
                 + "return chapter?chapter.innerText:'';})()", result -> {
