@@ -1,3 +1,8 @@
+## Pendiente de publicación
+
+- LIT-001. La biblioteca local separa Laudes y II Vísperas del propio del santoral. Los formularios fechados elegibles se limitan según el Ordo de Ecuador.
+- El importador conserva la procedencia, distingue variantes anidadas y permite auditar la cobertura por fecha y hora.
+
 ## 5.0.27-hybrid-preview
 
 - Consulta del catálogo de diccionarios fuera del hilo de interfaz, con prioridad exacta y por prefijo, cancelación y caché contextual.

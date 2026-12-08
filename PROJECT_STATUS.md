@@ -12,6 +12,10 @@ Aplicación católica gratuita y sin fin comercial para oración, formación, es
 
 La [auditoría, matriz de lectores y guía de prueba de Fase I](recovered-v3/docs/PHASE_I_5_0_27_TEST.md) detallan el alcance de esta candidata.
 
+## Incidencia LIT-001
+
+La rama de corrección incorpora selección de formularios fechados según el Ordo y lectura por anclas de los propios del santoral. La validación con el corpus upstream del 8 de diciembre de 2026 se hizo en el lector nativo mediante Robolectric. Quedan pendientes la comprobación en tableta, los derechos del corpus de diciembre y la cobertura de 2027. [Informe e inventario](recovered-v3/docs/LIT-001.md).
+
 ## Funciones implementadas
 
 - Inicio nativo, biblioteca local y modos Automático, En línea y Sin conexión.

@@ -64,8 +64,8 @@ class Lit001RegressionTest {
                     }
             }
         }
-        render("invitatory", listOf("concebida sin pecado"), listOf("Venid, adoremos al Rey"))
-        render("lauds", listOf("Virgen inmaculada"), listOf("Salmo 126"))
+        render("invitatory", listOf("concebida sin pecado"), listOf("Al Rey que viene"))
+        render("lauds", listOf("Virgen inmaculada"), listOf("Salmo 42", "Salmo 126"))
         render("vespers", listOf("Salmo 121", "Salmo 126"), listOf("Salmo 48"))
     }
 
