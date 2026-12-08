@@ -25,8 +25,24 @@ internal object HoursEditorialSections {
                 val id = section.getString("id")
                 require(start == previous && end > start && end <= paragraphs.length() && used.add(id))
                 previous = end
-                val body = (start until end).joinToString("\n\n") { paragraphs.getString(it) }
-                HoursBlock(HoursBlockType.valueOf(section.getString("role")), "", body, id)
+                val ranges = mutableMapOf<Int, IntRange>()
+                val body = buildString {
+                    for (i in start until end) {
+                        if (i > start) append("\n\n")
+                        val offset = length
+                        append(paragraphs.getString(i))
+                        ranges[i] = offset until length
+                    }
+                }
+                val units = section.optJSONArray("psalmodyUnits")
+                val markup = (0 until (units?.length() ?: 0)).map { index ->
+                    val unit = units!!.getJSONObject(index)
+                    HoursPsalmodyMarkup(unit.getString("id"), ranges.getValue(unit.getInt("start")),
+                        ranges.getValue(unit.getInt("heading")), ranges[unit.getInt("doxology")],
+                        ranges.getValue(unit.getInt("end") - 1))
+                }
+                HoursBlock(HoursBlockType.valueOf(section.getString("role")), "", body, id,
+                    editorialPsalmody = markup)
             }
             require(previous == paragraphs.length())
             blocks

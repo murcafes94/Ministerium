@@ -29,7 +29,16 @@ data class HoursBlock @JvmOverloads constructor(
     val title: String,
     val body: String,
     val sectionId: String = "",
-    val hymns: List<HoursHymn> = emptyList()
+    val hymns: List<HoursHymn> = emptyList(),
+    val editorialPsalmody: List<HoursPsalmodyMarkup> = emptyList()
+)
+
+data class HoursPsalmodyMarkup(
+    val id: String,
+    val opening: IntRange,
+    val heading: IntRange,
+    val doxology: IntRange?,
+    val closing: IntRange
 )
 
 data class HoursNativeDocument(

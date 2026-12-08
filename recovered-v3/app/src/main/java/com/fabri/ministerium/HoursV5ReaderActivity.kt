@@ -465,7 +465,9 @@ class HoursV5ReaderActivity : ThemedActivity() {
             })
         }
         if (form != null && (hour == "invitatory" || firstHour)) {
-            val choices = form.choices(invitatoryLauds)
+            val unrestricted = form.choices(invitatoryLauds)
+            val choices = listOf(94, 99, 66, 23).filter { it in unrestricted ||
+                (hour == "lauds" && HoursPsalmody.canReplaceAtLauds(document, it)) }
             if (selectedInvitatoryPsalm !in choices) selectedInvitatoryPsalm = choices.first()
             content.addView(android.widget.Button(this).apply {
                 isAllCaps = false
@@ -505,12 +507,34 @@ class HoursV5ReaderActivity : ThemedActivity() {
         if (form != null && hour in setOf("lauds", "office")) {
             document = HoursInvitatory.selectOpening(document, firstHour, ordinaryOpening)
         }
+        val originalStudySlots = java.util.IdentityHashMap<HoursBlock, String>()
+        if (hour == "lauds" && firstHour && form != null) {
+            val counts = mutableMapOf<String, Int>()
+            document.blocks.filter { it.hymns.isEmpty() && it.sectionId.isBlank() }.forEach { block ->
+                if (block.title.isNotEmpty() || block.body.isNotEmpty()) {
+                    if (block.type != HoursBlockType.HEADING || block.body.isNotBlank() ||
+                        !block.title.trim().equals(value(EXTRA_TITLE, ""), ignoreCase = true)) {
+                        originalStudySlots[block] = uniqueStudySlot(
+                            "${block.type}\n${block.title}\n${block.body}", counts)
+                    }
+                }
+            }
+            document = HoursPsalmody.replaceAtLauds(document, selectedInvitatoryPsalm, form)
+        }
+        val psalmody = HoursPsalmody.units(document.blocks).associateBy { it.range.first }
+        var group: LinearLayout? = null
+        var groupEnd = -1
         val sections = linkedMapOf<HoursBlockType, View>()
         val occurrences = mutableMapOf<String, Int>()
         val navigable = setOf(HoursBlockType.HYMN, HoursBlockType.PSALMODY, HoursBlockType.READING,
             HoursBlockType.FIRST_READING, HoursBlockType.SECOND_READING, HoursBlockType.CANTICLE,
             HoursBlockType.INTERCESSIONS, HoursBlockType.PRAYER, HoursBlockType.BLESSING)
         document.blocks.forEachIndexed { position, block ->
+            if (position > groupEnd) group = null
+            psalmody[position]?.let { unit ->
+                group = column().also { content.addView(it) }
+                groupEnd = unit.range.last
+            }
             if (block.hymns.isNotEmpty()) {
                 val studySlot = uniqueStudySlot(block.hymns.joinToString("\n") { it.title }, occurrences)
                 hymnBlock(position.toString(), studySlot, block.hymns)
@@ -521,11 +545,11 @@ class HoursV5ReaderActivity : ThemedActivity() {
             if (block.type == HoursBlockType.HEADING && block.body.isBlank() &&
                 block.title.trim().equals(value(EXTRA_TITLE, ""), ignoreCase = true)) return@forEachIndexed
             val studySlot = block.sectionId.ifBlank {
-                uniqueStudySlot("${block.type}\n${block.title}\n${block.body}", occurrences)
+                originalStudySlots[block] ?: uniqueStudySlot("${block.type}\n${block.title}\n${block.body}", occurrences)
             }
             val title = if (block.type in setOf(HoursBlockType.GREETING, HoursBlockType.BLESSING,
                     HoursBlockType.DISMISSAL)) role(block.type) else HoursPrayerTypography.title(block)
-            roleBlock(block.type, title, block.body, studySlot)
+            roleBlock(block.type, title, block.body, studySlot, group ?: content, block.editorialPsalmody)
             if (block.type in navigable && block.type !in sections) {
                 sections[block.type] = content.getChildAt(content.childCount - 1)
             }
@@ -655,7 +679,8 @@ class HoursV5ReaderActivity : ThemedActivity() {
         HoursPrayerTypography.format(body, type, color(R.color.wine),
             android.graphics.Color.parseColor(ReaderVisualPalette.from(this).muted))
 
-    private fun roleBlock(type: HoursBlockType, title: String, body: String, studySlot: String? = null) {
+    private fun roleBlock(type: HoursBlockType, title: String, body: String, studySlot: String? = null,
+                          parent: LinearLayout = content, markup: List<HoursPsalmodyMarkup> = emptyList()) {
         val card = column().apply { setPadding(0, dp(6), 0, dp(8)) }
         if (title.isNotBlank()) {
             val size = if (type == HoursBlockType.HEADING) 17 else 19
@@ -664,12 +689,23 @@ class HoursV5ReaderActivity : ThemedActivity() {
         if (body.isNotBlank()) {
             card.addView(text("", 16, R.color.ink, false).apply {
                 NativeUi.readerBody(this@HoursV5ReaderActivity, this)
-                text = styledBody(body, type)
+                text = if (markup.isEmpty()) styledBody(body, type) else {
+                    android.text.SpannableString(styledBody(body, type)).apply {
+                        for (unit in markup) {
+                            for (range in listOf(unit.opening, unit.closing)) {
+                                setSpan(android.text.style.ForegroundColorSpan(color(R.color.wine)),
+                                    range.first, range.last + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                            }
+                            setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                                unit.heading.first, unit.heading.last + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        }
+                    }
+                }
                 if (studySlot != null) bindStudy(this, studySlot)
                 if (title.isNotBlank()) setPadding(0, dp(4), 0, 0)
             })
         }
-        content.addView(card, LinearLayout.LayoutParams(-1, -2))
+        parent.addView(card, LinearLayout.LayoutParams(-1, -2))
     }
 
     private fun addEmptyState() {

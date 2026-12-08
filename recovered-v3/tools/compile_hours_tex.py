@@ -25,6 +25,7 @@ def compile_sections(editorial, corpus):
     current = None
     position = 0
     ids = set()
+    paragraphs = []
     for match in COMMAND.finditer(editorial):
         if editorial[position:match.start()].strip():
             raise ValueError("Sintaxis editorial inválida")
@@ -38,6 +39,7 @@ def compile_sections(editorial, corpus):
             source = json.loads(raw)
             if source["date"] != asset.split("/")[0] or source["hour"] != Path(asset).stem:
                 raise ValueError(f"Fuente incompatible: {asset}")
+            paragraphs = source["paragraphs"]
             current = {"id": identifier, "sha256": hashlib.sha256(raw).hexdigest(),
                        "count": len(source["paragraphs"]), "sections": []}
             offices[asset] = current
@@ -52,6 +54,27 @@ def compile_sections(editorial, corpus):
                 raise ValueError(f"Intervalo discontinuo: {identifier}")
             ids.add(identifier)
             current["sections"].append({"id": identifier, "role": role, "start": first, "end": stop})
+        elif command == "unidadsalmodica" and len(arguments) == 5 and current is not None:
+            name, start, heading, doxology, end = arguments
+            identifier = f"{current['id']}.salmodia.{name}"
+            first, title, gloria, stop = map(int, (start, heading, doxology, end))
+            section = current["sections"][-1]
+            if (identifier in ids or not IDENTIFIER.fullmatch(identifier)
+                    or section["role"] != "PSALMODY"
+                    or not section["start"] <= first < title < stop - 1 < section["end"]
+                    or gloria != -1 and not title < gloria < stop - 1):
+                raise ValueError(f"Unidad salmódica inválida: {identifier}")
+            units = section.setdefault("psalmodyUnits", [])
+            if units and first < units[-1]["end"]:
+                raise ValueError(f"Unidades superpuestas: {identifier}")
+            normalize_ant = lambda line: re.sub(r"^Ant(?: [123])?\.\s*", "", line, flags=re.I).strip()
+            if (not paragraphs[first].startswith("Ant") or not paragraphs[stop - 1].startswith("Ant")
+                    or normalize_ant(paragraphs[first]) != normalize_ant(paragraphs[stop - 1])
+                    or not re.match(r"^(Salmo \d+|Cántico:)", paragraphs[title], re.I)
+                    or gloria >= 0 and not paragraphs[gloria].startswith("Gloria al Padre")):
+                raise ValueError(f"Texto incompatible con la unidad: {identifier}")
+            ids.add(identifier)
+            units.append({"id": identifier, "start": first, "heading": title, "doxology": gloria, "end": stop})
         else:
             raise ValueError(f"Comando inválido: {command}")
     if editorial[position:].strip() or not offices:

@@ -77,7 +77,30 @@
           "id": "2026-03-09.lauds.salmodia",
           "role": "PSALMODY",
           "start": 17,
-          "end": 51
+          "end": 51,
+          "psalmodyUnits": [
+            {
+              "id": "2026-03-09.lauds.salmodia.salmo-83",
+              "start": 18,
+              "heading": 19,
+              "doxology": 28,
+              "end": 30
+            },
+            {
+              "id": "2026-03-09.lauds.salmodia.cantico-is-2",
+              "start": 30,
+              "heading": 31,
+              "doxology": 38,
+              "end": 40
+            },
+            {
+              "id": "2026-03-09.lauds.salmodia.salmo-95",
+              "start": 40,
+              "heading": 41,
+              "doxology": 49,
+              "end": 51
+            }
+          ]
         },
         {
           "id": "2026-03-09.lauds.lectura",
