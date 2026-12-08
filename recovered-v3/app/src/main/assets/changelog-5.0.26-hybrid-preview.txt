@@ -1,0 +1,4 @@
+Ministerium · 5.0.26 de prueba
+
+• Integra Horas, Biblia, Lectio y las mejoras de main en una compilación acumulativa.
+• Conserva el diario privado y las copias cifradas; incluye la preparación de Multibiblia y Lexicon.

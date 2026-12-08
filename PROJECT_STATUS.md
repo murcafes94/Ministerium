@@ -2,7 +2,7 @@
 
 ## Versión y rama
 
-La versión actual es **5.0.25-hybrid-preview**, código 75. La variante instalable se identifica como `5.0.25-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. Esta compilación de Lectio está en `feature/ministerium-lectio`, basada en `feature/ministerium-hybrid`. Hasta la revisión `3d9d17b`, la rama de trabajo contenía 29 commits posteriores a la base remota `8b9bdc6`.
+La versión actual es **5.0.26-hybrid-preview**, código 76. La variante instalable se identifica como `5.0.26-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. La rama oficial de integración es `main`.
 
 ## Funciones implementadas
 
@@ -37,6 +37,8 @@ La 5.0.24 incorpora ajustes de espaciado y representación tipográfica de respu
 
 Lectio divina tiene un diario local y accesos desde Biblia, calendario y Leccionario. [Informe y guía 5.0.25](recovered-v3/docs/LECTIO_5_0_25_TEST.md).
 
+La 5.0.26 unifica el desarrollo acumulado en `main`. Lexicon y Multibiblia aportan diseño y herramientas de revisión. [Informe de unificación](recovered-v3/docs/INTEGRATION_5_0_26_TEST.md).
+
 ## Estado de las propuestas aprobadas
 
 | Área | Estado y alcance |
@@ -59,6 +61,8 @@ El código Android en Kotlin y Java vive en `recovered-v3/`. Los lectores combin
 La clave de prueba previamente incluida se retiró del árbol actual. Permanece en el historial ya publicado. La compilación local utiliza la firma debug del equipo por defecto. Las actualizaciones sobre instalaciones de prueba existentes requieren la firma correspondiente al certificado de la instalación.
 
 ## Compilación, pruebas y errores conocidos
+
+La 5.0.26 pasó 72 pruebas Android, seis Python y doce validadores. Conserva el paquete y el certificado de prueba. La actualización en dispositivo físico está pendiente. SHA-256 `43e330f7ded93acb77995105d600f64dd1a6c85d3af3b06049df2264376e7c73`.
 
 La 5.0.25 pasó 67 pruebas y siete validadores. La APK conserva la firma de prueba. SHA-256 `067ebe22257d3368580dea5752b864cbeb8d14174e01c1426b96f0f12e7e09fc`.
 

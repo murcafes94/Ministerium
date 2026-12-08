@@ -1,3 +1,9 @@
+## 5.0.26-hybrid-preview
+
+- Integración acumulativa de Hybrid, Lectio estabilizado y mejoras previas de main.
+- Incorpora la arquitectura de Multibiblia y Lexicon, incluido el importador OSIS de revisión.
+- Conserva la firma de prueba, el diario local, el leccionario y los lectores offline.
+
 ## 5.0.25-hybrid-preview
 
 - Añade Lectio divina personal y un diario local independiente con siete etapas opcionales.
