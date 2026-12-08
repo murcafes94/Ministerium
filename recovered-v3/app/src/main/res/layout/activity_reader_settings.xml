@@ -70,6 +70,8 @@
                 android:layout_marginTop="8dp" android:text="Interlineado" android:textColor="@color/ink" />
             <SeekBar android:id="@+id/seekReaderLine" android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
+            <LinearLayout android:id="@+id/readerSpacing" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" />
             <TextView android:id="@+id/txtReaderValues" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:layout_marginTop="8dp"
                 android:textColor="@color/muted" android:textSize="12sp" />

@@ -79,6 +79,25 @@ public class ReaderSettingsActivity extends ThemedActivity {
         size.setOnSeekBarChangeListener(listener);
         weight.setOnSeekBarChangeListener(listener);
         line.setOnSeekBarChangeListener(listener);
+        android.widget.LinearLayout spacing = findViewById(R.id.readerSpacing);
+        for (ReaderPreferences.Space dimension : ReaderPreferences.Space.values()) {
+            TextView label = new TextView(this);
+            spacing.addView(label);
+            SeekBar control = new SeekBar(this);
+            control.setMax(32);
+            control.setProgress(ReaderPreferences.spacing(this, dimension));
+            control.setContentDescription(dimension.label);
+            label.setText(dimension.label + " · " + control.getProgress() + " dp");
+            spacing.addView(control, new android.widget.LinearLayout.LayoutParams(-1, -2));
+            control.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override public void onProgressChanged(SeekBar bar, int value, boolean user) {
+                    label.setText(dimension.label + " · " + value + " dp");
+                    if (user) ReaderPreferences.setSpacing(ReaderSettingsActivity.this, dimension, value);
+                }
+                @Override public void onStartTrackingTouch(SeekBar bar) {}
+                @Override public void onStopTrackingTouch(SeekBar bar) {}
+            });
+        }
         findViewById(R.id.btnReaderReset).setOnClickListener(v -> {
             ReaderPreferences.reset(this);
             recreate();

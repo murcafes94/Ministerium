@@ -41,8 +41,24 @@ public final class ReaderPreferences {
     }
     public static int weight(Context context) { return clamp(values(context).getInt(WEIGHT, 400), 300, 700); }
     public static void setWeight(Context context, int value) { values(context).edit().putInt(WEIGHT, clamp(value, 300, 700)).apply(); }
-    public static float lineHeight(Context context) { return Math.max(1.25f, Math.min(2.1f, values(context).getFloat(LINE, 1.65f))); }
+    public static float lineHeight(Context context) { return Math.max(1.25f, Math.min(2.1f, values(context).getFloat(LINE, 1.4f))); }
     public static void setLineHeight(Context context, float value) { values(context).edit().putFloat(LINE, Math.max(1.25f, Math.min(2.1f, value))).apply(); }
+    public enum Space {
+        BEFORE("Antes del párrafo", 8), AFTER("Después del párrafo", 6),
+        STANZA("Entre estrofas", 8), UNIT("Entre unidades litúrgicas", 12);
+        final String label;
+        final int initial;
+        Space(String label, int initial) { this.label = label; this.initial = initial; }
+    }
+
+    public static int spacing(Context context, Space dimension) {
+        return clamp(values(context).getInt("spacing_" + dimension.name(), dimension.initial), 0, 32);
+    }
+
+    public static void setSpacing(Context context, Space dimension, int dp) {
+        values(context).edit().putInt("spacing_" + dimension.name(), clamp(dp, 0, 32)).apply();
+    }
+
     public static String margin(Context context) {
         String value = values(context).getString(MARGIN, MARGIN_STANDARD);
         if (MARGIN_WIDE.equals(value) || MARGIN_NARROW.equals(value)) return value;
@@ -80,7 +96,12 @@ public final class ReaderPreferences {
         return "'Noto Serif','Droid Serif',Georgia,'Times New Roman',serif";
     }
 
-    public static void reset(Context context) { values(context).edit().remove(SIZE).remove(FAMILY).remove(WEIGHT).remove(LINE).remove(MARGIN).apply(); }
+    public static void reset(Context context) {
+        android.content.SharedPreferences.Editor edit = values(context).edit()
+                .remove(SIZE).remove(FAMILY).remove(WEIGHT).remove(LINE).remove(MARGIN);
+        for (Space dimension : Space.values()) edit.remove("spacing_" + dimension.name());
+        edit.apply();
+    }
     public static void apply(Context context, WebView webView, boolean ignoredLegacyPreserveTypeface) {
         if (webView == null) return;
         webView.getSettings().setTextZoom(textZoom(context));
