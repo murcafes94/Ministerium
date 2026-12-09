@@ -2,7 +2,7 @@
 
 ## Versión y rama
 
-La versión candidata es **5.0.27-hybrid-preview**, código 77. La variante instalable se identifica como `5.0.27-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. La rama oficial de integración es `main`.
+La versión candidata es **5.0.28-hybrid-preview**, código 78. La variante instalable se identifica como `5.0.28-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. La rama oficial de integración es `main`.
 
 La 5.0.26 Test tiene validación física parcial favorable comunicada por el responsable. Su auditoría integral sigue pendiente.
 
@@ -14,7 +14,7 @@ La [auditoría, matriz de lectores y guía de prueba de Fase I](recovered-v3/doc
 
 ## Incidencia LIT-001
 
-La rama de corrección incorpora selección de formularios fechados según el Ordo y lectura por anclas de los propios del santoral. La validación con el corpus upstream del 8 de diciembre de 2026 se hizo en el lector nativo mediante Robolectric. Quedan pendientes la comprobación en tableta, los derechos del corpus de diciembre y la cobertura de 2027. [Informe e inventario](recovered-v3/docs/LIT-001.md).
+La candidata 5.0.28 Test incorpora la selección de formularios fechados según el Ordo y permite forzar la biblioteca local. Recupera las horas internas del propio y distingue la ausencia del Invitatorio propio del 8 de diciembre en el Santoral distribuido. La revisión del corpus de diciembre sigue reservada a la auditoría. La validación en la tableta y la cobertura de 2027 siguen pendientes. [Informe, inventario y protocolo](recovered-v3/docs/LIT-001.md).
 
 ## Funciones implementadas
 

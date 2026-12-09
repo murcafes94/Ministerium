@@ -65,8 +65,8 @@ android {
         // 4.1 contract lineage markers retained for the legacy release validator:
         // versionCode 41
         // versionName '4.1.0'
-        versionCode 77
-        versionName '5.0.27-hybrid-preview'
+        versionCode 78
+        versionName '5.0.28-hybrid-preview'
     }
 
     buildTypes {

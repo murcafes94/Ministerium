@@ -1,7 +1,10 @@
-## Pendiente de publicación
+## 5.0.28-hybrid-preview Test
 
 - LIT-001. La biblioteca local separa Laudes y II Vísperas del propio del santoral. Los formularios fechados elegibles se limitan según el Ordo de Ecuador.
 - El importador conserva la procedencia, distingue variantes anidadas y permite auditar la cobertura por fecha y hora.
+- La opción «Solo biblioteca local» excluye los oficios fechados incluso si están instalados. El lector conserva la indicación de antífona propia sin verificar cuando el Santoral carece de ella.
+- Tercia, Sexta y Nona del propio toman su antífona, lectura y salmodia complementaria desde los enlaces locales. El Oficio recupera el Te Deum enlazado y Completas usa el formulario después de II Vísperas para la solemnidad.
+
 
 ## 5.0.27-hybrid-preview
 

@@ -1,0 +1,5 @@
+Ministerium · 5.0.28 de prueba
+
+• LIT-001: selección de oficios según el Ordo y recuperación de las horas internas del Santoral.
+• Fuente «Solo biblioteca local» para verificar la Liturgia de las Horas de Ecuador.
+• Parte de los textos se toman de referencias explícitas del propio. Las ausencias verificadas se indican en el lector.
