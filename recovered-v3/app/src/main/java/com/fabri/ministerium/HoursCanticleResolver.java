@@ -9,11 +9,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Reads the local gospel canticle referenced by a Hours source. */
+/** Expands a named canticle linked by an installed Hours source. */
 final class HoursCanticleResolver {
     private static final Pattern LINK = Pattern.compile(
             "(?is)<p\\b[^>]*>\\s*<a\\b[^>]*href=[\"']([^\"']+)[\"'][^>]*>"
-                    + "\\s*(Benedictus|Magn[ií]ficat)\\s*</a>\\s*</p>");
+                    + "\\s*(Benedictus|Magn[ií]ficat|Te Deum)\\s*</a>\\s*</p>");
 
     static String expand(String html, File source, File root) {
         Matcher links = LINK.matcher(html);
@@ -39,7 +39,8 @@ final class HoursCanticleResolver {
                 String line;
                 while ((line = reader.readLine()) != null) html.append(line).append('\n');
             }
-            String title = "Benedictus".equalsIgnoreCase(name) ? "Benedictus" : "Magn[ií]ficat";
+            String title = name.toLowerCase(java.util.Locale.ROOT).startsWith("magn")
+                    ? "Magn[ií]ficat" : Pattern.quote(name);
             String identifier = "\\bid=[\"']" + Pattern.quote(fragment) + "[\"']";
             Pattern heading = Pattern.compile("(?is)<h[1-6]\\b[^>]*" + identifier
                     + "[^>]*>\\s*" + title + "\\s*</h[1-6]>");

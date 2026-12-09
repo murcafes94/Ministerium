@@ -370,7 +370,8 @@ class HoursV5ReaderActivity : ThemedActivity() {
                 var document = primary
                 var composed = false
 
-                val temporal = if (temporalVolume.isNotEmpty() && temporalFile.isNotEmpty()) {
+                val temporal = if (rank !in setOf("F", "S") &&
+                    temporalVolume.isNotEmpty() && temporalFile.isNotEmpty()) {
                     loadNativeDocument(temporalVolume, temporalFile, temporalFragment, title, temporalScroll)
                 } else null
 
@@ -396,8 +397,10 @@ class HoursV5ReaderActivity : ThemedActivity() {
                         return@runOnUiThread
                     }
                     status.text = when {
-                        finalComposed && usedCommon -> "Texto del oficio · temporal, propio y común"
+                        finalComposed && usedCommon && temporal != null -> "Texto del oficio · temporal, propio y común"
+                        finalComposed && usedCommon -> "Texto del oficio · propio y común"
                         finalComposed -> "Texto del oficio · temporal y propio"
+                        volumeId == "sanctoral" -> "Propio del Santoral · biblioteca local"
                         else -> "Texto del oficio · sin conexión"
                     }
                     renderPrepared(finalDocument, prepared)

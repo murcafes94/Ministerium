@@ -124,7 +124,7 @@ public class HoursV5Activity extends ThemedActivity {
         NativeUi.dateControl(sourceChoice, "Elegir fuente de los oficios");
         sourceChoice.setGravity(Gravity.CENTER);
         sourceChoice.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Fuente de los oficios")
-                .setSingleChoiceItems(new String[]{"Repositorio diario · sin conexión", "Biblioteca local · calendario de Ecuador"}, preferLibrary ? 1 : 0,
+                .setSingleChoiceItems(new String[]{"Repositorio diario · sin conexión", "Solo biblioteca local · calendario de Ecuador"}, preferLibrary ? 1 : 0,
                     (dialog, which) -> { preferLibrary = which == 1; getSharedPreferences("hours_source_v5", MODE_PRIVATE).edit().putBoolean("library", preferLibrary).apply(); dialog.dismiss(); loadDate(); })
                 .setNegativeButton("Cancelar", null).show());
         root.addView(sourceChoice);
@@ -173,7 +173,8 @@ public class HoursV5Activity extends ThemedActivity {
         final boolean useDaily = !preferLibrary;
         dailyDay = null;
         dailyOption = null;
-        sourceChoice.setText("Fuente: biblioteca local · cambiar");
+        sourceChoice.setText(preferLibrary ? "Fuente: solo biblioteca local · cambiar"
+                : "Fuente: biblioteca local · cambiar");
         officeChoice.setVisibility(View.VISIBLE);
         commonChoice.setVisibility(View.VISIBLE);
         progress.setVisibility(View.VISIBLE);
@@ -368,11 +369,11 @@ public class HoursV5Activity extends ThemedActivity {
         Intent intent = localHourIntent(entry, temporalFallback);
         if ("lauds".equals(entry.key) || "office".equals(entry.key) || "invitatory".equals(entry.key)) {
             HourEntry invitatory = hours.get("invitatory");
-            if (invitatory == null) invitatory = temporalHours.get("invitatory");
+            if (invitatory == null && canUseMemorialTemporalFallback()) invitatory = temporalHours.get("invitatory");
             if (invitatory != null) intent.putExtra(HoursV5ReaderActivity.EXTRA_INVITATORY,
                     hourExtras(localHourIntent(invitatory, false)));
             HourEntry lauds = hours.get("lauds");
-            if (lauds == null) lauds = temporalHours.get("lauds");
+            if (lauds == null && canUseMemorialTemporalFallback()) lauds = temporalHours.get("lauds");
             if (lauds != null) intent.putExtra(HoursV5ReaderActivity.EXTRA_INVITATORY_LAUDS,
                     hourExtras(localHourIntent(lauds, false)));
         }

@@ -66,11 +66,15 @@ public class HoursV5ComplineActivity extends ThemedActivity {
     private void load() {
         try {
             JSONObject data = ComplineContentRepository.load(this);
-            JSONObject form = ComplineContentRepository.formForDay(data,
-                    selectedDate.get(Calendar.DAY_OF_WEEK));
+            LiturgicalDay day = LiturgicalResolver.resolve(this, selectedDate);
+            LiturgicalEvent celebration = LiturgicalResolver.primaryEvent(
+                    LiturgicalCalendarRepository.eventsFor(this, selectedDate));
+            // When a solemnity is celebrated on this date, use Compline after its II Vespers.
+            int formDay = celebration != null && celebration.isSolemnity()
+                    ? Calendar.SUNDAY : selectedDate.get(Calendar.DAY_OF_WEEK);
+            JSONObject form = ComplineContentRepository.formForDay(data, formDay);
             if (form == null) throw new IllegalStateException("Formulario ausente");
 
-            LiturgicalDay day = LiturgicalResolver.resolve(this, selectedDate);
             String season = day.temporalOffice == null || day.temporalOffice.volume == null
                     ? "ordinary" : day.temporalOffice.volume.id;
             int ordinaryWeek = LiturgicalResolver.ordinaryWeekNumber(selectedDate);

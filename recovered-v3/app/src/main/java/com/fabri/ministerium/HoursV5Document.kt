@@ -65,7 +65,11 @@ object HoursV5DocumentParser {
         val body = Regex("(?is)<body\\b[^>]*>(.*?)</body\\s*>").find(html)?.groupValues?.get(1)
             ?: html
         val hymnBlocks = mutableMapOf<String, HoursBlock>()
-        val scoped = scopeFragment(body, fragment).let {
+        val hourScope = scopeFragment(body, fragment)
+        val middleHour = if (source != null && root != null) {
+            HoursInlineMiddle.select(hourScope, scrollText, source, root)
+        } else null
+        val scoped = (middleHour ?: hourScope).let {
             if (source != null && root != null) HoursHymnLinks.replaceLinks(it, source, root, hymnBlocks)
             else it
         }
@@ -84,7 +88,7 @@ object HoursV5DocumentParser {
             .replace(Regex("\\n{3,}"), "\n\n")
             .trim()
 
-        val narrowed = narrowByScrollText(plain, scrollText)
+        val narrowed = if (middleHour == null) narrowByScrollText(plain, scrollText) else plain
         if (narrowed.isBlank()) return HoursNativeDocument(title, emptyList())
 
         val blocks = mutableListOf<HoursBlock>()

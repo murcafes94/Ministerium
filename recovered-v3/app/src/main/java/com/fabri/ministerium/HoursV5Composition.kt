@@ -183,7 +183,7 @@ object HoursV5Composition {
         val hasTemporal = temporal != null && temporal.blocks.isNotEmpty()
         val hasProper = proper != null && proper.blocks.isNotEmpty()
         val hasCommon = common != null && common.blocks.isNotEmpty()
-        if (!hasProper && !hasCommon) return temporal ?: empty("office")
+        if (!hasProper && !hasCommon) return if (rank in setOf("F", "S")) empty("office") else temporal ?: empty("office")
 
         if (rank == "F" || rank == "S") {
             return when {
