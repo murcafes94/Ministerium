@@ -13,7 +13,7 @@ internal object HoursInlineMiddle {
     private val hourBeginning = Regex("^(TERCIA|SEXTA|NONA)(?:\\s+.*)?$")
     private val antiphonBeginning = Regex("^(TERCIA|SEXTA|NONA)\\s*:")
     private val link = Regex("(?is)<a\\b[^>]*\\bhref=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>")
-    private val endSection = Regex("(?is)</body\\s*>|<(?:p|h[1-6])\\b[^>]*\\bid=[\"']")
+    private val endSection = Regex("(?is)</body\\s*>|<(?:p|h[1-6])\\b[^>]*\\sid=[\"']")
     private val psalm = Regex("(?i)^Salmo\\s+\\d+(?:\\s|$)")
     private val series = Regex("(?i)^Serie\\s+[IVX]+$")
     private val missingPsalmody = "<p>Salmodia complementaria no disponible en la biblioteca local.</p>"
@@ -110,7 +110,7 @@ internal object HoursInlineMiddle {
     }.getOrNull()
 
     private fun anchoredHeading(html: String, fragment: String): MatchResult? =
-        Regex("(?is)<(?:p|h[1-6])\\b[^>]*\\bid=[\"']${Regex.escape(fragment)}[\"'][^>]*>.*?</(?:p|h[1-6])>")
+        Regex("(?is)<(?:p|h[1-6])\\b[^>]*\\sid=[\"']${Regex.escape(fragment)}[\"'][^>]*>.*?</(?:p|h[1-6])>")
             .findAll(html).singleOrNull()
 
     @Suppress("DEPRECATION")
