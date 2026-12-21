@@ -32,11 +32,23 @@ public class BibleActivity extends ThemedActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         ThemeUtils.apply(this);
         super.onCreate(savedInstanceState);
+        String edition = BibleModules.defaultEdition(this);
+        if (!BibleModules.LEGACY.equals(edition) && !getIntent().getBooleanExtra("legacy-bible-library", false)) {
+            startActivity(new Intent(this, BibleModuleReaderActivity.class)
+                    .putExtra(BibleModuleReaderActivity.EDITION, edition));
+            finish(); return;
+        }
         setContentView(R.layout.activity_bible_library);
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         list = findViewById(R.id.listBibleItems);
         filter = findViewById(R.id.inputBibleFilter);
         intro = findViewById(R.id.txtBibleIntro);
+        Button editions = new Button(this);
+        editions.setText("Edición: Biblia de Jerusalén · cambiar o instalar");
+        editions.setAllCaps(false);
+        editions.setOnClickListener(v -> BibleModules.choose(this));
+        android.view.ViewGroup editionParent = (android.view.ViewGroup) intro.getParent();
+        editionParent.addView(editions, editionParent.indexOfChild(intro));
         booksTab = findViewById(R.id.btnBibleBooks);
         recentTab = findViewById(R.id.btnBibleRecent);
         try {

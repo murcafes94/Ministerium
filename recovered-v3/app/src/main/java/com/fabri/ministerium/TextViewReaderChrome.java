@@ -25,7 +25,7 @@ import java.util.UUID;
 /** Contrato compartido para lectores basados en TextView. */
 public final class TextViewReaderChrome {
     private static final int HIGHLIGHT = 9401, NOTE = 9402, MEDITATION = 9403,
-            DICTIONARY = 9404, TRANSLATE = 9405, READ = 9406, REFERENCE = 9407;
+            DICTIONARY = 9404, TRANSLATE = 9405, READ = 9406, REFERENCE = 9407, LECTIO = 9408;
 
     private TextViewReaderChrome() {}
 
@@ -172,6 +172,8 @@ public final class TextViewReaderChrome {
                         android.R.drawable.ic_lock_silent_mode_off, MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 addAction(menu, REFERENCE, 96, "Buscar referencia",
                         android.R.drawable.ic_menu_search, MenuItem.SHOW_AS_ACTION_IF_ROOM);
+                if ("Biblia".equals(context.category) && context.sourceKey.matches("bible:[a-z0-9-]+:[A-Za-z0-9]+:[0-9]+:[0-9]+"))
+                    addAction(menu, LECTIO, 97, "Lectio divina", android.R.drawable.ic_menu_edit, MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 return true;
             }
 
@@ -182,7 +184,7 @@ public final class TextViewReaderChrome {
             @Override public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
                 int id = item.getItemId();
                 if (id != android.R.id.copy && id != android.R.id.shareText
-                        && (id < HIGHLIGHT || id > REFERENCE)) return false;
+                        && (id < HIGHLIGHT || id > LECTIO)) return false;
                 int start = Math.max(0, content.getSelectionStart());
                 int end = Math.max(start, content.getSelectionEnd());
                 if (end <= start) return true;
@@ -210,6 +212,8 @@ public final class TextViewReaderChrome {
                     DictionarySelectionHelper.showDictionary(activity, selected);
                 } else if (id == TRANSLATE) {
                     DictionarySelectionHelper.showTranslator(activity, selected);
+                } else if (id == LECTIO) {
+                    activity.startActivity(LectioActivity.free(activity, context.reference, context.source, context.sourceKey, selected));
                 } else if (id == REFERENCE) {
                     UniversalSelectionMenu.showReferenceSearch(activity, selected);
                 } else {

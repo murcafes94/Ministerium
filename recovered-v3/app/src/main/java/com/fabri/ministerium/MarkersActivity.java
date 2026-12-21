@@ -53,6 +53,8 @@ public class MarkersActivity extends ThemedActivity {
 
     private void open(StudyEntry entry) {
         String key = entry.sourceKey == null ? "" : entry.sourceKey;
+        Intent semantic = BibleModules.passageIntent(this, key);
+        if (semantic != null) { startActivity(semantic); return; }
         if (key.startsWith("bible:")) {
             String[] parts = key.split(":");
             if (parts.length >= 3) {
