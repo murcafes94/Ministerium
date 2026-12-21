@@ -274,7 +274,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
         val lauds = if (hour == "lauds") document else runCatching {
             val source = JSONObject(value(EXTRA_INVITATORY_LAUDS, "{}"))
             loadNativeDocument(source.optString(EXTRA_VOLUME_ID), source.optString(EXTRA_FILE_PATH),
-                source.optString(EXTRA_FRAGMENT), "Laudes", source.optString(EXTRA_SCROLL_TEXT))
+                source.optString(EXTRA_FRAGMENT), "Laudes", source.optString(EXTRA_SCROLL_TEXT), "lauds")
         }.getOrNull()
         return Invitation(form, lauds)
     }
@@ -425,8 +425,11 @@ class HoursV5ReaderActivity : ThemedActivity() {
         filePath: String,
         fragment: String,
         title: String,
-        scrollText: String
+        scrollText: String,
+        requestedHour: String = value(EXTRA_HOUR_KEY, "")
     ): HoursNativeDocument {
+        HoursLateAdvent.document(this, value(EXTRA_LITURGICAL_DATE, ""), volumeId,
+            filePath, fragment, title, requestedHour)?.let { return it }
         val volume = HoursRepository.find(volumeId)
             ?: throw IllegalStateException("Volumen del oficio no disponible.")
         if (filePath.isEmpty()) throw IllegalStateException("Ruta del oficio no disponible.")

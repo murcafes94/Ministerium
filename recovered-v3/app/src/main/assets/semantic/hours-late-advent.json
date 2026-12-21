@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "hours:advent:december-17-24",
+  "source": "hours-clean/advent",
+  "comparison": "PDF tomo I, pp. 164-211; edición 2011",
+  "days": {
+    "17": {
+      "office": "OEBPS/Text/index_split_138.html",
+      "lauds": "OEBPS/Text/index_split_139.html",
+      "middle": "OEBPS/Text/index_split_140.html",
+      "vespers": "OEBPS/Text/index_split_141.html"
+    },
+    "18": {
+      "office": "OEBPS/Text/index_split_142.html",
+      "lauds": "OEBPS/Text/index_split_143.html",
+      "middle": "OEBPS/Text/index_split_144.html",
+      "vespers": "OEBPS/Text/index_split_145.html"
+    },
+    "19": {
+      "office": "OEBPS/Text/index_split_146.html",
+      "lauds": "OEBPS/Text/index_split_147.html",
+      "middle": "OEBPS/Text/index_split_148.html",
+      "vespers": "OEBPS/Text/index_split_149.html"
+    },
+    "20": {
+      "office": "OEBPS/Text/index_split_150.html",
+      "lauds": "OEBPS/Text/index_split_151.html",
+      "middle": "OEBPS/Text/index_split_152.html",
+      "vespers": "OEBPS/Text/index_split_153.html"
+    },
+    "21": {
+      "office": "OEBPS/Text/index_split_154.html",
+      "lauds": "OEBPS/Text/index_split_155.html",
+      "middle": "OEBPS/Text/index_split_156.html",
+      "vespers": "OEBPS/Text/index_split_157.html"
+    },
+    "22": {
+      "office": "OEBPS/Text/index_split_158.html",
+      "lauds": "OEBPS/Text/index_split_159.html",
+      "middle": "OEBPS/Text/index_split_160.html",
+      "vespers": "OEBPS/Text/index_split_161.html"
+    },
+    "23": {
+      "office": "OEBPS/Text/index_split_162.html",
+      "lauds": "OEBPS/Text/index_split_163.html",
+      "middle": "OEBPS/Text/index_split_164.html",
+      "vespers": "OEBPS/Text/index_split_165.html"
+    },
+    "24": {
+      "office": "OEBPS/Text/index_split_166.html",
+      "lauds": "OEBPS/Text/index_split_167.html",
+      "middle": "OEBPS/Text/index_split_168.html"
+    }
+  },
+  "weekdays": {
+    "DOMINGO III": "OEBPS/Text/index_split_082.html",
+    "LUNES III": "OEBPS/Text/index_split_087.html",
+    "MARTES III": "OEBPS/Text/index_split_091.html",
+    "MIÉRCOLES III": "OEBPS/Text/index_split_095.html",
+    "JUEVES III": "OEBPS/Text/index_split_099.html",
+    "VIERNES III": "OEBPS/Text/index_split_103.html",
+    "SÁBADO III": "OEBPS/Text/index_split_107.html",
+    "DOMINGO IV": "OEBPS/Text/index_split_110.html",
+    "LUNES IV": "OEBPS/Text/index_split_115.html",
+    "MARTES IV": "OEBPS/Text/index_split_119.html",
+    "MIÉRCOLES IV": "OEBPS/Text/index_split_123.html",
+    "JUEVES IV": "OEBPS/Text/index_split_127.html",
+    "VIERNES IV": "OEBPS/Text/index_split_131.html",
+    "SÁBADO IV": "OEBPS/Text/index_split_135.html"
+  },
+  "editorial": "editorial/temporal-adviento.tex"
+}

@@ -1,0 +1,11 @@
+Ministerium 5.0.29 Test
+
+LIT-011: composición local de las ferias del 17 al 24 de diciembre mediante remisiones explícitas al salterio y al propio fechado.
+Selección de una sola lectura bíblica del ciclo I/II, con su responsorio.
+Resolución de las lecturas, el Te Deum y el Benedictus remitidos por el domingo; conservación de la oración dominical.
+Resolución de las antífonas mayores del Magníficat en las primeras y segundas Vísperas dominicales.
+Antífonas propias de Laudes del 24 y transición a I Vísperas y Completas de Navidad.
+Recuperación de los metadatos omitidos en el Oficio del 21 mediante cotejo con el tomo I, sin sustituir la traducción bíblica del corpus instalado.
+Completas incorpora el menú común de estudio; calendario y menú global abren Horas V5.
+
+No supone validación integral del breviario. LIT-001 continúa pendiente de validación física. Permanecen incidencias de cobertura general, propios particulares y rutas antiguas por migrar.

@@ -1,4 +1,12 @@
-## En desarrollo — consolidación de lectores (sin nueva APK)
+## 5.0.29-hybrid-preview Test
+
+- LIT-011: composición local de las ferias privilegiadas de Adviento con remisiones al salterio y separación de lecturas I/II.
+- Resuelve remisiones dominicales, antífonas mayores del Magníficat y antífonas propias del 24; conserva los elementos dominicales correspondientes.
+- Recupera metadatos omitidos del Oficio del 21 cotejados con el tomo I y la transición a I Vísperas y Completas de Navidad.
+- Incluye la consolidación de rutas y menú compartido de selección descrita a continuación.
+- El cotejo integral del breviario, LIT-001 y las pruebas físicas continúan pendientes. Véase `docs/HOURS_5_0_29_TEST.md`.
+
+## Consolidación de lectores incorporada en 5.0.29
 
 - La navegación global y el calendario abren Horas V5; el calendario conserva la fecha elegida.
 - Completas nativas comparte el menú de estudio y restaura los resaltados de sus unidades.

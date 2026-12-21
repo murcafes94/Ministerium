@@ -75,8 +75,9 @@ public final class DailyHoursRepository {
         HoursVolume vespersVolume = office.volume;
         String vespersTitle = "Vísperas";
         String vespersSubtitle = "Oración de la tarde";
-        if (selectedDate != null
-                && selectedDate.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY) {
+        if (selectedDate != null && (selectedDate.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY
+                || (selectedDate.get(Calendar.MONTH) == Calendar.DECEMBER
+                    && selectedDate.get(Calendar.DAY_OF_MONTH) == 24))) {
             Calendar sunday = (Calendar) selectedDate.clone();
             sunday.add(Calendar.DATE, 1);
             LiturgicalDay sundayOffice = LiturgicalResolver.resolve(context, sunday);
@@ -85,7 +86,7 @@ public final class DailyHoursRepository {
                 vespers = firstVespers;
                 vespersVolume = sundayOffice.temporalOffice.volume;
                 vespersTitle = "Vísperas I";
-                vespersSubtitle = "Primeras Vísperas del domingo";
+                vespersSubtitle = "Primeras Vísperas · " + sundayOffice.temporalOffice.title;
             }
         }
         add(result, "vespers", vespersTitle, vespersSubtitle,
@@ -112,9 +113,20 @@ public final class DailyHoursRepository {
         if (sundayOffice.tocIndex < 0 || sundayOffice.tocIndex >= toc.size()) return null;
         EpubTocEntry day = toc.get(sundayOffice.tocIndex);
         Map<String, Target> targets = links(context, sundayOffice.volume, day, toc, sundayOffice.tocIndex);
-        return first(targets.containsKey("1V") ? targets.get("1V") : targets.get("V"),
+        Target found = first(targets.containsKey("1V") ? targets.get("1V") : targets.get("V"),
                 targetFromToc(toc, sundayOffice.tocIndex,
                         "I VÍSPERAS", "PRIMERAS VÍSPERAS", "VÍSPERAS I", "VÍSPERAS"));
+        if (found != null) return found;
+        // Some solemnities print their I Vespers on the celebration's opening page
+        // without an id or a TOC child (e.g. Christmas). Require an explicit heading.
+        File root = EpubUtils.ensureExtracted(context, sundayOffice.volume);
+        Matcher headings = Pattern.compile("(?is)<p\\b[^>]*>(.*?)</p>").matcher(read(new File(root, day.filePath)));
+        while (headings.find()) {
+            if (normalize(headings.group(1).replaceAll("<[^>]+>", " ")).equals("I VISPERAS")) {
+                return new Target(day.filePath, day.fragment);
+            }
+        }
+        return null;
     }
 
     private static Target first(Target... targets) {
@@ -170,6 +182,11 @@ public final class DailyHoursRepository {
             for (Map.Entry<String, CleanHoursAssets.NavigationTarget> entry : clean.entrySet()) {
                 CleanHoursAssets.NavigationTarget target = entry.getValue();
                 result.put(entry.getKey(), new Target(target.path, target.fragment));
+            }
+            if (result.isEmpty() && "advent".equals(volume.id)) {
+                for (Map.Entry<String, String> entry : HoursLateAdvent.targets(context, sourcePath).entrySet()) {
+                    result.put(entry.getKey(), new Target(entry.getValue(), ""));
+                }
             }
             if (result.containsKey("1V") && !result.containsKey("V")) {
                 result.put("V", result.get("1V"));

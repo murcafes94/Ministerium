@@ -149,6 +149,18 @@ public final class LiturgicalResolver {
         }
 
         int index = EpubUtils.findEntryIndex(context, volume, target);
+        if ("advent".equals(volume.id) && date.get(Calendar.MONTH) == Calendar.DECEMBER
+                && date.get(Calendar.DAY_OF_MONTH) >= 17) {
+            String latePath = HoursLateAdvent.weekdayPath(context, target);
+            if (!latePath.isEmpty()) {
+                List<EpubTocEntry> entries = EpubUtils.tableOfContents(context, volume);
+                for (int i = 0; i < entries.size(); i++) {
+                    if (entries.get(i).title.equals(target) && entries.get(i).filePath.equals(latePath)) {
+                        index = i; break;
+                    }
+                }
+            }
+        }
         if (index < 0) return null;
         EpubTocEntry entry = EpubUtils.tableOfContents(context, volume).get(index);
         return new HoursLink(volume, index, entry.title,

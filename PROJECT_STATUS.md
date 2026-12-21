@@ -2,7 +2,7 @@
 
 ## Versión y rama
 
-La versión candidata es **5.0.28-hybrid-preview**, código 78. La variante instalable se identifica como `5.0.28-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. La rama oficial de integración es `main`.
+La versión candidata es **5.0.29-hybrid-preview**, código 79. La variante instalable se identifica como `5.0.29-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. La rama oficial de integración es `main`.
 
 La 5.0.26 Test tiene validación física parcial favorable comunicada por el responsable. Su auditoría integral sigue pendiente.
 
@@ -18,7 +18,11 @@ La candidata 5.0.28 Test incorpora la selección de formularios fechados según 
 
 ## Consolidación de lectores en desarrollo
 
-La rama `fix/lit-011` incorpora el primer incremento de navegación y selección compartida: calendario y panel global abren Horas V5, Completas nativas conecta el menú de estudio y el componente nativo común garantiza copiar/compartir. No se ha generado otra APK. La retirada completa de lectores antiguos y LIT-011 siguen pendientes. El [inventario de dependencias, alcance y protocolo](recovered-v3/docs/READER_CONSOLIDATION.md) distingue lo implementado de lo pendiente.
+La rama `fix/lit-011` incorpora el primer incremento de navegación y selección compartida: calendario y panel global abren Horas V5, Completas nativas conecta el menú de estudio y el componente nativo común garantiza copiar/compartir. El incremento se incorpora a la candidata 5.0.29. La retirada completa de lectores antiguos y LIT-011 siguen pendientes. El [inventario de dependencias, alcance y protocolo](recovered-v3/docs/READER_CONSOLIDATION.md) distingue lo implementado de lo pendiente.
+
+## LIT-011 — candidata 5.0.29
+
+Se incorpora la composición local de las ferias del 17–24 de diciembre y sus remisiones dominicales, con fuentes explícitas en MinisteriumTeX y JSON. Se conservan las partes propias del domingo y se recupera la transición del 24 a Navidad. No equivale a cobertura integral ni a validación física. [Correcciones, fuentes, limitaciones y protocolo](recovered-v3/docs/HOURS_5_0_29_TEST.md).
 
 ## Funciones implementadas
 
