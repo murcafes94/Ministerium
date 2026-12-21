@@ -1,3 +1,7 @@
+# Actualización — Navarra 5.0.30 Test
+
+El adaptador de Navarra y el lector nativo ya disponen de instalación personal, selector predeterminado, notas/referencias y búsqueda de la edición activa. [Auditoría, implementación, límites y guía](BIBLE_NAVARRA_IMPORT.md). El documento siguiente se conserva como propuesta inicial; no implica que sus funciones futuras estén terminadas.
+
 # Preparación multibiblia
 
 Base 5.0.23. El lector `BibleReaderActivity` abre capítulos XHTML dirigidos por `bible-index.json`. La búsqueda de Biblia se apoya en índices preparados durante la compilación. `BibleRelatedReferences` resuelve referencias según los marcadores de la Biblia de Jerusalén incluida y puede mostrar una vista previa local. El esquema actual no distingue edición en todas las claves personales: `bible:<índice de libro>:<capítulo>` conserva su significado histórico. Las notas editoriales pertenecen al XHTML de esa edición. Corresponde mantener estos recorridos mientras se incorpora una segunda edición.

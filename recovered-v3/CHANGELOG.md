@@ -1,4 +1,12 @@
-## En desarrollo — ajustes de lectura posteriores a 5.0.29
+## 5.0.30-hybrid-preview Test
+
+- Incorpora un lector bíblico nativo para módulos semánticos personales y un selector persistente de edición predeterminada.
+- Añade el adaptador del EPUB de Navarra a SQLite y MinisteriumTeX, con notas, encabezados, referencias y numeración original. El corpus se entrega separado y no se publica ni se incrusta en la APK.
+- Integra lectura local, búsqueda, anotaciones y Lectio desde la selección. Conserva las claves históricas de Jerusalén.
+- Incluye los ajustes tipográficos y de Completas descritos a continuación.
+- La comparación de ediciones, equivalencias de versificación y migración completa de Jerusalén siguen pendientes; véase `docs/BIBLE_NAVARRA_IMPORT.md`.
+
+## Ajustes de lectura incorporados en 5.0.30
 
 - Sentencias introductorias bíblicas/patrísticas de los salmos alineadas a la derecha y al 85 % del tamaño del texto, según su función editorial.
 - Antífonas en color normal de lectura; solo la marca «Ant.»/«Ant» permanece en rojo. Se mantienen los títulos centrados y las rúbricas reales diferenciadas.

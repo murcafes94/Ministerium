@@ -2,7 +2,7 @@
 
 ## Versión y rama
 
-La versión candidata es **5.0.29-hybrid-preview**, código 79. La variante instalable se identifica como `5.0.29-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. La rama oficial de integración es `main`.
+La versión candidata es **5.0.30-hybrid-preview**, código 80. La variante instalable se identifica como `5.0.30-hybrid-preview-test` y usa el paquete `com.fabri.ministerium.test`. Requiere Android 6.0 o posterior, usa SDK objetivo 34 y compila con SDK 35. La rama oficial de integración es `main`.
 
 La 5.0.26 Test tiene validación física parcial favorable comunicada por el responsable. Su auditoría integral sigue pendiente.
 
@@ -26,7 +26,11 @@ Se incorpora la composición local de las ferias del 17–24 de diciembre y sus 
 
 ## Ajustes tipográficos posteriores a la APK 5.0.29
 
-El código de los lectores nativos distingue sentencias introductorias de salmos (derecha, tamaño relativo 85 %), antífonas proclamadas (color del texto con «Ant.» rojo) y rúbricas. Completas incorpora por separado la invitación al examen indicada por el responsable y preserva el texto y las claves de las unidades existentes. La APK 5.0.29 de Drive permanece intacta; estos ajustes requieren una futura compilación y validación física.
+El código de los lectores nativos distingue sentencias introductorias de salmos (derecha, tamaño relativo 85 %), antífonas proclamadas (color del texto con «Ant.» rojo) y rúbricas. Completas incorpora por separado la invitación al examen indicada por el responsable y preserva el texto y las claves de las unidades existentes. La APK 5.0.29 de Drive permanece intacta; estos ajustes se incorporan a 5.0.30 y requieren validación física.
+
+## Segunda edición bíblica — Navarra
+
+La candidata 5.0.30 añade un módulo local de Navarra y lector nativo con edición predeterminada, notas, referencias, búsqueda por edición y menú compartido. El corpus personal se mantiene separado de la APK y del repositorio público. [Auditoría, alcance, pruebas y guía](recovered-v3/docs/BIBLE_NAVARRA_IMPORT.md). La arquitectura multibiblia completa y la validación física continúan pendientes. Entrega compilada y firmada: 106 pruebas Android superadas, 2 omitidas, 11 Python superadas, 14/16 validadores y Lint sin errores. Los dos fallos heredados de validadores se detallan en el informe. APK y módulo personal verificados mediante nueva descarga de Drive.
 
 ## Funciones implementadas
 

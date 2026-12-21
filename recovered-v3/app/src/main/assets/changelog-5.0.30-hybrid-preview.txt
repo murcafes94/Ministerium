@@ -1,0 +1,10 @@
+Ministerium 5.0.30 Test
+
+Segunda edición bíblica mediante módulo semántico personal: Biblia de Navarra, importada a SQLite y MinisteriumTeX, sin lector EPUB/WebView para esa edición.
+Selección persistente de Biblia predeterminada; Jerusalén mantiene sus referencias y anotaciones históricas.
+Lectura nativa por libro y capítulo, notas editoriales e introducciones, referencias explícitas, búsqueda local y menú común de estudio.
+El corpus de Navarra se instala por separado; no se incluye en la APK ni se publica en el repositorio.
+Citas y sentencias de salmos a la derecha y más pequeñas; antífonas en color del texto con la marca Ant. roja.
+Completas separa la rúbrica del examen de conciencia de la invitación pronunciada añadida a petición del responsable.
+
+Pendientes: comparación de traducciones, equivalencias de versificación verificadas entre ediciones, migración completa del lector de Jerusalén y validación física de esta candidata. Las incidencias litúrgicas previamente documentadas siguen abiertas.
