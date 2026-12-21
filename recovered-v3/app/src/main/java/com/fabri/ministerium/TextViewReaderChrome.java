@@ -152,6 +152,12 @@ public final class TextViewReaderChrome {
         content.setHighlightColor(Color.parseColor(ThemeUtils.isDark(activity) ? "#6B5728" : "#E2C66F"));
         content.setCustomSelectionActionModeCallback(new ActionMode.Callback() {
             @Override public boolean onCreateActionMode(ActionMode mode, Menu menu) {
+                // Some OEM selection toolbars omit sharing. Reuse platform IDs to avoid
+                // duplicate actions when Android has already supplied copy/share.
+                addAction(menu, android.R.id.copy, 80, "Copiar",
+                        android.R.drawable.ic_menu_edit, MenuItem.SHOW_AS_ACTION_IF_ROOM);
+                addAction(menu, android.R.id.shareText, 81, "Compartir",
+                        android.R.drawable.ic_menu_share, MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 addAction(menu, HIGHLIGHT, 90, "Subrayar",
                         android.R.drawable.ic_menu_edit, MenuItem.SHOW_AS_ACTION_IF_ROOM);
                 addAction(menu, NOTE, 91, "Nota",
@@ -175,13 +181,22 @@ public final class TextViewReaderChrome {
 
             @Override public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
                 int id = item.getItemId();
-                if (id < HIGHLIGHT || id > REFERENCE) return false;
+                if (id != android.R.id.copy && id != android.R.id.shareText
+                        && (id < HIGHLIGHT || id > REFERENCE)) return false;
                 int start = Math.max(0, content.getSelectionStart());
                 int end = Math.max(start, content.getSelectionEnd());
                 if (end <= start) return true;
                 String selected = content.getText().subSequence(start, end).toString().trim();
                 if (selected.isEmpty()) return true;
-                if (id == HIGHLIGHT) chooseHighlight(activity, content, context, start, end);
+                if (id == android.R.id.copy) {
+                    android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
+                            activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                    if (clipboard != null) clipboard.setPrimaryClip(
+                            android.content.ClipData.newPlainText(context.title, selected));
+                } else if (id == android.R.id.shareText) {
+                    activity.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+                            .setType("text/plain").putExtra(Intent.EXTRA_TEXT, selected), "Compartir"));
+                } else if (id == HIGHLIGHT) chooseHighlight(activity, content, context, start, end);
                 else if (id == NOTE || id == MEDITATION) {
                     activity.startActivity(new Intent(activity, StudyEditorActivity.class)
                             .putExtra(StudyEditorActivity.EXTRA_TYPE,

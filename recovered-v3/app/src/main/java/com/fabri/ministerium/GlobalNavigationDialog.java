@@ -58,7 +58,7 @@ public final class GlobalNavigationDialog {
         switch (position) {
             case 1: target = BibleActivity.class; break;
             case 2: target = MassReadingsActivity.class; break;
-            case 3: target = HoursTodayActivity.class; break;
+            case 3: target = HoursV5Activity.class; break;
             case 4: target = BilingualHoursActivity.class; break;
             case 5: target = MissalActivity.class; break;
             case 6: target = LiturgicalCalendarActivity.class; break;
@@ -69,17 +69,17 @@ public final class GlobalNavigationDialog {
             case 11: target = BasicPrayersActivity.class; break;
             case 12: target = MyStudyActivity.class; break;
             case 13: target = SettingsActivity.class; break;
-            default: target = MainActivity.class; break;
+            default: target = MainActivityV5.class; break;
         }
         Intent intent = new Intent(activity, target);
-        if (target == HoursTodayActivity.class || target == MissalActivity.class
+        if (target == MissalActivity.class
                 || target == MassReadingsActivity.class) {
             java.util.Calendar now = java.util.Calendar.getInstance();
             intent.putExtra("year", now.get(java.util.Calendar.YEAR));
             intent.putExtra("month", now.get(java.util.Calendar.MONTH));
             intent.putExtra("day", now.get(java.util.Calendar.DAY_OF_MONTH));
         }
-        if (target == MainActivity.class) {
+        if (target == MainActivityV5.class) {
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         }
         activity.startActivity(intent);

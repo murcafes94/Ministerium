@@ -16,6 +16,10 @@ La [auditoría, matriz de lectores y guía de prueba de Fase I](recovered-v3/doc
 
 La candidata 5.0.28 Test incorpora la selección de formularios fechados según el Ordo y permite forzar la biblioteca local. Recupera las horas internas del propio y distingue la ausencia del Invitatorio propio del 8 de diciembre en el Santoral distribuido. La revisión del corpus de diciembre sigue reservada a la auditoría. La validación en la tableta y la cobertura de 2027 siguen pendientes. [Informe, inventario y protocolo](recovered-v3/docs/LIT-001.md).
 
+## Consolidación de lectores en desarrollo
+
+La rama `fix/lit-011` incorpora el primer incremento de navegación y selección compartida: calendario y panel global abren Horas V5, Completas nativas conecta el menú de estudio y el componente nativo común garantiza copiar/compartir. No se ha generado otra APK. La retirada completa de lectores antiguos y LIT-011 siguen pendientes. El [inventario de dependencias, alcance y protocolo](recovered-v3/docs/READER_CONSOLIDATION.md) distingue lo implementado de lo pendiente.
+
 ## Funciones implementadas
 
 - Inicio nativo, biblioteca local y modos Automático, En línea y Sin conexión.

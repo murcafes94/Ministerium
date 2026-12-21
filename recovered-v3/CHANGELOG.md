@@ -1,3 +1,10 @@
+## En desarrollo — consolidación de lectores (sin nueva APK)
+
+- La navegación global y el calendario abren Horas V5; el calendario conserva la fecha elegida.
+- Completas nativas comparte el menú de estudio y restaura los resaltados de sus unidades.
+- El menú nativo común garantiza copiar y compartir sin duplicar las acciones de Android.
+- Se documentan las dependencias que impiden retirar todavía los lectores antiguos sin perder accesos o anotaciones. LIT-011 sigue abierta.
+
 ## 5.0.28-hybrid-preview Test
 
 - LIT-001. La biblioteca local separa Laudes y II Vísperas del propio del santoral. Los formularios fechados elegibles se limitan según el Ordo de Ecuador.

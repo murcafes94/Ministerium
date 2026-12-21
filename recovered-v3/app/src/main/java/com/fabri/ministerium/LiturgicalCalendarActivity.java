@@ -125,10 +125,10 @@ public class LiturgicalCalendarActivity extends ThemedActivity {
     }
 
     private void openHours(Calendar date) {
-        Intent intent = new Intent(this, HoursTodayActivity.class);
-        intent.putExtra(HoursTodayActivity.EXTRA_YEAR, date.get(Calendar.YEAR));
-        intent.putExtra(HoursTodayActivity.EXTRA_MONTH, date.get(Calendar.MONTH));
-        intent.putExtra(HoursTodayActivity.EXTRA_DAY, date.get(Calendar.DAY_OF_MONTH));
+        Intent intent = new Intent(this, HoursV5Activity.class);
+        intent.putExtra(HoursV5Activity.EXTRA_YEAR, date.get(Calendar.YEAR));
+        intent.putExtra(HoursV5Activity.EXTRA_MONTH, date.get(Calendar.MONTH));
+        intent.putExtra(HoursV5Activity.EXTRA_DAY, date.get(Calendar.DAY_OF_MONTH));
         startActivity(intent);
     }
 

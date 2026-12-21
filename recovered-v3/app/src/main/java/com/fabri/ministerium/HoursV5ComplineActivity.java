@@ -227,11 +227,25 @@ public class HoursV5ComplineActivity extends ThemedActivity {
             TextView b = text(body.trim(), 16, R.color.ink, false);
             b.setPadding(0, dp(7), 0, 0);
             NativeUi.readerBody(this, b);
+            String sourceKey = studySourceKey(selectedDate, role, title);
+            ReaderContext context = new ReaderContext("Liturgia de las Horas", sourceKey,
+                    "Completas", dateLabel(), "Oración", true);
+            TextViewReaderChrome.attachStudy(this, b, context, StudyStore.forSource(this, sourceKey));
             card.addView(b);
         }
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(0, 0, 0, dp(10));
         parent.addView(card, lp);
+    }
+
+    // Identity is independent of text formatting and offsets: editorial corrections must not
+    // create a new annotation namespace. Alternatives have distinct titles within each role.
+    static String studySourceKey(Calendar date, String role, String title) {
+        String unit = java.util.UUID.nameUUIDFromBytes(
+                (role + "\n" + title).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+        return String.format(Locale.ROOT, "compline:%04d-%02d-%02d:%s",
+                date.get(Calendar.YEAR), date.get(Calendar.MONTH) + 1,
+                date.get(Calendar.DAY_OF_MONTH), unit);
     }
 
     private String joinNonEmpty(String... values) {
