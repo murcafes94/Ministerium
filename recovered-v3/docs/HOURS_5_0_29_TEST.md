@@ -39,7 +39,7 @@ La nueva composición no modifica esquemas SQLite ni borra anotaciones. Mantiene
 - Falta el cotejo integral de otros tiempos litúrgicos, propios de Ecuador/diocesanos, calendarios particulares y conmemoraciones elegidas manualmente.
 - Continúa la migración de rutas antiguas, comunes, difuntos e intenciones; no se eliminan recursos necesarios ni se publica de nuevo el Misal completo.
 - No se ha ejecutado una validación en tableta o teléfono. El emulador disponible carece de imagen de sistema instalada; no se presenta una prueba de instalación como realizada.
-- Google Drive devolvió `UNAUTHORIZED` y solicita reautenticación. No se publicará la APK en el repositorio público como sustitución: contiene recursos destinados al canal privado.
+- La conexión de Google Drive se reautenticó y la entrega privada quedó verificada. El intento alternativo de adjuntar archivos a un borrador de GitHub devolvió 401; el borrador vacío fue eliminado, sin publicar recursos.
 
 ## Protocolo de actualización y validación física
 
@@ -69,3 +69,9 @@ La nueva composición no modifica esquemas SQLite ni borra anotaciones. Mantiene
 - La copia local de 5.0.28 era un enlace simbólico cuyo destino ya no está disponible. No se afirma una comparación binaria ni una actualización instalada sobre ella. La continuidad de certificado se coteja con el registro anterior verificado, no con un APK ausente.
 
 Para reproducir las referencias: `python3 tools/compile_late_advent.py`; verificar con `python3 -m unittest discover -s tools -p 'test_*.py'`. Se mantienen los pasos del README Android para generar los índices de contenido, configurar JDK/SDK y aportar externamente la firma de prueba.
+
+## Entrega privada verificada
+
+[APK 5.0.29 Test en Google Drive](https://drive.google.com/file/d/1t85KjXu35eE4QEWkp4NYmWDS7qeVL9c_/view).
+
+Drive informa `shared=false` y exclusivamente permiso de propietario. El archivo de compilación, los metadatos SHA-256 de Drive y una nueva descarga de esa copia coinciden: 99.334.227 bytes y SHA-256 `9270addc74c4d976c17f4d270b0ef8e6894a9695eb5f940209b008d761f17895`. El código compilado corresponde al commit `88f8084370cc30715466bc4831efdecaccccb1df`. Esta comprobación no sustituye la validación física del usuario.
