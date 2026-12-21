@@ -714,14 +714,10 @@ class HoursV5ReaderActivity : ThemedActivity() {
         if (body.isNotBlank()) {
             card.addView(text("", 16, R.color.ink, false).apply {
                 NativeUi.readerBody(this@HoursV5ReaderActivity, this)
-                if (type == HoursBlockType.REFERENCE) gravity = Gravity.LEFT
+                if (type == HoursBlockType.REFERENCE || editorial == HoursPhrase.Role.SENTENCE) gravity = Gravity.RIGHT
                 val styled = if (markup.isEmpty()) styledBody(body, type, editorial) else {
                     android.text.SpannableString(styledBody(body, type)).apply {
                         for (unit in markup) {
-                            for (range in listOf(unit.opening, unit.closing)) {
-                                setSpan(android.text.style.ForegroundColorSpan(color(R.color.wine)),
-                                    range.first, range.last + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                            }
                             setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
                                 unit.heading.first, unit.heading.last + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                         }

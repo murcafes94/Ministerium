@@ -19,19 +19,38 @@ object HoursPhrase {
     private val responsePrefixes = listOf("r. ", "℟. ", "℟ ", "(r ", "(r. ", "(℟. ")
     private val apocalypse = Regex("(?m)^\\s*Aleluya[.!]\\s*\\n[^\\n]+\\n(?:[ (]*[R℟][.) ]*)Aleluya[.!]")
 
-    private val sourceParagraph = Regex("""(?is)<p\b[^>]*class=["'](respuesta|bot|lef)["'][^>]*>(.*?)</p>""")
+    private val sourceParagraph = Regex("""(?is)<p\b([^>]*)>(.*?)</p>""")
     fun key(text: String): String = text.trim().replace(Regex("\\s+"), " ")
     @Suppress("DEPRECATION")
-    fun editorialRoles(html: String): Map<String, Role> = sourceParagraph.findAll(html).map { match ->
-        val role = when (match.groupValues[1].lowercase(Locale.ROOT)) {
-            "respuesta" -> Role.COMMON_RESPONSE
-            "bot" -> Role.PETITION
-            else -> Role.PETITION_CONTINUATION
+    fun editorialRoles(html: String): Map<String, Role> {
+        var afterPsalmTitle = false
+        val marked = mutableListOf<Pair<String, Role>>()
+        for (match in sourceParagraph.findAll(html)) {
+            val attributes = match.groupValues[1]
+            val content = match.groupValues[2]
+            val text = key(android.text.Html.fromHtml(content).toString())
+            val css = Regex("""class=["']([^"']+)["']""").find(attributes)?.groupValues?.get(1)
+                .orEmpty().split(Regex("\\s+"))
+            val sourceClasses = Regex("""class=["']([^"']+)["']""").findAll(match.value)
+                .flatMap { it.groupValues[1].split(Regex("\\s+")).asSequence() }.toSet()
+            val role = when {
+                "respuesta" in css -> Role.COMMON_RESPONSE
+                "bot" in css -> Role.PETITION
+                "lef" in css -> Role.PETITION_CONTINUATION
+                afterPsalmTitle && "peq" in sourceClasses && "italic" in sourceClasses -> Role.SENTENCE
+                else -> null
+            }
+            if (role != null) marked += text to role
+            val title = text.startsWith("Salmo ", true) || text.startsWith("Cántico ", true)
+            // Only editorial small italic text immediately following a psalm/canticle
+            // heading is a sentence. Italic rubrics elsewhere keep their own role.
+            afterPsalmTitle = title || (afterPsalmTitle && text.isNotBlank() &&
+                text == text.uppercase(Locale.ROOT) && text.length < 150)
         }
-        key(android.text.Html.fromHtml(match.groupValues[2]).toString()) to role
-    }.groupBy({ it.first }, { it.second }).mapNotNull { (text, values) ->
-        values.distinct().singleOrNull()?.let { text to it }
-    }.toMap()
+        return marked.groupBy({ it.first }, { it.second }).mapNotNull { (text, values) ->
+            values.distinct().singleOrNull()?.let { text to it }
+        }.toMap()
+    }
 
     fun roles(body: String, type: HoursBlockType): List<Part> {
         val result = mutableListOf<Part>()

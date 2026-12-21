@@ -8,7 +8,7 @@ import android.text.style.StyleSpan
 
 /** Presentation rules for liturgical text, preserving all source characters. */
 internal object HoursPrayerTypography {
-    private val rubricMarks = Regex("(?m)^[ \\t]*(?:[℣℟]\\.?|[†‡]|[VR]\\.|Ant\\.)(?=[.\\s]|$)")
+    private val rubricMarks = Regex("(?m)^[ \\t]*(?:[℣℟]\\.?|[†‡]|[VR]\\.|Ant\\.?)(?=[.\\s]|$)")
     private val responses = Regex("(?m)^[ \\t]*(?:℟\\.?|R\\.)[ \\t]+([^\\n]+)")
     private val citations = Regex(
         "(?m)^[ \\t]*\\((?:(?:Cf|Cfr)\\.\\s+)?(?:[1-3]\\s*)?[\\p{L}]{1,4}\\s+\\d+[, :]\\s*\\d[\\d ,.;\\p{L}–-]*\\)[ \\t]*$"
@@ -33,6 +33,14 @@ internal object HoursPrayerTypography {
         }
         val parts = HoursPhrase.roles(body, type) +
             listOfNotNull(editorial?.let { HoursPhrase.Part(0, body.length, it) })
+        if (type == HoursBlockType.REFERENCE || editorial == HoursPhrase.Role.SENTENCE) {
+            result.setSpan(android.text.style.AlignmentSpan.Standard(android.text.Layout.Alignment.ALIGN_OPPOSITE),
+                0, body.length, Spanned.SPAN_PARAGRAPH)
+            result.setSpan(android.text.style.RelativeSizeSpan(.85f), 0, body.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (editorial == HoursPhrase.Role.SENTENCE && type != HoursBlockType.REFERENCE)
+                style(0, body.length, muted, Typeface.ITALIC)
+        }
         for (part in parts) {
             result.setSpan(android.text.Annotation("liturgical-role", part.role.name),
                 part.start, part.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -51,8 +59,9 @@ internal object HoursPrayerTypography {
             }
         }
         when (type) {
-            HoursBlockType.RUBRIC, HoursBlockType.ANTIPHON, HoursBlockType.GOSPEL_ANTIPHON ->
-                style(0, body.length, rubric, Typeface.ITALIC)
+            HoursBlockType.RUBRIC -> style(0, body.length, rubric, Typeface.ITALIC)
+            HoursBlockType.ANTIPHON, HoursBlockType.GOSPEL_ANTIPHON ->
+                rubricMarks.findAll(body).forEach { style(it.range.first, it.range.last + 1, rubric, Typeface.BOLD) }
             HoursBlockType.REFERENCE -> style(0, body.length, muted, Typeface.ITALIC)
             else -> {
                 rubricMarks.findAll(body).forEach { style(it.range.first, it.range.last + 1, rubric, Typeface.BOLD) }
