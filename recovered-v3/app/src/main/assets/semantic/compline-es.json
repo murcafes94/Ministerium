@@ -14,6 +14,12 @@
     "alleluiaOutsideLent": "Aleluya."
   },
   "examinationRubric": "Es muy de alabar que, después de la invocación inicial, se haga el examen de conciencia, el cual en la celebración comunitaria puede concluirse con alguna de las fórmulas del acto penitencial de la misa.",
+  "penitentialIntroduction": {
+    "id": "compline.examination.invitation",
+    "role": "INVITATION",
+    "text": "Hermanos, habiendo llegado al final de esta jornada que Dios nos ha concedido, reconozcamos sinceramente nuestros pecados.",
+    "source": "Texto solicitado por el responsable; cotejo con Liturgia de las Horas del Pueblo, Completas, edición 2012."
+  },
   "penitentialFormulas": [
     {
       "id": "penance.1",

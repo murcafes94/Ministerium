@@ -104,6 +104,8 @@ public class HoursV5ComplineActivity extends ThemedActivity {
 
             roleBlock("RÚBRICA", "Examen de conciencia",
                     ComplineContentRepository.examinationRubric(data));
+            roleBlock("INVITACIÓN", "Invitación al examen de conciencia",
+                    ComplineContentRepository.penitentialIntroduction(data));
             renderPenance(data);
 
             hymns = ComplineContentRepository.hymnsForSeason(data, season);
@@ -192,15 +194,43 @@ public class HoursV5ComplineActivity extends ThemedActivity {
     private void renderKindArray(String role, String title, JSONArray array) {
         if (array == null || array.length() == 0) return;
         StringBuilder body = new StringBuilder();
+        java.util.List<int[]> sentences = new java.util.ArrayList<>();
+        java.util.List<int[]> headings = new java.util.ArrayList<>();
         for (int i = 0; i < array.length(); i++) {
             JSONObject item = array.optJSONObject(i);
             if (item == null) continue;
             String text = item.optString("text", "").trim();
             if (text.isEmpty()) continue;
             if (body.length() > 0) body.append("\n\n");
+            int start = body.length();
             body.append(text);
+            String kind = item.optString("kind");
+            if ("subtitle".equals(kind)) sentences.add(new int[]{start, body.length()});
+            if ("psalm_title".equals(kind) || "canticle_title".equals(kind))
+                headings.add(new int[]{start, body.length()});
         }
-        roleBlock(role, title, body.toString());
+        ReaderVisualPalette palette = ReaderVisualPalette.from(this);
+        android.text.SpannableString styled = new android.text.SpannableString(
+                HoursPrayerTypography.format(body.toString(), HoursBlockType.PSALMODY,
+                        android.graphics.Color.parseColor(palette.accent),
+                        android.graphics.Color.parseColor(palette.muted)));
+        for (int[] range : sentences) {
+            alignParagraph(styled, range, android.text.Layout.Alignment.ALIGN_OPPOSITE);
+            styled.setSpan(new android.text.style.RelativeSizeSpan(.85f), range[0], range[1],
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            styled.setSpan(new android.text.style.StyleSpan(Typeface.ITALIC), range[0], range[1],
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            styled.setSpan(new android.text.style.ForegroundColorSpan(android.graphics.Color.parseColor(palette.muted)),
+                    range[0], range[1], android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        for (int[] range : headings) alignParagraph(styled, range, android.text.Layout.Alignment.ALIGN_CENTER);
+        addRoleBlock(content, role, title, body.toString(), styled);
+    }
+
+    private void alignParagraph(android.text.SpannableString text, int[] range, android.text.Layout.Alignment alignment) {
+        int end = range[1] < text.length() && text.charAt(range[1]) == '\n' ? range[1] + 1 : range[1];
+        text.setSpan(new android.text.style.AlignmentSpan.Standard(alignment), range[0], end,
+                android.text.Spanned.SPAN_PARAGRAPH);
     }
 
     private void renderStringArray(String role, String title, JSONArray array) {
@@ -220,6 +250,10 @@ public class HoursV5ComplineActivity extends ThemedActivity {
     }
 
     private void addRoleBlock(LinearLayout parent, String role, String title, String body) {
+        addRoleBlock(parent, role, title, body, null);
+    }
+
+    private void addRoleBlock(LinearLayout parent, String role, String title, String body, CharSequence styled) {
         if ((title == null || title.trim().isEmpty()) && (body == null || body.trim().isEmpty())) return;
         LinearLayout card = column();
         NativeUi.readerPanel(card);
@@ -235,6 +269,11 @@ public class HoursV5ComplineActivity extends ThemedActivity {
             TextView b = text(body.trim(), 16, R.color.ink, false);
             b.setPadding(0, dp(7), 0, 0);
             NativeUi.readerBody(this, b);
+            ReaderVisualPalette palette = ReaderVisualPalette.from(this);
+            b.setText(styled != null ? styled : HoursPrayerTypography.format(body.trim(),
+                    "RÚBRICA".equals(role) ? HoursBlockType.RUBRIC : HoursBlockType.TEXT,
+                    android.graphics.Color.parseColor(palette.accent),
+                    android.graphics.Color.parseColor(palette.muted)));
             String sourceKey = studySourceKey(selectedDate, role, title);
             ReaderContext context = new ReaderContext("Liturgia de las Horas", sourceKey,
                     "Completas", dateLabel(), "Oración", true);

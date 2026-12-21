@@ -1,3 +1,10 @@
+## En desarrollo — ajustes de lectura posteriores a 5.0.29
+
+- Sentencias introductorias bíblicas/patrísticas de los salmos alineadas a la derecha y al 85 % del tamaño del texto, según su función editorial.
+- Antífonas en color normal de lectura; solo la marca «Ant.»/«Ant» permanece en rojo. Se mantienen los títulos centrados y las rúbricas reales diferenciadas.
+- Completas separa la rúbrica «Es muy de alabar…» de la invitación pronunciada «Hermanos, habiendo llegado…», añadida según la solicitud del responsable.
+- Se preservan caracteres, rangos y claves de anotaciones existentes. Estos cambios no modifican la APK 5.0.29 ya entregada.
+
 ## 5.0.29-hybrid-preview Test
 
 - LIT-011: composición local de las ferias privilegiadas de Adviento con remisiones al salterio y separación de lecturas I/II.

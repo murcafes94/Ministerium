@@ -24,6 +24,10 @@ La rama `fix/lit-011` incorpora el primer incremento de navegación y selección
 
 Se incorpora la composición local de las ferias del 17–24 de diciembre y sus remisiones dominicales, con fuentes explícitas en MinisteriumTeX y JSON. Se conservan las partes propias del domingo y se recupera la transición del 24 a Navidad. No equivale a cobertura integral ni a validación física. [Correcciones, fuentes, limitaciones y protocolo](recovered-v3/docs/HOURS_5_0_29_TEST.md).
 
+## Ajustes tipográficos posteriores a la APK 5.0.29
+
+El código de los lectores nativos distingue sentencias introductorias de salmos (derecha, tamaño relativo 85 %), antífonas proclamadas (color del texto con «Ant.» rojo) y rúbricas. Completas incorpora por separado la invitación al examen indicada por el responsable y preserva el texto y las claves de las unidades existentes. La APK 5.0.29 de Drive permanece intacta; estos ajustes requieren una futura compilación y validación física.
+
 ## Funciones implementadas
 
 - Inicio nativo, biblioteca local y modos Automático, En línea y Sin conexión.

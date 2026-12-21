@@ -91,6 +91,11 @@ public final class ComplineContentRepository {
 
     public static String examinationRubric(JSONObject data) { return data.optString("examinationRubric", ""); }
 
+    public static String penitentialIntroduction(JSONObject data) {
+        JSONObject invitation = data.optJSONObject("penitentialIntroduction");
+        return invitation == null ? "" : invitation.optString("text", "");
+    }
+
     public static JSONObject invocation(JSONObject data) {
         JSONObject result = data.optJSONObject("invocation");
         return result == null ? new JSONObject() : result;
