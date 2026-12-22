@@ -45,6 +45,7 @@ public class BibleModuleReaderTest {
         original.type=StudyEntry.HIGHLIGHT;original.quote="texto anterior";StudyStore.save(context,original);
         BibleModules.setDefault(context,"synthetic-one");
         assertEquals("synthetic-one",BibleModules.defaultEdition(context));
+        BibleModules.prepareBundled(context);
         BibleActivity home=Robolectric.buildActivity(BibleActivity.class).setup().get();
         assertEquals(BibleModuleReaderActivity.class.getName(),Shadows.shadowOf(home).getNextStartedActivity().getComponent().getClassName());
         assertEquals("legacy-edition-preserved",StudyStore.forSource(context,"bible:0:1").get(0).id);
@@ -162,6 +163,45 @@ public class BibleModuleReaderTest {
         assertEquals(2,intent.getIntExtra(BibleModuleReaderActivity.CHAPTER,-1));
         assertEquals("7",intent.getStringExtra("bible-verse"));
         assertNull(BibleModules.passageIntent(activity,"bible:0:1"));
+    }
+
+
+    @Test public void packagedModuleInstallsWithoutImportAndNeverOverwritesPersonalCopy() throws Exception {
+        android.content.Context c=RuntimeEnvironment.getApplication();
+        File source=fixture("navarra-2017");byte[] bytes=java.nio.file.Files.readAllBytes(source.toPath());
+        assertTrue(source.delete());
+        StringBuilder hash=new StringBuilder();for(byte b:java.security.MessageDigest.getInstance("SHA-256").digest(bytes))hash.append(String.format(java.util.Locale.ROOT,"%02x",b&255));
+        try {BibleModules.installBundled(c,new java.io.ByteArrayInputStream(bytes),"invalid");fail("Must reject changed packaged bytes");}
+        catch(java.io.IOException expected){assertFalse(source.exists());}
+        BibleModules.installBundled(c,new java.io.ByteArrayInputStream(bytes),hash.toString());
+        assertEquals("Edición sintética",BibleModules.installed(c).get("navarra-2017"));
+        BibleModules.setDefault(c,"navarra-2017");
+        BibleModules.installBundled(c,new java.io.ByteArrayInputStream(new byte[]{0}),"invalid");
+        assertEquals("navarra-2017",BibleModules.defaultEdition(c));
+        assertArrayEquals(bytes,java.nio.file.Files.readAllBytes(source.toPath()));
+    }
+    @Test public void packagedRealBibleIsAvailableFromHomeWithoutAFilePicker() throws Exception {
+        org.junit.Assume.assumeFalse("Private bundled build only",BuildConfig.BUNDLED_NAVARRA_SHA256.isEmpty());
+        android.content.Context c=RuntimeEnvironment.getApplication();
+        org.robolectric.android.controller.ActivityController<BibleActivity> home=Robolectric.buildActivity(BibleActivity.class).setup();
+        long deadline=System.nanoTime()+30_000_000_000L;
+        while(System.nanoTime()<deadline) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            if(findExact(home.get().getWindow().getDecorView(),"Edición: Biblia de Jerusalén · cambiar o instalar")!=null)break;
+            Thread.sleep(10);
+        }
+        assertNotNull(findExact(home.get().getWindow().getDecorView(),"Edición: Biblia de Jerusalén · cambiar o instalar"));
+        assertTrue(BibleModules.installed(c).containsKey("navarra-2017"));
+        assertFalse(BibleModules.needsBundledPreparation(c));
+        try(SQLiteDatabase db=BibleModules.open(c,"navarra-2017")) {
+            try(android.database.Cursor rows=db.rawQuery("SELECT COUNT(*) FROM verse_search",null)){assertTrue(rows.moveToFirst());assertEquals(35569,rows.getInt(0));}
+            try(android.database.Cursor rows=db.rawQuery("SELECT COUNT(*) FROM notes",null)){assertTrue(rows.moveToFirst());assertEquals(4761,rows.getInt(0));}
+            try(android.database.Cursor rows=db.rawQuery("SELECT COUNT(*) FROM verse_search WHERE verse_search MATCH 'Dios'",null)){assertTrue(rows.moveToFirst());assertTrue(rows.getInt(0)>0);}
+        }
+        BibleModules.setDefault(c,"navarra-2017");
+        home.pause().stop().destroy();
+        BibleActivity reopened=Robolectric.buildActivity(BibleActivity.class).setup().get();
+        assertEquals("navarra-2017",Shadows.shadowOf(reopened).getNextStartedActivity().getStringExtra(BibleModuleReaderActivity.EDITION));
     }
 
     private TextView awaitVerse(BibleModuleReaderActivity activity) throws Exception {

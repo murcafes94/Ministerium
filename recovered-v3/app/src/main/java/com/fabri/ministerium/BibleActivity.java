@@ -32,6 +32,27 @@ public class BibleActivity extends ThemedActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         ThemeUtils.apply(this);
         super.onCreate(savedInstanceState);
+        if (BibleModules.needsBundledPreparation(this)) {
+            TextView preparing = new TextView(this);
+            preparing.setText("Preparando la Biblia de Navarra incluida…\nNo se necesita conexión ni importar archivos.");
+            preparing.setPadding(32,48,32,32);setContentView(preparing);
+            new Thread(() -> {
+                try {
+                    BibleModules.prepareBundled(getApplicationContext());
+                    runOnUiThread(() -> {if(!isFinishing()&&!isDestroyed())initializeLibrary();});
+                } catch(Exception error) {
+                    runOnUiThread(() -> {if(!isFinishing()&&!isDestroyed())new android.app.AlertDialog.Builder(this)
+                        .setTitle("No se pudo preparar Navarra")
+                        .setMessage("Se conserva tu biblioteca y tus anotaciones. Puedes volver a intentarlo.")
+                        .setPositiveButton("Reintentar",(d,w)->recreate())
+                        .setNegativeButton("Continuar con la biblioteca",(d,w)->initializeLibrary()).show();});
+                }
+            },"bible-bundled-preparation").start();
+            return;
+        }
+        initializeLibrary();
+    }
+    private void initializeLibrary() {
         String edition = BibleModules.defaultEdition(this);
         if (!BibleModules.LEGACY.equals(edition) && !getIntent().getBooleanExtra("legacy-bible-library", false)) {
             startActivity(new Intent(this, BibleModuleReaderActivity.class)

@@ -70,19 +70,54 @@ public final class BibleModules {
                     .putExtra("import",true)))
             .setNegativeButton("Cerrar",null).show();
     }
+    public static boolean needsBundledPreparation(Context c) {
+        return !BuildConfig.BUNDLED_NAVARRA_SHA256.isEmpty()
+            && !new File(directory(c),"navarra-2017.sqlite").isFile();
+    }
+    public static void prepareBundled(Context c) throws Exception {
+        if(needsBundledPreparation(c)) {
+            String hash;
+            try(BufferedReader reader=new BufferedReader(new InputStreamReader(c.getAssets().open("bible-bundled/navarra-2017.sqlite.sha256"),java.nio.charset.StandardCharsets.US_ASCII))) {hash=reader.readLine();}
+            if(hash==null||!hash.matches("[a-f0-9]{64}"))throw new IOException("Falta la huella de Navarra incluida");
+            installBundled(c,new org.tukaani.xz.XZInputStream(c.getAssets().open("bible-bundled/navarra-2017.sqlite.xz"),65536),hash);
+        }
+    }
+    static synchronized void installBundled(Context c,InputStream input,String sha256) throws Exception {
+        // A packaged copy never overwrites an already installed personal edition or its anchors.
+        if(new File(directory(c),"navarra-2017.sqlite").isFile()) {input.close();return;}
+        installStream(c,input,sha256,"navarra-2017");
+    }
     public static synchronized String install(Context context,Uri uri) throws Exception {
+        return installStream(context,context.getContentResolver().openInputStream(uri),"","");
+    }
+    private static String installStream(Context context,InputStream input,String expectedHash,String expectedId) throws Exception {
         File staging=File.createTempFile("import-", ".part", directory(context));
         try {
-            try(InputStream input=context.getContentResolver().openInputStream(uri);OutputStream output=new FileOutputStream(staging)) {
+            java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
+            try(InputStream source=input;OutputStream output=new FileOutputStream(staging)) {
                 if(input==null)throw new IOException("No se pudo leer el archivo");
                 byte[] buffer=new byte[65536];long bytes=0;int n;
-                while((n=input.read(buffer))!=-1) {if(Thread.currentThread().isInterrupted())throw new IOException("Instalación cancelada");bytes+=n;if(bytes>128L*1024*1024)throw new IOException("Módulo demasiado grande");output.write(buffer,0,n);}
+                while((n=input.read(buffer))!=-1) {if(Thread.currentThread().isInterrupted())throw new IOException("Instalación cancelada");bytes+=n;if(bytes>128L*1024*1024)throw new IOException("Módulo demasiado grande");output.write(buffer,0,n);digest.update(buffer,0,n);}
+            }
+            if(!expectedHash.isEmpty()) {
+                StringBuilder actual=new StringBuilder();for(byte b:digest.digest())actual.append(String.format(java.util.Locale.ROOT,"%02x",b&255));
+                if(!expectedHash.equals(actual.toString()))throw new IOException("La Biblia incluida no supera la comprobación de integridad");
+            }
+            if(!expectedId.isEmpty())try(SQLiteDatabase bootstrap=SQLiteDatabase.openDatabase(staging.getPath(),null,SQLiteDatabase.OPEN_READWRITE)) {
+                if("native-runtime-v1".equals(meta(bootstrap,"storage_profile"))) {
+                    bootstrap.beginTransaction();
+                    try {
+                        bootstrap.execSQL("CREATE VIRTUAL TABLE verse_search USING fts4(book,chapter,label,text)");
+                        bootstrap.execSQL("INSERT INTO verse_search SELECT book,chapter,label,text FROM verses ORDER BY rowid");
+                        bootstrap.setTransactionSuccessful();
+                    } finally {bootstrap.endTransaction();}
+                }
             }
             String id;
             try(SQLiteDatabase db=SQLiteDatabase.openDatabase(staging.getPath(),null,SQLiteDatabase.OPEN_READONLY)) {
                 if(db.getVersion()!=1)throw new IOException("Esquema no compatible");
                 try(Cursor check=db.rawQuery("PRAGMA quick_check",null)) {if(!check.moveToFirst()||!"ok".equals(check.getString(0)))throw new IOException("Módulo dañado");}
-                id=meta(db,"edition_id");if(!id.matches("[a-z0-9][a-z0-9-]{1,63}")||LEGACY.equals(id))throw new IOException("Identificador inválido");
+                id=meta(db,"edition_id");if(!expectedId.isEmpty()&&!expectedId.equals(id))throw new IOException("Edición incluida incorrecta");if(!id.matches("[a-z0-9][a-z0-9-]{1,63}")||LEGACY.equals(id))throw new IOException("Identificador inválido");
                 if(!meta(db,"source_sha256").matches("[a-f0-9]{64}"))throw new IOException("Falta la huella de la fuente");
                 if(meta(db,"title").isEmpty()||meta(db,"copyright").isEmpty()||meta(db,"versification").isEmpty())throw new IOException("Faltan metadatos");
                 try(Cursor tables=db.rawQuery("SELECT name FROM sqlite_master WHERE type IN ('trigger','view')",null)) {
