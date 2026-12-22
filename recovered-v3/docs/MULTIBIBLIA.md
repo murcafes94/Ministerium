@@ -1,6 +1,6 @@
 # Actualización — Navarra 5.0.30 Test
 
-El adaptador de Navarra y el lector nativo ya disponen de instalación personal, selector predeterminado, notas/referencias y búsqueda de la edición activa. [Auditoría, implementación, límites y guía](BIBLE_NAVARRA_IMPORT.md). El documento siguiente se conserva como propuesta inicial; no implica que sus funciones futuras estén terminadas.
+El adaptador de Navarra y el lector nativo ya disponen de instalación personal, selector predeterminado, notas/referencias y búsqueda de la edición activa. [Auditoría original](BIBLE_NAVARRA_IMPORT.md) y [entrega privada con Navarra incluida en la APK](BIBLE_NAVARRA_BUNDLED.md). El documento siguiente se conserva como propuesta inicial; no implica que sus funciones futuras estén terminadas.
 
 # Preparación multibiblia
 

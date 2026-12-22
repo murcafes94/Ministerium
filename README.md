@@ -4,7 +4,7 @@ Ministerium es una aplicación católica gratuita y sin fin comercial para semin
 
 `main` es la base acumulativa. Consulta el [estado del proyecto](PROJECT_STATUS.md) y los [principios de desarrollo](AGENTS.md).
 
-Aplicación Android para la oración, la liturgia y el estudio personal. La candidata de prueba actual es **5.0.30**, código de versión 80, pendiente de validación física. El proyecto Android está en [recovered-v3](recovered-v3/) La corrección LIT-011 se prepara en `fix/lit-011` antes de integrar en `main`.
+Aplicación Android para la oración, la liturgia y el estudio personal. La candidata de prueba actual es **5.0.30**, código de versión 81, con Navarra incluida en la compilación privada y pendiente de validación física. [Instalación sin importación manual](recovered-v3/docs/BIBLE_NAVARRA_BUNDLED.md). El proyecto Android está en [recovered-v3](recovered-v3/) La corrección LIT-011 se prepara en `fix/lit-011` antes de integrar en `main`.
 
 - [Estado actual y pendientes](PROJECT_STATUS.md)
 - [Reproducir la compilación](recovered-v3/README.md)

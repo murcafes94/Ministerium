@@ -1,3 +1,5 @@
+> Actualización de entrega: la revisión privada código 81 incluye Navarra directamente en la APK, según la petición posterior del responsable. No necesita descargar ni importar el SQLite. El informe original que sigue documenta la entrega anterior código 80; véase [revisión integrada](BIBLE_NAVARRA_BUNDLED.md) para instalación y verificaciones actuales.
+
 # Biblia de Navarra — segunda edición personal
 
 Candidata 5.0.30 Test (versionCode 80), rama `feature/ministerium-biblia-navarra`, derivada del estado acumulado con LIT-011 y los ajustes tipográficos posteriores a 5.0.29. No modifica las ramas originales ni `main`.

@@ -1,10 +1,12 @@
 ## 5.0.30-hybrid-preview Test
 
 - Incorpora un lector bíblico nativo para módulos semánticos personales y un selector persistente de edición predeterminada.
-- Añade el adaptador del EPUB de Navarra a SQLite y MinisteriumTeX, con notas, encabezados, referencias y numeración original. El corpus se entrega separado y no se publica ni se incrusta en la APK.
+- Añade el adaptador del EPUB de Navarra a SQLite y MinisteriumTeX, con notas, encabezados, referencias y numeración original. La revisión privada código 81 incluye el corpus en la APK y lo prepara automáticamente al abrir Biblia; no se publica en el repositorio.
 - Integra lectura local, búsqueda, anotaciones y Lectio desde la selección. Conserva las claves históricas de Jerusalén.
 - Incluye los ajustes tipográficos y de Completas descritos a continuación.
 - La comparación de ediciones, equivalencias de versificación y migración completa de Jerusalén siguen pendientes; véase `docs/BIBLE_NAVARRA_IMPORT.md`.
+
+- La revisión código 81 corrige además la clase `cita`, las indicaciones editoriales en rojo, la continuidad poética del Benedictus y la presentación de las parejas de preces. Véase `docs/HOURS_5_0_30_TYPOGRAPHY.md`.
 
 ## Ajustes de lectura incorporados en 5.0.30
 
