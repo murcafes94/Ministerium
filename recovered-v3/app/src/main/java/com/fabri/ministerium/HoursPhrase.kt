@@ -5,7 +5,7 @@ import java.util.Locale
 /** Offsets are relative to the original block, including its paragraph breaks. */
 object HoursPhrase {
     enum class Role { RUBRIC, COMMON_RESPONSE, SUNG_RESPONSE, FINAL_RESPONSE, INVITATION,
-        PETITION, PETITION_CONTINUATION, LORDS_PRAYER_INTRO, LORDS_PRAYER, CONCLUDING_PRAYER, SENTENCE }
+        PETITION, PETITION_CONTINUATION, LORDS_PRAYER_INTRO, LORDS_PRAYER, CONCLUDING_PRAYER, SENTENCE, PSALM_TITLE }
     data class Part(val start: Int, val end: Int, val role: Role)
 
     private val freeIntentions = setOf(
@@ -20,7 +20,7 @@ object HoursPhrase {
     private val apocalypse = Regex("(?m)^\\s*Aleluya[.!]\\s*\\n[^\\n]+\\n(?:[ (]*[R℟][.) ]*)Aleluya[.!]")
 
     private val sourceParagraph = Regex("""(?is)<p\b([^>]*)>(.*?)</p>""")
-    fun key(text: String): String = text.trim().replace(Regex("\\s+"), " ")
+    fun key(text: String): String = text.replace('\u00a0', ' ').trim().replace(Regex("\\s+"), " ")
     @Suppress("DEPRECATION")
     fun editorialRoles(html: String): Map<String, Role> {
         var afterPsalmTitle = false
@@ -33,14 +33,25 @@ object HoursPhrase {
                 .orEmpty().split(Regex("\\s+"))
             val sourceClasses = Regex("""class=["']([^"']+)["']""").findAll(match.value)
                 .flatMap { it.groupValues[1].split(Regex("\\s+")).asSequence() }.toSet()
+            val leadingRed = Regex("""(?is)^\s*<span\b[^>]*(?:class=["'][^"']*rojo|style=["'][^"']*(?:rgb\(255,\s*0,\s*0\)|#ff0000|color:\s*red))[^>]*>(.*?)</span>""")
+                .find(content)?.groupValues?.get(1)?.let { key(android.text.Html.fromHtml(it).toString()) }.orEmpty()
+            val sourceTitle = text.startsWith("Salmo ", true) || text.startsWith("Cántico ", true)
             val role = when {
+                sourceTitle || (afterPsalmTitle && text.length < 150 && text == text.uppercase(Locale.ROOT)) -> Role.PSALM_TITLE
                 "respuesta" in css -> Role.COMMON_RESPONSE
                 "bot" in css -> Role.PETITION
                 "lef" in css -> Role.PETITION_CONTINUATION
-                afterPsalmTitle && "peq" in sourceClasses && "italic" in sourceClasses -> Role.SENTENCE
+                afterPsalmTitle && ("cita" in css || ("peq" in sourceClasses && "italic" in sourceClasses)) -> Role.SENTENCE
+                leadingRed.length > 12 && !text.startsWith("Ant.", true) -> Role.RUBRIC
                 else -> null
             }
             if (role != null) marked += text to role
+            if (text.startsWith("Salmo ", true) || text.startsWith("Cántico ", true)) {
+                val lines = android.text.Html.fromHtml(content).toString().lines().map { key(it) }.filter { it.isNotBlank() }
+                lines.firstOrNull()?.let { marked += it to Role.PSALM_TITLE }
+                lines.drop(1).filter { it.length < 150 && it == it.uppercase(Locale.ROOT) }
+                    .forEach { marked += it to Role.PSALM_TITLE }
+            }
             val title = text.startsWith("Salmo ", true) || text.startsWith("Cántico ", true)
             // Only editorial small italic text immediately following a psalm/canticle
             // heading is a sentence. Italic rubrics elsewhere keep their own role.

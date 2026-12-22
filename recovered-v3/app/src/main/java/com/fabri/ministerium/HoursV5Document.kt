@@ -125,7 +125,8 @@ object HoursV5DocumentParser {
                 paragraph.substring(firstLine.length).trim()
             } else paragraph
             if (body.isNotBlank() || titlePart.isNotBlank()) blocks += HoursBlock(type, titlePart, body,
-                editorialPhrase = semanticPhrases[HoursPhrase.key(body)])
+                editorialPhrase = semanticPhrases[HoursPhrase.key(body)]
+                    ?: if (body.isBlank()) semanticPhrases[HoursPhrase.key(titlePart)] else null)
         }
         return HoursNativeDocument(title, blocks)
     }

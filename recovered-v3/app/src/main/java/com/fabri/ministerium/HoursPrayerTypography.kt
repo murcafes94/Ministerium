@@ -18,6 +18,9 @@ internal object HoursPrayerTypography {
     fun title(block: HoursBlock): String {
         if (block.body.isNotBlank() && block.type == HoursBlockType.ANTIPHON &&
             block.title.equals("Antífona", ignoreCase = true)) return ""
+        if (block.type == HoursBlockType.CANTICLE &&
+            block.body.lineSequence().firstOrNull()?.trim()?.lowercase() in
+                setOf("benedictus", "magníficat", "magnificat", "nunc dimittis")) return ""
         return block.title
     }
 
@@ -45,6 +48,11 @@ internal object HoursPrayerTypography {
             result.setSpan(android.text.Annotation("liturgical-role", part.role.name),
                 part.start, part.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             when (part.role) {
+                HoursPhrase.Role.PSALM_TITLE -> {
+                    result.setSpan(android.text.style.AlignmentSpan.Standard(android.text.Layout.Alignment.ALIGN_CENTER),
+                        part.start, part.end, Spanned.SPAN_PARAGRAPH)
+                    style(part.start, part.end, rubric, Typeface.NORMAL)
+                }
                 HoursPhrase.Role.RUBRIC -> style(part.start, part.end, rubric, Typeface.ITALIC)
                 HoursPhrase.Role.SUNG_RESPONSE, HoursPhrase.Role.FINAL_RESPONSE,
                 HoursPhrase.Role.COMMON_RESPONSE -> {
@@ -56,6 +64,15 @@ internal object HoursPrayerTypography {
             if (part.role == HoursPhrase.Role.SUNG_RESPONSE &&
                 body.substring(part.start, part.end).trim() == "(R Aleluya.") {
                 result.setSpan(PrintedResponse(), part.start, part.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        if (type == HoursBlockType.CANTICLE) {
+            val first = body.lineSequence().firstOrNull().orEmpty().trim()
+            if (first.lowercase() in setOf("benedictus", "magníficat", "magnificat", "nunc dimittis")) {
+                val end = body.indexOf('\n').let { if(it < 0) body.length else it + 1 }
+                result.setSpan(android.text.style.AlignmentSpan.Standard(android.text.Layout.Alignment.ALIGN_CENTER),
+                    0, end, Spanned.SPAN_PARAGRAPH)
+                result.setSpan(StyleSpan(Typeface.BOLD),0,first.length,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
         when (type) {
@@ -89,7 +106,21 @@ internal object HoursPrayerTypography {
         }
     }
 
-    fun spacing(context: android.content.Context, source: CharSequence, verse: Boolean): CharSequence {
+    fun poetryAfter(type: HoursBlockType, previous: Boolean): Boolean = when(type) {
+        HoursBlockType.PSALMODY, HoursBlockType.CANTICLE -> true
+        HoursBlockType.HYMN, HoursBlockType.READING, HoursBlockType.FIRST_READING,
+        HoursBlockType.SECOND_READING, HoursBlockType.RESPONSORY, HoursBlockType.INTERCESSIONS,
+        HoursBlockType.PRAYER, HoursBlockType.BLESSING -> false
+        else -> previous
+    }
+    fun verseBody(type: HoursBlockType, poetry: Boolean, grouped: Boolean,
+                  editorial: HoursPhrase.Role? = null) =
+        editorial !in setOf(HoursPhrase.Role.SENTENCE, HoursPhrase.Role.PSALM_TITLE, HoursPhrase.Role.RUBRIC) &&
+            ((type == HoursBlockType.TEXT && (poetry || grouped)) ||
+                type in setOf(HoursBlockType.CANTICLE, HoursBlockType.HYMN))
+
+    fun spacing(context: android.content.Context, source: CharSequence, verse: Boolean,
+                editorial: HoursPhrase.Role? = null): CharSequence {
         val result = SpannableString(source)
         val text = source.toString()
         val before = NativeUi.dp(context, ReaderPreferences.spacing(context, ReaderPreferences.Space.BEFORE))
@@ -98,17 +129,36 @@ internal object HoursPrayerTypography {
         val separators = Regex(if (verse) "\\n{2,}" else "\\n+")
         var start = 0
         fun paragraph(end: Int) {
-            if (end > start) result.setSpan(ParagraphSpace(start, end, if (verse) 0 else before,
-                if (verse) stanza else after), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (end > start) {
+                result.setSpan(ParagraphSpace(start, end, if (verse) 0 else before,
+                    if (verse) stanza else after), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                if (verse && text.substring(start,end).contains('\n'))
+                    result.setSpan(VerseMargin(NativeUi.dp(context,16)),start,end,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
         }
         separators.findAll(text).forEach {
             paragraph(it.range.first)
             start = it.range.last + 1
         }
         paragraph(text.length)
+        if (editorial == HoursPhrase.Role.PETITION_CONTINUATION)
+            result.setSpan(ContinuationMargin(NativeUi.dp(context,18)),0,result.length,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         return result
     }
 
+    private class VerseMargin(private val indent: Int) : android.text.style.LeadingMarginSpan.LeadingMarginSpan2 {
+        override fun getLeadingMargin(first: Boolean) = if (first) 0 else indent
+        override fun getLeadingMarginLineCount() = 1
+        override fun drawLeadingMargin(c: android.graphics.Canvas,p: android.graphics.Paint,x: Int,dir: Int,
+            top: Int,baseline: Int,bottom: Int,text: CharSequence,start: Int,end: Int,first: Boolean,layout: android.text.Layout) {}
+    }
+    private class ContinuationMargin(private val indent: Int) : android.text.style.LeadingMarginSpan {
+        override fun getLeadingMargin(first: Boolean) = indent
+        override fun drawLeadingMargin(c: android.graphics.Canvas,p: android.graphics.Paint,x: Int,dir: Int,
+            top: Int,baseline: Int,bottom: Int,text: CharSequence,start: Int,end: Int,first: Boolean,layout: android.text.Layout) {
+            if(start == 0)c.drawText("—",x.toFloat(),baseline.toFloat(),p)
+        }
+    }
     private class ParagraphSpace(val first: Int, val last: Int, val before: Int, val after: Int) :
         android.text.style.LineHeightSpan {
         override fun chooseHeight(text: CharSequence, start: Int, end: Int, spanstartv: Int, v: Int,

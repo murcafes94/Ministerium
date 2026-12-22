@@ -539,12 +539,14 @@ class HoursV5ReaderActivity : ThemedActivity() {
         val psalmody = HoursPsalmody.units(document.blocks).associateBy { it.range.first }
         var group: LinearLayout? = null
         var groupEnd = -1
+        var poetryFlow = false
         val sections = linkedMapOf<HoursBlockType, View>()
         val occurrences = mutableMapOf<String, Int>()
         val navigable = setOf(HoursBlockType.HYMN, HoursBlockType.PSALMODY, HoursBlockType.READING,
             HoursBlockType.FIRST_READING, HoursBlockType.SECOND_READING, HoursBlockType.CANTICLE,
             HoursBlockType.INTERCESSIONS, HoursBlockType.PRAYER, HoursBlockType.BLESSING)
         document.blocks.forEachIndexed { position, block ->
+            poetryFlow = HoursPrayerTypography.poetryAfter(block.type, poetryFlow)
             if (position > groupEnd) group = null
             psalmody[position]?.let { unit ->
                 group = column().also {
@@ -567,7 +569,7 @@ class HoursV5ReaderActivity : ThemedActivity() {
             }
             val title = if (block.type in setOf(HoursBlockType.GREETING, HoursBlockType.BLESSING,
                     HoursBlockType.DISMISSAL)) role(block.type) else HoursPrayerTypography.title(block)
-            roleBlock(block.type, title, block.body, studySlot, group ?: content, block.editorialPsalmody, block.editorialPhrase)
+            roleBlock(block.type, title, block.body, studySlot, group ?: content, block.editorialPsalmody, block.editorialPhrase, poetryFlow && block.type == HoursBlockType.TEXT)
             if (block.type in navigable && block.type !in sections) {
                 sections[block.type] = content.getChildAt(content.childCount - 1)
             }
@@ -700,15 +702,23 @@ class HoursV5ReaderActivity : ThemedActivity() {
 
     private fun roleBlock(type: HoursBlockType, title: String, body: String, studySlot: String? = null,
                           parent: LinearLayout = content, markup: List<HoursPsalmodyMarkup> = emptyList(),
-                          editorial: HoursPhrase.Role? = null) {
+                          editorial: HoursPhrase.Role? = null, poetry: Boolean = false) {
         val card = column().apply {
-            val before = if (editorial == HoursPhrase.Role.PETITION_CONTINUATION) 0 else 6
-            setPadding(0, dp(before), 0, dp(8))
+            val before = when {
+                poetry || editorial == HoursPhrase.Role.PETITION_CONTINUATION -> 0
+                editorial == HoursPhrase.Role.PETITION -> ReaderPreferences.spacing(this@HoursV5ReaderActivity,ReaderPreferences.Space.UNIT)
+                else -> 6
+            }
+            val after = if(poetry || editorial == HoursPhrase.Role.PETITION) 0 else 8
+            setPadding(0, dp(before), 0, dp(after))
         }
         if (title.isNotBlank()) {
             val size = if (type == HoursBlockType.HEADING) 17 else 19
             card.addView(text(title, size, R.color.wine, true).apply {
-                if (type == HoursBlockType.PSALMODY && title.startsWith("Salmo ", true)) gravity = Gravity.CENTER
+                if ((type == HoursBlockType.PSALMODY && title.startsWith("Salmo ", true)) ||
+                    (type == HoursBlockType.HEADING && parent !== content) ||
+                    type == HoursBlockType.INTERCESSIONS || type == HoursBlockType.CANTICLE ||
+                    editorial == HoursPhrase.Role.PSALM_TITLE) gravity = Gravity.CENTER
             })
         }
         if (body.isNotBlank()) {
@@ -723,9 +733,8 @@ class HoursV5ReaderActivity : ThemedActivity() {
                         }
                     }
                 }
-                val verse = parent !== content || type in setOf(HoursBlockType.PSALMODY, HoursBlockType.CANTICLE,
-                    HoursBlockType.HYMN)
-                text = HoursPrayerTypography.spacing(this@HoursV5ReaderActivity, styled, verse)
+                val verse = HoursPrayerTypography.verseBody(type, poetry, parent !== content, editorial)
+                text = HoursPrayerTypography.spacing(this@HoursV5ReaderActivity, styled, verse, editorial)
                 if (studySlot != null) bindStudy(this, studySlot)
                 if (title.isNotBlank()) setPadding(0, dp(4), 0, 0)
             })
