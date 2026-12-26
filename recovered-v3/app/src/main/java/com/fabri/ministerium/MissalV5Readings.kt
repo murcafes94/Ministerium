@@ -71,8 +71,11 @@ object MissalV5Readings {
             val classes = matcher.group(1) ?: ""
             val title = plain(matcher.group(2) ?: "")
             val inner = matcher.group(3) ?: ""
-            val id = idFor(title, classes)
-            if (id.isEmpty()) continue
+            val baseId = idFor(title, classes)
+            if (baseId.isEmpty()) continue
+            val option = Regex("""\breading-option-(\d+)\b""").find(classes)?.groupValues?.get(1)?.toIntOrNull()
+            // Preserve legacy anchors for the first form. Each alternative owns its passage.
+            val id = if (option != null && option > 1) "${baseId}_alt_$option" else baseId
 
             val reference = first(referencePattern, inner)
             val summary = first(summaryPattern, inner)
@@ -80,7 +83,8 @@ object MissalV5Readings {
                 .replace(referencePattern.toRegex(), "")
                 .replace(summaryPattern.toRegex(), "")
             val body = plain(bodyHtml)
-            result += MissalV5Reading(id, title, reference, summary, body)
+            val displayTitle = if (id == baseId) title else "$title · O bien"
+            result += MissalV5Reading(id, displayTitle, reference, summary, body)
         }
 
         if (result.none { it.id == "first_reading" } || result.none { it.id == "gospel" }) return null

@@ -164,7 +164,7 @@ public final class MassReadingsRepository {
     public static String read(Context context, Calendar date) throws Exception {
         File file = fileFor(context, date);
         if (!file.isFile()) throw new IllegalStateException("La lectura no está guardada.");
-        return readFile(file);
+        return separateAlternatives(readFile(file));
     }
 
     private static String readFile(File file) throws Exception {
@@ -177,9 +177,10 @@ public final class MassReadingsRepository {
         }
     }
 
-    private static ReadingPage extract(String rawHtml, Calendar date) throws Exception {
+    static ReadingPage extract(String rawHtml, Calendar date) throws Exception {
         String prepared = rawHtml
-                .replaceAll("(?i)<br\\s*/?>", "\n")
+                // Html.fromHtml collapses raw newlines into spaces. Preserve the original breaks.
+                .replaceAll("(?i)<br\\s*/?>", "<br/>")
                 .replaceAll("(?i)</p>", "</p>\n")
                 .replaceAll("(?i)</div>", "</div>\n")
                 .replaceAll("(?i)</h[1-6]>", "$0\n");
@@ -272,9 +273,95 @@ public final class MassReadingsRepository {
         return "";
     }
 
+    private static final Pattern SAVED_READING = Pattern.compile(
+            "<section class=\"reading-section\"><h2>(Primera lectura|Segunda lectura|Evangelio)</h2>(.*?)</section>",
+            Pattern.DOTALL);
+    private static final Pattern SAVED_PARAGRAPH = Pattern.compile(
+            "<p class=\"reading-(summary|reference|body)\">(.*?)</p>", Pattern.DOTALL);
+    private static final Pattern ALTERNATIVE = Pattern.compile(
+            "(?imu)^[ \\t]*(?:o[ \\t]+bien[ \\t]*:?[ \\t]*(?:\\(?forma[ \\t]+breve\\)?)?|\\(?forma[ \\t]+breve\\)?)[ \\t]*:?[ \\t]*$");
+    private static final Pattern FORM = Pattern.compile(
+            "(?iu)^\\(?(forma (?:larga|breve))\\)?[ \\t]*:?\\s+");
+    // Some older copies collapsed every <br> into a space. Only recover an
+    // explicit marker followed by an editorial summary or a labelled short form.
+    private static final Pattern FLAT_OPTION = Pattern.compile(
+            "(?iu)(?<=[.!?]) +((?:o +bien *:)(?= +\\[)|o +bien +\\(forma breve\\) *:) +");
+
+    // Version 4 saved each paragraph separately. Project those files at read time:
+    // a prior month's copy may be the only local source. Never overwrite it.
+    static String separateAlternatives(String html) {
+        if (!html.contains("data-format=\"4\"")) return html;
+        Matcher sections = SAVED_READING.matcher(html);
+        StringBuffer output = new StringBuffer();
+        while (sections.find()) {
+            String inner = sections.group(2);
+            String lower = inner.toLowerCase(Locale.ROOT);
+            if (!lower.contains("o bien") && !lower.contains("forma breve")) continue;
+            Matcher saved = SAVED_PARAGRAPH.matcher(inner);
+            StringBuilder text = new StringBuilder();
+            int end = 0;
+            while (saved.find()) {
+                if (!inner.substring(end, saved.start()).trim().isEmpty()) break;
+                String line = Html.fromHtml(saved.group(2)).toString().trim();
+                if ("summary".equals(saved.group(1))) line = "[" + line + "]";
+                text.append(line).append('\n');
+                end = saved.end();
+            }
+            if (!inner.substring(end).trim().isEmpty()) continue;
+            String corrected = FLAT_OPTION.matcher(clean(text.toString())).replaceAll("\n$1\n");
+            String replacement = alternatives(sections.group(1), corrected);
+            if (replacement != null) sections.appendReplacement(output, Matcher.quoteReplacement(replacement));
+        }
+        sections.appendTail(output);
+        return output.toString();
+    }
+
+    private static String alternatives(String title, String text) {
+        Matcher marks = ALTERNATIVE.matcher(text);
+        java.util.List<String> forms = new java.util.ArrayList<>();
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        int start = 0;
+        String label = "";
+        while (marks.find()) {
+            if (marks.start() == 0) continue;
+            String part = clean(text.substring(start, marks.start()));
+            if (!part.isEmpty()) {
+                forms.add(part);
+                labels.add(label);
+            }
+            label = marks.group().toLowerCase(Locale.ROOT).contains("breve") ? "Forma breve" : "";
+            start = marks.end();
+        }
+        if (forms.isEmpty()) return null;
+        forms.add(clean(text.substring(start)));
+        labels.add(label);
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < forms.size(); i++) {
+            String part = forms.get(i);
+            String form = labels.get(i);
+            Matcher heading = FORM.matcher(part);
+            if (heading.find()) {
+                form = heading.group(1).toLowerCase(Locale.ROOT).contains("breve") ? "Forma breve" : "Forma larga";
+                part = part.substring(heading.end());
+            }
+            ReadingParts reading = readingParts(part);
+            if (!SCRIPTURE_REFERENCE.matcher(reading.reference).find() || reading.body.trim().isEmpty()) return null;
+            String caption = form.isEmpty() ? (i == 0 ? "Opción 1" : "O bien") : form;
+            result.append("<details class=\"reading-choice\" name=\"").append(escape(title))
+                    .append(i == 0 ? "\" open>" : "\">").append("<summary>")
+                    .append(escape(caption + " · " + reading.reference)).append("</summary>");
+            appendReading(result, title, reading, " reading-option-" + (i + 1));
+            result.append("</details>");
+        }
+        return result.toString();
+    }
+
     private static void readingSection(StringBuilder html, String title, String text) {
-        ReadingParts parts = readingParts(text);
-        html.append("<section class=\"reading-section\"><h2>")
+        appendReading(html, title, readingParts(text), "");
+    }
+
+    private static void appendReading(StringBuilder html, String title, ReadingParts parts, String extraClass) {
+        html.append("<section class=\"reading-section").append(extraClass).append("\"><h2>")
                 .append(escape(title)).append("</h2>");
         if (!parts.summary.isEmpty()) html.append("<p class=\"reading-summary\">")
                 .append(escape(parts.summary)).append("</p>");
@@ -508,7 +595,7 @@ public final class MassReadingsRepository {
                 .replace("'", "&#39;");
     }
 
-    private static final class ReadingPage {
+    static final class ReadingPage {
         final String html;
         final String gospelSummary;
 
