@@ -437,8 +437,16 @@ class HoursV5ReaderActivity : ThemedActivity() {
         val root = EpubUtils.ensureExtracted(applicationContext, volume)
         val file = File(root, filePath)
         if (!file.isFile) throw IllegalStateException("El texto del oficio no está instalado.")
-        val scoped = DailyHoursRepository.scopeInlineProper(this, volume, filePath, fragment, read(file))
-        val psalmody = if (volume.id == "sanctoral" && title == "Laudes")
+        val page = read(file)
+        val scoped = when {
+            volume.id == "lent" && requestedHour == "office" -> {
+                val year = value(EXTRA_LITURGICAL_DATE, "").substringBefore('-').toIntOrNull() ?: 0
+                requireNotNull(HoursLent.office(page, year)) { "No se pudo delimitar el Oficio de lectura." }
+            }
+            volume.id == "lent" -> HoursLent.hour(page, fragment)
+            else -> DailyHoursRepository.scopeInlineProper(this, volume, filePath, fragment, page)
+        }
+        val psalmody = if (volume.id in setOf("sanctoral", "christmas") && requestedHour == "lauds")
             SaintOfficeRepository.expandReferencedPsalmody(root, filePath, scoped) else scoped
         val html = HoursCanticleResolver.expand(psalmody, file, root)
         return HoursV5DocumentParser.parse(title, html, fragment, scrollText, file, root)

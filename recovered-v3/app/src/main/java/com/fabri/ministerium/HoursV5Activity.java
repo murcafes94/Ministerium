@@ -394,6 +394,8 @@ public class HoursV5Activity extends ThemedActivity {
         Intent intent = new Intent(this, HoursV5ReaderActivity.class);
         intent.putExtra(HoursV5ReaderActivity.EXTRA_LITURGICAL_DATE, key(selectedDate));
         intent.putExtra(HoursV5ReaderActivity.EXTRA_VOLUME_ID, entry.volume.id); intent.putExtra(HoursV5ReaderActivity.EXTRA_FILE_PATH, entry.filePath); intent.putExtra(HoursV5ReaderActivity.EXTRA_FRAGMENT, entry.fragment); intent.putExtra(HoursV5ReaderActivity.EXTRA_TITLE, entry.title); intent.putExtra(HoursV5ReaderActivity.EXTRA_SUBTITLE, entry.subtitle); intent.putExtra(HoursV5ReaderActivity.EXTRA_SCROLL_TEXT, entry.scrollText); intent.putExtra(HoursV5ReaderActivity.EXTRA_HOUR_KEY, entry.key);
+        // First Vespers belong to tomorrow. Never overlay today's memorial or common.
+        if (entry.firstVespers) return intent;
         if (canUseMemorialTemporalFallback() && ("lauds".equals(entry.key) || "vespers".equals(entry.key))
                 && temporalHours.containsKey(entry.key)) {
             HoursLink saint = selectedOffice.getOffice();

@@ -24,6 +24,32 @@ internal object HoursInlineMiddle {
         val heading = paragraphs.firstOrNull() ?: return null
         if (!plain(heading.value).equals("HORA INTERMEDIA", ignoreCase = true)) return null
 
+        // The Christmas book repeats each antiphon immediately before its reading.
+        // A bare search for "Sexta" would start at the hymn index and expose all three.
+        val readings = paragraphs.indices.filter { plain(paragraphs[it].value).startsWith("LECTURA BREVE", true) }
+        if (readings.size == 3 && readings.all { it > 0 }) {
+            val endings = readings.map { paragraphs[it - 1] }
+            val labels = endings.map { antiphonBeginning.find(plain(it.value).uppercase(Locale.ROOT))?.groupValues?.get(1) }
+            if (labels == listOf("TERCIA", "SEXTA", "NONA")) {
+                val index = labels.indexOf(wanted)
+                val shared = scoped.substring(0, endings.first().range.first)
+                val closing = plain(endings[index].value)
+                val opening = p.findAll(shared).flatMap { breaks.split(it.groupValues[1]).asSequence() }
+                    .map(::plain).filter { it == closing }.count()
+                check(opening == 1) { "No se pudo comprobar la antífona de la hora intermedia." }
+                val selected = scoped.substring(endings[index].range.first,
+                    endings.getOrNull(index + 1)?.range?.first ?: scoped.length)
+                check(prayerStart(selected) != null) { "Falta la oración de la hora intermedia." }
+                return p.replace(shared) { item ->
+                    val names = link.findAll(item.value).map { plain(it.groupValues[2]).uppercase(Locale.ROOT) }.toList()
+                    if (names == listOf("TERCIA", "SEXTA", "NONA")) {
+                        val href = requireNotNull(matchingLink(item.value, wanted))
+                        hymnSection(source, root, href, wanted)
+                    } else keepAntiphon(item, wanted)
+                } + selected
+            }
+        }
+
         // The source either prints three headings or gives each reading a reference
         // prefixed with its Hour. Colon prefixes in the salmodia are not headings.
         val starts = paragraphs.drop(1).mapNotNull { item ->
@@ -65,6 +91,20 @@ internal object HoursInlineMiddle {
             }
         }
         return shared + section
+    }
+
+    /** Keep the rubrics and alternatives inside this hour's own hymn group. */
+    private fun hymnSection(source: File, root: File, href: String, wanted: String): String {
+        val target = source.toURI().resolve(href)
+        require(target.scheme == "file" && target.authority == null && target.query == null)
+        val file = File(URI("file", null, target.path, null)).canonicalFile
+        require(file.path.startsWith(root.canonicalPath + File.separator))
+        val html = file.readText(Charsets.UTF_8)
+        val heading = requireNotNull(anchoredHeading(html, requireNotNull(target.fragment)))
+        require(plain(heading.value).equals(wanted, true))
+        val start = heading.range.last + 1
+        val end = requireNotNull(endSection.find(html, start)).range.first
+        return html.substring(start, end).also { require(p.containsMatchIn(it)) }
     }
 
     private fun keepAntiphon(item: MatchResult, wanted: String): String {

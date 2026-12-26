@@ -274,6 +274,14 @@ public final class LiturgicalResolver {
         return result;
     }
 
+    static boolean isCelebrationTemporal(String title, String summary) {
+        String name = normalize(title);
+        String event = normalize(summary);
+        return !name.isEmpty() && (event.contains(name) || name.contains(event)
+                || (event.contains("cuerpo y la sangre") && name.contains("cuerpo y sangre"))
+                || (event.contains("rey del universo") && name.contains("cristo rey")));
+    }
+
     private static boolean sameCelebration(String first, String second) {
         String a = normalize(first);
         String b = normalize(second);
@@ -312,7 +320,7 @@ public final class LiturgicalResolver {
         return value >= 1 && value < romans.length ? romans[value] : String.valueOf(value);
     }
 
-    private static Calendar easterSunday(int year) {
+    static Calendar easterSunday(int year) {
         int a = year % 19;
         int b = year / 100;
         int c = year % 100;

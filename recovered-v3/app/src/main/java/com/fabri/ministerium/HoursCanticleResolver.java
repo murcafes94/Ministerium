@@ -29,7 +29,8 @@ final class HoursCanticleResolver {
         try {
             URI target = source.toURI().resolve(href);
             String fragment = target.getFragment();
-            if (!"file".equals(target.getScheme()) || fragment == null || fragment.isEmpty()) return "";
+            if (!"file".equals(target.getScheme()) || target.getAuthority() != null
+                    || target.getQuery() != null || "".equals(fragment)) return "";
             URI fileUri = new URI("file", null, target.getPath(), null);
             File file = new File(fileUri).getCanonicalFile();
             if (!file.getPath().startsWith(root.getCanonicalPath() + File.separator)) return "";
@@ -41,6 +42,17 @@ final class HoursCanticleResolver {
             }
             String title = name.toLowerCase(java.util.Locale.ROOT).startsWith("magn")
                     ? "Magn[ií]ficat" : Pattern.quote(name);
+            // Some books link a complete, single-canticle document without an anchor.
+            // Do not guess a section when there is more than one heading.
+            if (fragment == null) {
+                Matcher single = Pattern.compile("(?is)<body\\b[^>]*>\\s*<h([1-6])\\b[^>]*>\\s*"
+                        + title + "\\s*</h\\1>(.*?)</body\\s*>").matcher(html);
+                if (!single.find()) return "";
+                String content = single.group(2);
+                if (Pattern.compile("(?is)<h[1-6]\\b").matcher(content).find()
+                        || !content.contains("<p")) return "";
+                return "<p>" + name + "</p>" + content;
+            }
             String identifier = "\\bid=[\"']" + Pattern.quote(fragment) + "[\"']";
             Pattern heading = Pattern.compile("(?is)<h[1-6]\\b[^>]*" + identifier
                     + "[^>]*>\\s*" + title + "\\s*</h[1-6]>");

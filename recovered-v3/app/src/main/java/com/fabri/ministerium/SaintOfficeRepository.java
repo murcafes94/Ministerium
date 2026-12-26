@@ -482,23 +482,27 @@ public final class SaintOfficeRepository {
         if (salmodia < 0 || ant1 < 0 || ant2 < 0 || ant3 < 0 || reading < 0) return hour;
         List<HourTarget> targets = new ArrayList<>();
         String rubric = normalize(hour.substring(ant1, reading).replaceAll("<[^>]+>", " "));
-        if (rubric.contains("LOS SALMOS Y EL CANTICO SE TOMAN DEL DOMINGO I DEL SALTERIO")) {
+        // Sunday I is referenced in several books, each with its own file and anchors.
+        Matcher matcher = ANCHOR.matcher(hour.substring(ant1, reading));
+        while (matcher.find()) {
+            HourTarget target = hourTarget(sourcePath, matcher.group(1));
+            if (target != null) targets.add(target);
+        }
+        if (targets.isEmpty() && "sanctoral".equals(root.getName())
+                && rubric.contains("LOS SALMOS Y EL CANTICO SE TOMAN DEL DOMINGO I DEL SALTERIO")) {
             targets.add(new HourTarget("OEBPS/Text/Section0002.html", "filepos2256303"));
             targets.add(new HourTarget("OEBPS/Text/Section0002.html", "filepos2257391"));
             targets.add(new HourTarget("OEBPS/Text/Section0002.html", "filepos2260088"));
-        } else {
-            Matcher matcher = ANCHOR.matcher(hour.substring(ant1, reading));
-            while (matcher.find() && targets.size() < 3) {
-                HourTarget target = hourTarget(sourcePath, matcher.group(1));
-                if (target != null) targets.add(target);
-            }
         }
         if (targets.size() != 3) return hour;
 
         String[] psalms = new String[3];
         for (int i = 0; i < targets.size(); i++) {
             HourTarget target = targets.get(i);
-            String html = read(new File(root, target.path));
+            File source = new File(root, target.path).getCanonicalFile();
+            if (!source.getPath().startsWith(root.getCanonicalPath() + File.separator)
+                    || !source.isFile()) return hour;
+            String html = read(source);
             String end = null;
             for (int j = i + 1; j < targets.size(); j++) {
                 if (targets.get(j).path.equals(target.path)) {

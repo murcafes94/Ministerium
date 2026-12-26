@@ -51,6 +51,13 @@ public final class DailyHoursRepository {
                 new Target(day.filePath, day.fragment));
         Target officeTarget = first(links.get("O"),
                 targetFromToc(toc, office.tocIndex, "OFICIO DE LECTURAS", "OFICIO"));
+        if (officeTarget == null && selectedDate != null && "lent".equals(office.volume.id)) {
+            File root = EpubUtils.ensureExtracted(context, office.volume);
+            String page = read(new File(root, day.filePath));
+            if (HoursLent.office(page, selectedDate.get(Calendar.YEAR)) != null) {
+                officeTarget = new Target(day.filePath, day.fragment);
+            }
+        }
         Target laudsTarget = first(links.get("L"),
                 targetFromToc(toc, office.tocIndex, "LAUDES"));
         Target middleTarget = first(links.get("M"),
@@ -75,30 +82,37 @@ public final class DailyHoursRepository {
         HoursVolume vespersVolume = office.volume;
         String vespersTitle = "Vísperas";
         String vespersSubtitle = "Oración de la tarde";
-        if (selectedDate != null && (selectedDate.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY
-                || (selectedDate.get(Calendar.MONTH) == Calendar.DECEMBER
-                    && selectedDate.get(Calendar.DAY_OF_MONTH) == 24))) {
-            Calendar sunday = (Calendar) selectedDate.clone();
-            sunday.add(Calendar.DATE, 1);
-            LiturgicalDay sundayOffice = LiturgicalResolver.resolve(context, sunday);
-            Target firstVespers = firstVespers(context, sundayOffice.temporalOffice);
-            if (firstVespers != null) {
-                vespers = firstVespers;
-                vespersVolume = sundayOffice.temporalOffice.volume;
+        HoursEvening evening = selectedDate == null ? null : HoursEvening.resolve(context, selectedDate);
+        if (evening != null && evening.first) {
+            LiturgicalDay next = LiturgicalResolver.resolve(context, evening.date);
+            HoursOfficeOption option = HoursV5OfficePolicy.resolve(next).getDefaultOption();
+            HoursLink officeTomorrow = option == null ? null : option.getOffice();
+            LiturgicalEvent event = LiturgicalResolver.primaryEvent(
+                    LiturgicalCalendarRepository.eventsFor(context, evening.date));
+            // A missing sanctoral solemnity cannot borrow an ordinary weekday's Vespers.
+            if (event != null && event.isSolemnity() && officeTomorrow != null
+                    && !officeTomorrow.isFeastOrSolemnity()
+                    && !LiturgicalResolver.isCelebrationTemporal(officeTomorrow.title, event.summary)) {
+                officeTomorrow = null;
+            }
+            vespers = firstVespers(context, officeTomorrow);
+            if (vespers != null) {
+                vespersVolume = officeTomorrow.volume;
                 vespersTitle = "Vísperas I";
-                vespersSubtitle = "Primeras Vísperas · " + sundayOffice.temporalOffice.title;
+                vespersSubtitle = "Primeras Vísperas · " + officeTomorrow.title;
             }
         }
-        add(result, "vespers", vespersTitle, vespersSubtitle,
-                vespersVolume, vespers, "", true);
+        if (vespers != null) {
+            result.add(new HourEntry("vespers", vespersTitle, vespersSubtitle,
+                    vespersVolume, vespers.path, vespers.fragment, "", true,
+                    evening != null && evening.first));
+        }
 
         String complineSubtitle = "Oración antes del descanso";
-        if (selectedDate != null
-                && selectedDate.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY) {
-            complineSubtitle = "Después de las I Vísperas del domingo";
-        } else if (selectedDate != null
-                && selectedDate.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY) {
-            complineSubtitle = "Después de las II Vísperas del domingo";
+        if (evening != null && evening.first) {
+            complineSubtitle = "Después de las I Vísperas";
+        } else if (evening != null && evening.complineDay == Calendar.SUNDAY) {
+            complineSubtitle = "Después de las II Vísperas";
         }
         result.add(new HourEntry("compline", "Completas", complineSubtitle,
                 HoursRepository.find("ordinary"), "semantic/compline-es.json",
@@ -113,9 +127,14 @@ public final class DailyHoursRepository {
         if (sundayOffice.tocIndex < 0 || sundayOffice.tocIndex >= toc.size()) return null;
         EpubTocEntry day = toc.get(sundayOffice.tocIndex);
         Map<String, Target> targets = links(context, sundayOffice.volume, day, toc, sundayOffice.tocIndex);
-        Target found = first(targets.containsKey("1V") ? targets.get("1V") : targets.get("V"),
-                targetFromToc(toc, sundayOffice.tocIndex,
-                        "I VÍSPERAS", "PRIMERAS VÍSPERAS", "VÍSPERAS I", "VÍSPERAS"));
+        if ("sanctoral".equals(sundayOffice.volume.id)) {
+            File root = EpubUtils.ensureExtracted(context, sundayOffice.volume);
+            String section = SaintOfficeRepository.saintSection(toc, sundayOffice.tocIndex, day,
+                    read(new File(root, day.filePath)));
+            return first(targets.get("1V"), inlineTargets(day.filePath, section).get("1V"));
+        }
+        Target found = first(targets.get("1V"),
+                targetFromToc(toc, sundayOffice.tocIndex, "I VÍSPERAS", "PRIMERAS VÍSPERAS", "VÍSPERAS I"));
         if (found != null) return found;
         // Some solemnities print their I Vespers on the celebration's opening page
         // without an id or a TOC child (e.g. Christmas). Require an explicit heading.
@@ -150,8 +169,7 @@ public final class DailyHoursRepository {
             String title = normalize(entry.title);
             for (String label : labels) {
                 String wanted = normalize(label);
-                if (title.equals(wanted) || title.startsWith(wanted)
-                        || wanted.startsWith(title)) {
+                if (title.equals(wanted) || title.startsWith(wanted + " ")) {
                     return new Target(entry.filePath, entry.fragment);
                 }
             }

@@ -66,32 +66,23 @@ public class HoursV5ComplineActivity extends ThemedActivity {
     private void load() {
         try {
             JSONObject data = ComplineContentRepository.load(this);
-            LiturgicalDay day = LiturgicalResolver.resolve(this, selectedDate);
+            HoursEvening evening = HoursEvening.resolve(this, selectedDate);
+            LiturgicalDay day = LiturgicalResolver.resolve(this, evening.date);
             boolean christmasEve = selectedDate.get(Calendar.MONTH) == Calendar.DECEMBER
                     && selectedDate.get(Calendar.DAY_OF_MONTH) == 24;
-            if (christmasEve) {
-                Calendar christmas = (Calendar) selectedDate.clone();
-                christmas.add(Calendar.DATE, 1);
-                day = LiturgicalResolver.resolve(this, christmas);
-            }
-            LiturgicalEvent celebration = LiturgicalResolver.primaryEvent(
-                    LiturgicalCalendarRepository.eventsFor(this, selectedDate));
-            // When a solemnity is celebrated on this date, use Compline after its II Vespers.
-            int formDay = christmasEve ? Calendar.SATURDAY
-                    : celebration != null && celebration.isSolemnity()
-                    ? Calendar.SUNDAY : selectedDate.get(Calendar.DAY_OF_WEEK);
-            JSONObject form = ComplineContentRepository.formForDay(data, formDay);
+            JSONObject form = ComplineContentRepository.formForDay(data, evening.complineDay);
             if (form == null) throw new IllegalStateException("Formulario ausente");
 
             String season = day.temporalOffice == null || day.temporalOffice.volume == null
                     ? "ordinary" : day.temporalOffice.volume.id;
-            int ordinaryWeek = LiturgicalResolver.ordinaryWeekNumber(selectedDate);
+            int ordinaryWeek = LiturgicalResolver.ordinaryWeekNumber(evening.date);
             data.put("_ordinaryWeek", ordinaryWeek);
 
             String volume = ComplineContentRepository.liturgicalVolume(season, ordinaryWeek);
             roleBlock("CELEBRACIÓN", day.celebration,
                     "Tomo " + volume + (ordinaryWeek > 0 ? " · Semana " + ordinaryWeek : "")
-                            + " · " + (christmasEve ? "Después de I Vísperas de Navidad" : form.optString("title", "Completas")));
+                            + " · " + (christmasEve ? "Después de I Vísperas de Navidad" : evening.first
+                            ? "Después de I Vísperas" : form.optString("title", "Completas")));
 
             JSONObject invocation = ComplineContentRepository.invocation(data);
             String invocationBody = joinNonEmpty(invocation.optString("verse", ""),
