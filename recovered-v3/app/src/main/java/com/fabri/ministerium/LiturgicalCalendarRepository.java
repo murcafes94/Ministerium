@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
 
 public final class LiturgicalCalendarRepository {
     private static final String ASSET_2026 = "calendar/gcatholic-2026-es-EC.ics";
+    private static final String ASSET_2027 = "calendar/gcatholic-2027-es-EC.ics";
     private static final String DOWNLOAD =
             "https://gcatholic.org/calendar/ics/%d-es-EC.ics?v=3";
     private static final Pattern PSALTER = Pattern.compile("Psalter Week ([IVX]+)");
@@ -121,7 +122,8 @@ public final class LiturgicalCalendarRepository {
     }
 
     public static boolean hasCalendar(Context context, int year) {
-        return year == 2026 || calendarFile(context, year).isFile();
+        return year == 2026 || (year == 2027 && BuildConfig.BUNDLED_EC_2027)
+                || calendarFile(context, year).isFile();
     }
 
     public static void ensureCurrentYear(Context context) {
@@ -218,6 +220,7 @@ public final class LiturgicalCalendarRepository {
         File stored = calendarFile(context, year);
         if (stored.isFile()) source = new FileInputStream(stored);
         else if (year == 2026) source = context.getAssets().open(ASSET_2026);
+        else if (year == 2027 && BuildConfig.BUNDLED_EC_2027) source = context.getAssets().open(ASSET_2027);
         else return new LinkedHashMap<>();
         return parseCalendar(source);
     }

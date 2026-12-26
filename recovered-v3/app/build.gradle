@@ -52,12 +52,39 @@ def privateBibleTask = tasks.register('preparePrivateBibleAssets') {
     }
 }
 
+// Same supplier and jurisdiction as the in-app download. Keep the snapshot
+// outside Git and never silently reuse the previous build's private assets.
+def calendar2027Path = providers.environmentVariable('MINISTERIUM_EC_CALENDAR_2027').orNull
+def calendar2027 = calendar2027Path ? file(calendar2027Path) : null
+def calendarAssets = layout.buildDirectory.dir('generated/assets/ecuadorCalendar')
+def calendarTask = tasks.register('prepareEcuadorCalendar') {
+    inputs.property('include2027', calendar2027 != null)
+    if (calendar2027 != null) inputs.file(calendar2027)
+    outputs.dir(calendarAssets)
+    doLast {
+        delete(calendarAssets)
+        def root = calendarAssets.get().asFile
+        root.mkdirs()
+        if (calendar2027 != null) {
+            def bytes = calendar2027.bytes
+            def digest = java.security.MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString()
+            if (digest != '9e6843323ee9b80a383f9e54f32550c4741ca14651b0c8975cb635483c918d8f') {
+                throw new GradleException('Unverified 2027 Ecuador calendar. Check source, year and completeness.')
+            }
+            def target = new File(root, 'calendar/gcatholic-2027-es-EC.ics')
+            target.parentFile.mkdirs()
+            target.bytes = bytes
+        }
+    }
+}
+
 android {
     namespace 'com.fabri.ministerium'
     compileSdk 35
     sourceSets.main.assets.srcDir(bibleSearchAssets)
     sourceSets.main.assets.srcDir(privateBibleAssets)
-    tasks.named("preBuild").configure { dependsOn(bibleSearchTask, privateBibleTask) }
+    sourceSets.main.assets.srcDir(calendarAssets)
+    tasks.named("preBuild").configure { dependsOn(bibleSearchTask, privateBibleTask, calendarTask) }
     androidResources {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:Misal-Diario-Romano.epub:missal-reference-catalog.json:<dir>missal"
     }
@@ -78,6 +105,7 @@ android {
     }
 
     defaultConfig {
+        buildConfigField 'boolean', 'BUNDLED_EC_2027', (calendar2027 != null).toString()
         buildConfigField 'String', 'BUNDLED_NAVARRA_SHA256', groovy.json.JsonOutput.toJson(bundledNavarraHash)
         buildConfigField 'String', 'MODULE_CATALOG_URL', groovy.json.JsonOutput.toJson(
                 providers.gradleProperty('ministeriumCatalogUrl').getOrElse(''))

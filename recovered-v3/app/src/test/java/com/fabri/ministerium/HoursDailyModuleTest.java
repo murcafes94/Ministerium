@@ -46,7 +46,14 @@ public class HoursDailyModuleTest {
                         .put("vespers", "2027-01-03/day/vespers.json")
                         .put("office", date + "/day/office.json");
                 JSONObject options = new JSONObject().put("id", "example")
-                        .put("title", "Prueba").put("hours", hours);
+                        .put("title", "Santos Basilio Magno y Gregorio de Nacianzo, obispos y doctores de la Iglesia")
+                        .put("hours", hours);
+                // A module cannot replace an obligatory memorial by an unrelated office.
+                LiturgicalEvent memorial = new LiturgicalEvent(date, options.getString("title"), "M", "I", "");
+                JSONObject unrelated = new JSONObject(options.toString()).put("title", "Prueba");
+                assertNull(HoursPublishedPolicy.eligible(
+                        new JSONObject().put("options", new JSONArray().put(unrelated)),
+                        java.util.Collections.singletonList(memorial)));
                 JSONObject manifest = new JSONObject().put("schema", 1).put("days",
                         new JSONObject().put(date, new JSONObject().put("date", date)
                                 .put("options", new JSONArray().put(options))));
