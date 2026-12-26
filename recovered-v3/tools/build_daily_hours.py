@@ -76,6 +76,30 @@ def source_indexes(choice):
  return extract(index, True), sorted(set(links.links))
 
 
+def extract_invitatory(text):
+ """Accept only a single, delimited opening of the same Office of Readings."""
+ markers = list(re.finditer(r'(?im)^INVITATORIO[ \t]*$', text))
+ inline = list(re.finditer(
+     r'(?im)^Si el Oficio de Lectura es la primera oración del día:[ \t]*$', text))
+ if len(markers) > 1 or len(inline) > 1 or not (markers or inline):
+  return None
+ tail = text[(markers or inline)[0].start():]
+ stop = re.search(r'(?im)^(?:Si antes (?:se ha rezado|del Oficio de lectura se ha rezado)|Himno\s*:)', tail)
+ if not stop:
+  return None
+ invitation = tail[:stop.start()].strip()
+ if not markers:
+  # Without the heading, require the source's complete invocation and rubric.
+  # A psalm antiphon or a different form is never a substitute.
+  pattern = (r'(?i)Si el Oficio de Lectura es la primera oración del día:\s+'
+             r'V\. Señor,? abre mis labios\.?\s+R\. Y mi boca proclamará tu alabanza\.?\s+'
+             r'Se añade el Salmo del Invitatorio con la siguiente antífona:\s+'
+             r'Ant\. [^\n]+')
+  if not re.fullmatch(pattern, invitation):
+   return None
+ return invitation if len(invitation) > 70 else None
+
+
 def build(source, output, audit=None):
  output.mkdir(parents=True, exist_ok=True)
  days, records, written = {}, [], set()
@@ -117,13 +141,10 @@ def build(source, output, audit=None):
     markers = list(re.finditer(r'(?im)^INVITATORIO\s*$', text))
     if len(markers) > 1:
      duplicate_invitatories.append(key)
-    if key == 'office' and len(markers) == 1:
-     tail = text[markers[0].start():]
-     stop = re.search(r'(?im)^(?:Si antes se ha rezado|Himno\s*:)', tail)
-     if stop and len(invitation := tail[:stop.start()].strip()) > 70:
-      invasset = f'{date}/{variant}/invitatory.json'
-      save(invasset, dict(payload, hour='invitatory', paragraphs=invitation.split('\n\n')))
-      hours['invitatory'] = invasset
+    if key == 'office' and (invitation := extract_invitatory(text)):
+     invasset = f'{date}/{variant}/invitatory.json'
+     save(invasset, dict(payload, hour='invitatory', paragraphs=invitation.split('\n\n')))
+     hours['invitatory'] = invasset
    records.append({
        'date': date, 'formId': identity, 'variant': variant,
        'title': '\n'.join(title.splitlines()[:7]), 'hours': hours,
